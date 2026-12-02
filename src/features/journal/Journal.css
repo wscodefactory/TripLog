@@ -1,0 +1,26 @@
+.journal-layout { display: grid; grid-template-columns: minmax(0, 1.53fr) minmax(245px, .75fr); gap: 16px; align-items: start; }
+.journal-layout > .stack { gap: 12px; }
+.visit-form, .visit-list { display: grid; gap: 12px; }
+.visit-copy { min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.visit-photo-preview { width: 100%; max-height: 180px; object-fit: contain; border-radius: 8px; background: var(--green-light); }
+.visit-form .photo-field > span, .visit-position { display: flex; align-items: center; gap: 6px; }
+.photo-field { position: relative; }
+.photo-field input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.photo-field:focus-within .photo-control { outline: 3px solid #43886b; outline-offset: 3px; }
+.photo-control { gap: 8px; padding: 6px; cursor: pointer; }
+.photo-control strong { flex: none; color: var(--green-deep); background: var(--green-light); border-radius: 5px; padding: 5px 7px; font-size: 13px; }
+.photo-control small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visit-form textarea { min-height: 65px; }
+.visit-list ol { display: grid; padding: 0; margin: 0; list-style: none; gap: 8px; }
+.visit-list li { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); }
+.visit-list li img { width: 53px; height: 45px; object-fit: cover; border-radius: 6px; }
+.visit-list h2 span { color: var(--green); margin-left: 5px; }
+.visit-number { flex: none; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; color: #fff; background: var(--green); font-size: 11px; font-weight: 750; }
+.visit-actions { display: flex; gap: 4px; margin-left: auto; }
+.visit-actions .icon-button { width: 30px; height: 30px; }
+@media (max-width: 740px) {
+  .journal-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 380px) {
+  .visit-list li { flex-wrap: wrap; }
+}

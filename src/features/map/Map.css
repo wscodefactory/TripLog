@@ -1,0 +1,15 @@
+.seoul-map { position: relative; isolation: isolate; min-width: 0; overflow: hidden; border: 1px solid #d7e2d9; border-radius: 14px; background: #edf3ec; }
+.map-viewport { display: block; width: 100%; height: auto; min-height: 220px; }
+.map-pick, .map-marker[role="button"] { cursor: crosshair; }
+.map-marker[role="button"] { cursor: pointer; }
+.map-marker circle { fill: #24664f; stroke: #fff; }
+.map-marker.selected circle { fill: #9d561d; }
+.map-marker.visit circle { fill: #21553e; }
+.map-marker .marker-dot { fill: #fff; stroke: none; }
+.map-marker text { fill: #fff; font-size: 12px; font-weight: 800; pointer-events: none; }
+.map-zoom { position: absolute; display: grid; gap: 4px; top: 10px; right: 10px; }
+.map-zoom .icon-button { width: 34px; height: 34px; }
+.map-attribution, .map-loading { position: absolute; padding: 3px 5px; font-size: 10px; line-height: 1.4; color: #264438; background: #fffffff0; }
+.map-attribution { bottom: 0; right: 0; }
+.map-attribution:hover { text-decoration: underline; }
+.map-loading { bottom: 0; left: 0; }

@@ -1,0 +1,32 @@
+.app-shell { min-height: 100svh; }
+.app-main { margin-left: var(--sidebar-width); min-height: 100svh; }
+.app-main:focus { outline: 0; }
+.sidebar { position: fixed; z-index: 15; inset: 0 auto 0 0; width: var(--sidebar-width); background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 29px 17px 20px; }
+.sidebar-brand { padding: 0 11px; }
+.brand { display: inline-flex; align-items: center; color: var(--green-deep); font-size: 28px; font-weight: 800; letter-spacing: -.075em; line-height: 1; white-space: nowrap; }
+.brand-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; margin-right: 9px; color: #fff; background: var(--green); }
+.brand-dot { color: #b88432; }
+.sidebar-nav { display: grid; gap: 5px; margin-top: 49px; }
+.nav-item { display: flex; align-items: center; gap: 12px; border-radius: 10px; color: #48564e; padding: 12px; font-size: 14px; font-weight: 650; }
+.nav-item svg { flex: none; }
+.nav-item:hover, .nav-item.active { background: #e9f2ed; color: var(--green-deep); }
+.nav-item.active { font-weight: 800; }
+.sidebar-bottom { margin-top: auto; border-top: 1px solid var(--line); padding-top: 13px; }
+.sidebar-account { display: flex; gap: 8px; padding: 3px; align-items: center; font-size: 13px; }
+.sidebar-account strong { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-account .icon-button { width: 34px; height: 34px; }
+.avatar { display: grid; place-items: center; flex: none; border-radius: 50%; width: 36px; height: 36px; background: var(--green-light); color: var(--green-deep); font-weight: 800; }
+.mobile-topbar, .sidebar-scrim { display: none; }
+.skip-link { position: fixed; left: 10px; top: 10px; transform: translateY(-150%); z-index: 30; background: #fff; padding: 12px; }
+.skip-link:focus { transform: translateY(0); }
+@media (max-width: 800px) {
+  .mobile-topbar { display: flex; position: sticky; top: 0; z-index: 18; justify-content: space-between; align-items: center; height: 65px; padding: 0 19px; background: #fff; border-bottom: 1px solid var(--line); }
+  .mobile-topbar .brand { font-size: 24px; }
+  .mobile-topbar .brand-icon { width: 31px; height: 31px; }
+  .sidebar { display: none; top: 65px; width: min(260px, 82vw); padding-top: 12px; }
+  .sidebar-open { display: flex; }
+  .sidebar-brand { display: none; }
+  .sidebar-nav { margin-top: 5px; }
+  .sidebar-scrim { display: block; position: fixed; z-index: 14; inset: 65px 0 0; background: #15281d63; border: 0; }
+  .app-main { margin-left: 0; min-height: calc(100svh - 65px); }
+}

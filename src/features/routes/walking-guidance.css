@@ -1,0 +1,62 @@
+.walking-turn-marker {
+    display: block;
+    padding: 2px 6px;
+    border: 2px solid white;
+    border-radius: 6px;
+    background: #253858;
+    color: white;
+    font: 600 13px/1.4 system-ui, sans-serif;
+    pointer-events: none;
+}
+
+.walking-directions summary {
+    cursor: pointer;
+}
+
+.walking-directions ol {
+    width: fit-content;
+    margin: 0.25rem auto;
+    text-align: start;
+}
+
+.walking-route-legend {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.walking-route-legend span::before {
+    content: "";
+    display: inline-block;
+    width: 1.25rem;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+    border-top: 4px solid #64748b;
+}
+
+.walking-route-legend span:last-child::before {
+    border-color: #2563eb;
+}
+
+.walking-location {
+    display: block;
+    position: relative;
+    padding: 2px 8px;
+    margin-bottom: 7px;
+    border: 2px solid white;
+    border-radius: 12px;
+    background: #00695c;
+    color: white;
+    font: 600 13px/1.4 system-ui, sans-serif;
+    box-shadow: 0 1px 4px #0005;
+}
+
+.walking-location::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #00695c;
+}

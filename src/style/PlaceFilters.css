@@ -1,0 +1,67 @@
+.place-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-align: start;
+}
+
+.place-filters label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.place-filters__search {
+    display: flex;
+    align-items: end;
+    gap: 8px;
+}
+
+.place-filters__search label {
+    flex: 1;
+}
+
+.place-filters :is(input[type="search"], select, button) {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    color: var(--text-h);
+    background: var(--bg);
+}
+
+.place-filters :is(input[type="search"], select) {
+    width: 100%;
+}
+
+.place-filters button {
+    cursor: pointer;
+}
+
+.place-filters label:has(input[type="checkbox"]) {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.place-filters :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    .place-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .place-filters__search {
+        grid-column: 1 / -1;
+    }
+}

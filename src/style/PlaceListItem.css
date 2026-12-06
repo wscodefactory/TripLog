@@ -1,0 +1,27 @@
+.place-list-item_actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.place-list-item_actions > [role="alert"] {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.place-list {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+    margin: 16px 0;
+    padding: 0;
+}
+
+.place-list > li {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}

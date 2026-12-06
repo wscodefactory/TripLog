@@ -1,0 +1,23 @@
+.place-toggle-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text-h);
+    font: inherit;
+    cursor: pointer;
+}
+
+.place-toggle-button[aria-expanded="true"] {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+}
+
+.place-toggle-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}

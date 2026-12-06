@@ -1,3 +1,5 @@
+import { turnTextKeys } from "./walkingTurns";
+import { useLanguage } from "../../i18n/LanguageProvider";
 import { useEffect, type RefObject } from "react";
 import { formatWalkingDistance, type WalkingProgress } from "./walkingNavigation";
 import type { WalkingTurn } from "./walkingTurns";
@@ -12,34 +14,36 @@ function distanceToTurn(progress: WalkingProgress, turn: WalkingTurn) {
 type Props = { progress: WalkingProgress; mapRef: RefObject<kakao.maps.Map | null> };
 
 export default function WalkingDirections({ progress, mapRef }: Props) {
+    const { t } = useLanguage();
     const { turns, nextTurnIndex, remainingMeters } = progress;
     const next = turns[nextTurnIndex];
+    const turnLabel = next && t(turnTextKeys[next.direction]);
     useEffect(() => {
         const map = mapRef.current;
         if (!map || !next) return;
         const label = document.createElement("span");
         label.className = "walking-turn-marker";
-        label.textContent = `${arrows[next.direction]} ${next.direction}`;
+        label.textContent = `${arrows[next.direction]} ${turnLabel}`;
         const marker = new kakao.maps.CustomOverlay({
             map,
             position: new kakao.maps.LatLng(next.point.lat, next.point.lon),
             content: label, yAnchor: 1.25, zIndex: 4,
         });
         return () => marker.setMap(null);
-    }, [mapRef, next]);
+    }, [mapRef, next, turnLabel]);
 
     if (!next) {
-        return <p>{remainingMeters > 5 ? "경로를 따라 목적지 방향으로 계속 걸어가세요." : "안내 경로의 끝이에요. 목적지 위치를 확인해 주세요."}</p>;
+        return <p>{t(remainingMeters > 5 ? "continueAhead" : "endOfPath")}</p>;
     }
     const meters = distanceToTurn(progress, next);
     return (
-        <section aria-label="다음 방향" className="walking-directions">
+        <section aria-label={t("nextTurn")} className="walking-directions">
             <strong>
                 <span aria-hidden="true">{arrows[next.direction]} </span>
-                {meters <= 7 ? "이 모퉁이에서" : `약 ${formatWalkingDistance(meters)} 앞에서`} {next.direction}
+                {t(meters <= 7 ? "atCorner" : "turnAhead", { distance: formatWalkingDistance(meters), turn: turnLabel })}
             </strong>
             {nextTurnIndex + 1 < turns.length && (
-                <WalkingTurnList title="남은 방향 안내" turns={turns.slice(nextTurnIndex)} remainingMeters={remainingMeters} />
+                <WalkingTurnList title={t("remainingTurns")} turns={turns.slice(nextTurnIndex)} remainingMeters={remainingMeters} />
             )}
         </section>
     );

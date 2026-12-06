@@ -15,6 +15,13 @@ import {
     createRestaurantFavorite,
     removeRestaurantFavorite
 } from "../controllers/favoriteController.js";
+import { 
+    getRestaurantReviews,
+    createRestaurantReview,
+    updateRestaurantReview,
+    deleteRestaurantReview
+} from "../controllers/reviewController.js";
+
 
 const router = express.Router();
 
@@ -26,6 +33,10 @@ router.post("/", createRestaurant);
 router.put("/:id", updateRestaurant);
 router.delete("/:id", deleteRestaurant);
 router.get("/:id/menu", getRestaurantMenu);
+router.get("/:id/reviews", getRestaurantReviews);
+router.post("/:id/reviews", createRestaurantReview);
+router.put("/:id/reviews/:reviewId", updateRestaurantReview);
+router.delete("/:id/reviews/:reviewId", deleteRestaurantReview);
 // router.post("/:id/menu", createRestaurantMenu);
 router.post("/:id/menu", saveRestaurantMenu);
 router.put("/:id/menu/:menuId", saveRestaurantMenu);

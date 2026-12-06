@@ -75,6 +75,7 @@ export default function AttractionList({
             <div role="search" aria-label="관광지 검색과 필터" className="place-filters">
                 <div className="place-filters__search">
                     <PlaceSearchInput
+                        showClearButton
                         // label="장소 이름 검색"
                         // placeholder="예: 경복궁"
                         label="관광지 이름 또는 주소 검색"

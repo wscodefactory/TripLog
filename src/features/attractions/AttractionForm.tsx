@@ -2,6 +2,8 @@ import { useState } from "react"
 import type { FormEvent } from "react"
 import type { Attraction } from "./Attraction"
 import PlaceRegionInput from "../../components/place/PlaceRegionInput"
+import { savePlaceWithPhoto } from "../../utils/uploadPlacePhoto";
+import PlacePhotoInput from "../../components/place/PlacePhotoInput";
 
 type AttractionFormProps = {
     token: string;
@@ -38,43 +40,31 @@ export default function AttractionForm( { token, initialAttraction, onSaved }: A
             category: String(formData.get("category") ?? "").trim() || null,
             phone: String(formData.get("phone") ?? "").trim() || null,
             description: String(formData.get("description") ?? "").trim() || null,
-            image_url: String(formData.get("image_url") ?? "").trim() || null,
+            image_url: initialAttraction?.image_url ?? null,
         };
 
         setIsSaving(true);
         setMessage("");
 
         try {
-
-            // const response = await fetch("/api/places", {
-            //     method: "POST",
             const url = initialAttraction ? `/api/places/${initialAttraction.id}` : "/api/places";
-            const response = await fetch(url, {
-                method: initialAttraction ? "PUT" : "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify(attraction),
-            });
-
-            const result = await response.json();
-
-            if (!response.ok) {
-                throw new Error(result.message ?? "관광지 정보를 저장하지 못했어요.");
-            }
+            const result: Attraction & { warning?: string } = await savePlaceWithPhoto(
+                url, initialAttraction ? "PUT" : "POST", token, attraction, formData,
+            );
 
             // onCreated(result);
             // form.reset();
             // setMessage(`등록 완료: ${result.name}`);
 
+            const photoInput = form.elements.namedItem("photo");
+            if (photoInput instanceof HTMLInputElement) photoInput.value = "";
             onSaved(result);
 
             if (!initialAttraction) {
                 form.reset();
             }
 
-            setMessage(`관광지 ‘${result.name}’ ${initialAttraction ? "수정" : "등록"}을 마쳤어요.`);
+            setMessage(result.warning ?? `관광지 ‘${result.name}’ ${initialAttraction ? "수정" : "등록"}을 마쳤어요.`);
         } catch (error) {
             setMessage(
                 error instanceof Error ? error.message : "서버에 연결하지 못했어요."
@@ -127,12 +117,11 @@ export default function AttractionForm( { token, initialAttraction, onSaved }: A
                         <textarea name="description" defaultValue={initialAttraction?.description ?? ""}></textarea>
                     </label>
                 </p>
-                <p>
-                    <label>
-                        대표 사진 주소
-                        <input name="image_url" type="url" defaultValue={initialAttraction?.image_url ?? ""} placeholder="사진 URL을 입력하세요"/>
-                    </label>
-                </p>
+                <PlacePhotoInput
+                    key={initialAttraction?.image_url ?? ""}
+                    hasPhoto={Boolean(initialAttraction?.image_url)}
+                    isSaving={isSaving}
+                />
 
                 <button type="submit" disabled={isSaving}>
                     {/* {isSaving ? "저장중..." : "등록"} */}

@@ -137,6 +137,7 @@ export default function RestaurantList() {
             <div role="search" aria-label="맛집 검색과 필터" className="place-filters">
                 <div className="place-filters__search">
                     <PlaceSearchInput
+                        showClearButton
                         // label="맛집 이름 검색"
                         // placeholder="맛집 이름을 입력하세요"
                         label="맛집 이름 또는 주소 검색"

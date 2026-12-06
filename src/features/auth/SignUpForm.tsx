@@ -1,8 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { auth } from "./useAdminSession";
+import { useLanguage } from "../../i18n/LanguageProvider";
+import { authErrorMessage, validateAccountForm, type AccountMessage } from "./accountMessages";
 
 export default function SignUpForm() {
-    const [message, setMessage] = useState("");
+    const { t } = useLanguage();
+    const [message, setMessage] = useState<AccountMessage | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -10,66 +13,77 @@ export default function SignUpForm() {
         if (isSubmitting) return;
 
         const form = event.currentTarget;
+        const issue = validateAccountForm(form);
+        if (issue) {
+            setMessage(issue);
+            return;
+        }
         const formData = new FormData(form);
+        const nickname = String(formData.get("nickname") ?? "").trim();
         const email = String(formData.get("email") ?? "").trim();
         const password = String(formData.get("password") ?? "");
         const passwordConfirm = String(formData.get("passwordConfirm") ?? "");
 
         if (password !== passwordConfirm) {
-            setMessage("두 비밀번호가 달라요. 다시 확인해 주세요.");
+            setMessage("passwordMismatch");
             return;
         }
 
         setIsSubmitting(true);
-        setMessage("");
+        setMessage(null);
 
         try { 
-            const { data, error } = await auth.auth.signUp({ email, password });
+            const { data, error } = await auth.auth.signUp({ email, password, options: { data: { nickname } } });
             
             if (error) {
-                setMessage(error.message);
+                setMessage(authErrorMessage(error, "authSignUpFailed"));
                 return;
             }
 
             form.reset();
             setMessage(data.session
-                ? "회원가입을 마쳤어요."
-                : "입력한 이메일로 확인 메일을 보냈어요. 메일의 링크를 눌러 가입을 마쳐 주세요."
+                ? "accountCreated"
+                : "confirmSignUpEmail"
             );
         } catch {
-            setMessage("서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.");
+            setMessage("authConnectionError");
         } finally {
             setIsSubmitting(false);
         }
     }
 
     return (
-        <form onSubmit={handleSubmit}>
-            <h2>회원가입</h2>
-
+        <form noValidate onSubmit={handleSubmit}>
+            <h2>{t("signUp")}</h2>
             <p>
                 <label>
-                    이메일
+                    {t("nickname")}
+                    <input name="nickname" type="text" autoComplete="nickname" placeholder={t("chooseNickname")} required />
+                </label>
+            </p>
+            <p>
+                <label>
+                    {t("email")}
                     <input name="email" type="email" autoComplete="email" required />
                 </label>
             </p>
             <p>
                 <label>
-                    비밀번호
+                    {t("password")}
                     <input name="password" type="password" autoComplete="new-password" required />
                 </label>
             </p>
             <p>
                 <label>
-                    비밀번호 확인
+                    {t("confirmPassword")}
                     <input name="passwordConfirm" type="password" autoComplete="new-password" required />
                 </label>
             </p>
 
             <button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "회원가입 중…" : "회원가입"}
+                {t(isSubmitting ? "signingUp" : "signUp")}
             </button>
-            <p role="status">{message}</p>
+            <p role="status">{message && t(message)}</p>
         </form>
     );
 }

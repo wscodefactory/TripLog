@@ -1,4 +1,4 @@
-import { getWalkwaysBetween } from "../services/overpassService.js";
+import { getWalkwaysBetween, WalkwayProviderError } from "../services/overpassService.js";
 import { validateRoutePoints } from "../utils/validateCoordinates.js";
 import { buildWalkingGraph } from "../utils/buildWalkingGraph.js";
 import { findWalkingConnection } from "../utils/findWalkingConnection.js";
@@ -30,6 +30,9 @@ export async function lookupWalkways(req, res) {
         });
     } catch (error) {
         console.error("보행로 조회 오류:", error);
+        if (error instanceof WalkwayProviderError) {
+            return res.status(503).json({ message: error.message });
+        }
         return res.status(502).json({
             message: "도보 경로를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
         });

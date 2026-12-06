@@ -1,46 +1,54 @@
-export function findShortestPath(graph, start, end) {
-    const remaining = new Set(Object.keys(graph));
+// 누적 거리가 가장 짧은 후보를 루트에 두는 이진 최소 힙이에요.
+function enqueue(heap, entry) {
+    let index = heap.length;
+    heap.push(entry);
+    while (index > 0) {
+        const parent = Math.floor((index - 1) / 2);
+        if (heap[parent].distance <= entry.distance) break;
+        heap[index] = heap[parent];
+        index = parent;
+    }
+    heap[index] = entry;
+}
 
-    if (!remaining.has(start) || !remaining.has(end)) return null;
+function takeNearest(heap) {
+    const nearest = heap[0];
+    const last = heap.pop();
+    if (!heap.length) return nearest;
+
+    let index = 0;
+    while (index * 2 + 1 < heap.length) {
+        let child = index * 2 + 1;
+        if (child + 1 < heap.length && heap[child + 1].distance < heap[child].distance) child++;
+        if (last.distance <= heap[child].distance) break;
+        heap[index] = heap[child];
+        index = child;
+    }
+    heap[index] = last;
+    return nearest;
+}
+
+export function findShortestPath(graph, start, end) {
+    if (!Object.hasOwn(graph, start) || !Object.hasOwn(graph, end)) return null;
 
     const distances = new Map([[start, 0]]);
     const previous = new Map();
-
-    while (remaining.size > 0) {
-        let current = null;
-        let shortest = Infinity;
-
-
-        for (const node of remaining) {
-            const distance = distances.get(node) ?? Infinity;
-
-            if (distance < shortest) {
-                shortest = distance;
-                current = node;
-            }
+    const queue = [{ node: start, distance: 0 }];
+    while (queue.length) {
+        const { node, distance } = takeNearest(queue);
+        if (distance !== distances.get(node)) continue;
+        if (node === end) {
+            const path = [];
+            for (let id = end; id !== undefined; id = previous.get(id)) path.push(id);
+            return { path: path.reverse(), distance };
         }
-
-        if (current === null) return null; 
-        if (current === end) break;
-
-        remaining.delete(current);
-
-        for (const edge of graph[current]) {
-            if (!remaining.has(edge.to)) continue;
-
-            const candidate = shortest + edge.distance;
-
-            if (candidate < (distances.get(edge.to) ?? Infinity)) {
-                distances.set(edge.to, candidate);
-                previous.set(edge.to, current);
-            }
+        for (const edge of graph[node]) {
+            const candidate = distance + edge.distance;
+            if (candidate >= (distances.get(edge.to) ?? Infinity)) continue;
+            distances.set(edge.to, candidate);
+            previous.set(edge.to, node);
+            enqueue(queue, { node: edge.to, distance: candidate });
         }
     }
-
-    const path = [];
-    for (let node = end; node !== undefined; node = previous.get(node)) {
-        path.push(node);
-    }
-
-    return { path: path.reverse(), distance: distances.get(end) };
+    return null;
 }

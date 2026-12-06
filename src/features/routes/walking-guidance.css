@@ -9,15 +9,32 @@
     pointer-events: none;
 }
 
-.walking-directions summary {
-    cursor: pointer;
+.walking-summary {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--tint);
+    color: var(--accent); font-size: 13px;
 }
+.walking-summary strong { display: block; color: var(--ink); font-size: 18px; }
+.walking-action {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 44px; margin-bottom: 6px; border-color: var(--accent);
+    background: var(--accent); color: white; font-weight: 700;
+}
+.walking-action.is-guiding { background: white; color: var(--accent); }
+.walking-note { color: var(--muted); font-size: 12px; }
+details.walking-directions {
+    margin-block: 8px; border: 1px solid var(--line); border-radius: 10px;
+    padding-inline: 12px; background: white;
+}
+.walking-directions summary { padding-block: 11px; cursor: pointer; font-weight: 600; }
+.walking-directions summary::marker { color: var(--accent); }
+.walking-directions summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .walking-directions ol {
-    width: fit-content;
-    margin: 0.25rem auto;
-    text-align: start;
+    margin: 0 0 12px;
+    padding-left: 22px;
 }
+.walking-directions li + li { margin-top: 4px; }
 
 .walking-route-legend {
     display: flex;

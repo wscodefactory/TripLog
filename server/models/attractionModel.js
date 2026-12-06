@@ -1,12 +1,14 @@
 import { supabase, getUserClient } from "../config/dbConnect.js";
+import { updatePlace } from "./updatePlace.js";
 
 const attractionColumns = "id, name, address, region, category, phone, description, image_url, latitude, longitude, created_at";
 
-export async function findAllAttractions() {
-    const { data, error } = await supabase
-        .from("attractions")
-        .select(attractionColumns)
+export async function findAllAttractions(ids) {
+    const query = supabase
+        .from("attraction_catalog")
+        .select(`${attractionColumns}, review_count, average_rating`)
         .order("id", { ascending: true });
+    const { data, error } = await (ids ? query.in("id", ids) : query);
 
     if (error) {
         throw error;
@@ -38,25 +40,9 @@ export async function insertAttraction(attraction, token) {
         .single();
 }
 
-export async function updateAttractionById(id, attraction, token) {
+export async function updateAttractionById(id, attraction, token, previousUrl) {
     const client = getUserClient(token);
-
-    return await client
-        .from("attractions")
-        .update({
-            name: attraction.name,
-            address: attraction.address,
-            region: attraction.region,
-            category: attraction.category,
-            phone: attraction.phone,
-            description: attraction.description,
-            image_url: attraction.image_url,
-            latitude: attraction.latitude,
-            longitude: attraction.longitude,
-        })
-        .eq("id", id)
-        .select(attractionColumns)
-        .maybeSingle();
+    return updatePlace(client, "attractions", attractionColumns, id, attraction, previousUrl);
 }
 
 export async function deleteAttractionById(id, token) {
@@ -66,6 +52,6 @@ export async function deleteAttractionById(id, token) {
         .from("attractions")
         .delete()
         .eq("id", id)
-        .select("id")
+        .select("id, image_url")
         .maybeSingle();
 }

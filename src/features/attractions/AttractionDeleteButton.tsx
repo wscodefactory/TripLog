@@ -38,6 +38,7 @@ export default function AttractionDeleteButton({
                 throw new Error(result.message ?? "관광지를 삭제하지 못했어요.");
             }
 
+            if (result.warning) window.alert(result.warning);
             onDeleted(result.id);
         } catch (err) {
             setError(err instanceof Error ? err.message : "서버에 연결하지 못했어요.");

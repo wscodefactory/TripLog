@@ -1,13 +1,15 @@
 import { supabase, getUserClient } from "../config/dbConnect.js";
+import { updatePlace } from "./updatePlace.js";
 
 const restaurantColumns = "id, name, address, region, food_category, phone, description, image_url, latitude, longitude, created_at";
 const menuColumns = "id, restaurant_id, name, price, description";
 
-export async function findAllRestaurants() {
-    const { data, error } = await supabase
-        .from("restaurants")
-        .select(restaurantColumns)
+export async function findAllRestaurants(ids) {
+    const query = supabase
+        .from("restaurant_catalog")
+        .select(`${restaurantColumns}, review_count, average_rating`)
         .order("id", { ascending: true });
+    const { data, error } = await (ids ? query.in("id", ids) : query);
 
     if (error) {
         throw error;
@@ -42,30 +44,10 @@ export async function insertRestaurant(restaurant, token) {
     return data;
 }
 
-export async function updateRestaurantById(id, restaurant, token) {
+export async function updateRestaurantById(id, restaurant, token, previousUrl) {
     const client = getUserClient(token);
-
-    const { data, error } = await client
-        .from("restaurants")
-        .update({
-            name: restaurant.name,
-            address: restaurant.address,
-            region: restaurant.region,
-            food_category: restaurant.food_category,
-            phone: restaurant.phone,
-            description: restaurant.description,
-            image_url: restaurant.image_url,
-            latitude: restaurant.latitude,
-            longitude: restaurant.longitude,
-        })
-        .eq("id", id)
-        .select(restaurantColumns)
-        .maybeSingle();
-
-    if (error) {
-        throw error;
-    }
-
+    const { data, error } = await updatePlace(client, "restaurants", restaurantColumns, id, restaurant, previousUrl);
+    if (error) throw error;
     return data;
 }
 
@@ -76,7 +58,7 @@ export async function deleteRestaurantById(id, token) {
         .from("restaurants")
         .delete()
         .eq("id", id)
-        .select("id")
+        .select("id, image_url")
         .maybeSingle();
 
     if (error) {
@@ -86,12 +68,13 @@ export async function deleteRestaurantById(id, token) {
     return data;
 }
 
-export async function findMenuByRestaurantId(restaurantId) { 
-    const { data, error } = await supabase
+export async function findMenuByRestaurantId(restaurantId, ids) {
+    const query = supabase
         .from("restaurant_menus")
         .select(menuColumns)
         .eq("restaurant_id", restaurantId)
         .order("id", { ascending: true });
+    const { data, error } = await (ids ? query.in("id", ids) : query);
 
     if (error) {
         throw error;

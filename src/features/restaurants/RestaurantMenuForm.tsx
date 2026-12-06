@@ -1,3 +1,5 @@
+import { detailMessage } from "../../i18n/detailMessages";
+import { useLanguage } from "../../i18n/LanguageProvider";
 import { useState, type FormEvent } from "react";
 // import type { MenuItem } from "./RestaurantMenu";
 import type { MenuItem } from "./MenuItem";
@@ -17,8 +19,9 @@ export default function RestaurantMenuForm({
     initialMenu,
     onSaved
 }: RestaurantMenuFormProps) {
+    const { language, t } = useLanguage();
     const [isSaving, setIsSaving] = useState(false);
-    const [message, setMessage] = useState("");
+    const [message, setMessage] = useState<string | { key: "menuAdded" | "menuUpdated"; name: string }>("");
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -93,7 +96,7 @@ export default function RestaurantMenuForm({
                 form.reset();
             }
 
-            setMessage(`메뉴 ‘${result.name}’ ${initialMenu ? "수정" : "등록"}을 마쳤어요.`);
+            setMessage({ key: initialMenu ? "menuUpdated" : "menuAdded", name: result.name });
         } catch (error) {
             setMessage(error instanceof Error ? error.message : "메뉴를 저장하지 못했어요.");
         } finally {
@@ -105,30 +108,30 @@ export default function RestaurantMenuForm({
     return (
         <form onSubmit={handleSubmit}>
             {/* <h4>새 메뉴 등록</h4> */}
-            <h4>{initialMenu ? "메뉴 수정" : "새 메뉴 등록"}</h4>
+            <h4>{t(initialMenu ? "editMenuItem" : "newMenuItem")}</h4>
             <p>
                 <label>
                     {/* 메뉴 이름 <input name="name" maxLength={100} required /> */}
-                    메뉴 이름 <input name="name" defaultValue={initialMenu?.name ?? ""} maxLength={100} required />
+                    {t("menuName")} <input name="name" defaultValue={initialMenu?.name ?? ""} maxLength={100} required />
                 </label>
             </p>
             <p>
                 <label>
                     {/* 가격(원) <input name="price" type="number" min="0" max="2147483647" step="1" required /> */}
-                    가격(원) <input name="price" type="number" defaultValue={initialMenu?.price ?? ""} min="0" max="2147483647" step="1" required />
+                    {t("menuPrice")} <input name="price" type="number" defaultValue={initialMenu?.price ?? ""} min="0" max="2147483647" step="1" required />
                 </label>
             </p>
             <p>
                 <label>
                     {/* 메뉴 설명 <textarea name="description" /> */}
-                    메뉴 설명 <textarea name="description" defaultValue={initialMenu?.description ?? ""} />
+                    {t("menuDescription")} <textarea name="description" defaultValue={initialMenu?.description ?? ""} />
                 </label>
             </p>
             <button type="submit" disabled={isSaving}>
                 {/* {isSaving ? "등록 중..." : "메뉴 등록"} */}
-            {isSaving ? "저장 중…" : initialMenu ? "메뉴 수정" : "메뉴 등록"}
+            {t(isSaving ? "saving" : initialMenu ? "editMenuItem" : "addMenuItem")}
             </button>
-            {message && <p role="alert">{message}</p>}
+            {message && <p role="alert">{typeof message === "string" ? detailMessage(message, language) : t(message.key, { name: message.name })}</p>}
         </form>
     );
 }

@@ -1,6 +1,9 @@
-import { Fragment, useState, type Ref } from "react";
+import { useLanguage } from "../../i18n/LanguageProvider";
+import { useState, type Ref } from "react";
+import { Icon } from "../explore/Icons";
 import RoutePointSearch, { type RoutePoint } from "./RoutePointSearch";
 import RouteResults, { type TravelMode } from "./RouteResults";
+import RouteOverview from "./RouteOverview";
 
 export type { RoutePoint } from "./RoutePointSearch";
 
@@ -12,9 +15,11 @@ type RouteSearchFormProps = {
 };
 
 export default function RouteSearchForm({ headingRef, end, onEndChange, destinationRevision }: RouteSearchFormProps) {
+    const { t } = useLanguage();
     const [start, setStart] = useState<RoutePoint | null>(null);
     const [swapCount, setSwapCount] = useState(0);
     const [travelMode, setTravelMode] = useState<TravelMode>("walking");
+    const [mapPanel, setMapPanel] = useState<HTMLDivElement | null>(null);
 
     function swapEndpoints() {
         if (!start || !end) return;
@@ -24,42 +29,44 @@ export default function RouteSearchForm({ headingRef, end, onEndChange, destinat
     }
 
     return (
-        <section>
-            <h2 ref={headingRef} tabIndex={-1}>길찾기</h2>
+        <section className="route-workspace">
+          <div className="route-inputs" role="region" aria-label={t("routeInputs")} tabIndex={0}>
+            <h2 ref={headingRef} tabIndex={-1}>{t("whereTo")}</h2>
 
-            <Fragment key={swapCount}>
-                <RoutePointSearch
-                    label="출발지"
-                    placeholder="예: 서울숲"
-                    initialPoint={start}
-                    allowCurrentLocation
-                    onSelect={setStart}
-                />
-                <RoutePointSearch
-                    key={destinationRevision}
-                    label="도착지"
-                    placeholder="예: 뚝섬역"
-                    initialPoint={end}
-                    onSelect={onEndChange}
-                />
-            </Fragment>
-            <button type="button" onClick={swapEndpoints} disabled={!start || !end}>
-                출발지·도착지 바꾸기
+            <RoutePointSearch
+                key={`start-${swapCount}`}
+                label={t("origin")}
+                placeholder={t("originExample")}
+                initialPoint={start}
+                allowCurrentLocation
+                onSelect={setStart}
+            />
+            <button type="button" className="route-swap" onClick={swapEndpoints}
+                disabled={!start || !end} aria-label={t("swapEndpoints")} title={t("swapEndpoints")}>
+                <Icon name="shuffle" size={22} />
             </button>
-
-            {/* {start && end && (
-                <p>선택한 경로: {start.name} → {end.name}</p>
-            )} */}
-
-            {start && end && (
+            <RoutePointSearch
+                key={`end-${swapCount}-${destinationRevision}`}
+                label={t("destination")}
+                placeholder={t("destinationExample")}
+                initialPoint={end}
+                onSelect={onEndChange}
+            />
+            <p className="route-hint">{t("routeHint")}</p>
+            {start && end && mapPanel && (
                 <RouteResults
                     key={[start.latitude, start.longitude, end.latitude, end.longitude].join(",")}
                     start={start}
                     end={end}
                     travelMode={travelMode}
+                    mapPanel={mapPanel}
                     onModeChange={setTravelMode}
                 />
             )}
+          </div>
+          <div className="route-map-panel" ref={setMapPanel}>
+            {(!start || !end) && <RouteOverview point={end ?? start}/>}
+          </div>
         </section>
     );
 }

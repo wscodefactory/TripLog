@@ -1,30 +1,36 @@
+import { detailMessage } from "../../i18n/detailMessages";
+import { useLanguage } from "../../i18n/LanguageProvider";
 import { useState } from "react";
 
 type ReviewDeleteButtonProps = {
-    attractionId: number;
+    // attractionId: number;
+    reviewsUrl: string;
     reviewId: number;
     token: string;
     onDeleted: (id: number) => void;
 };
 
 export default function ReviewDeleteButton({
-    attractionId,
+    // attractionId,
+    reviewsUrl,
     reviewId,
     token,
     onDeleted
 }: ReviewDeleteButtonProps) {
+    const { language, t } = useLanguage();
     const [isDeleting, setIsDeleting] = useState(false);
     const [error, setError] = useState("");
 
     async function handleDelete() {
         if (isDeleting) return;
-        if (!window.confirm("이 리뷰를 삭제할까요?")) return;
+        if (!window.confirm(t("confirmDeleteReview"))) return;
 
         setIsDeleting(true);
         setError("");
 
         try {
-            const response = await fetch(`/api/places/${attractionId}/reviews/${reviewId}`, {
+            // const response = await fetch(`/api/places/${attractionId}/reviews/${reviewId}`, {
+            const response = await fetch(`${reviewsUrl}/${reviewId}`, {
                 method: "DELETE",
                 headers: { Authorization: `Bearer ${token}` },
             });
@@ -46,9 +52,9 @@ export default function ReviewDeleteButton({
     return (
         <>
             <button type="button" onClick={handleDelete} disabled={isDeleting}>
-                {isDeleting ? "삭제 중…" : "삭제"}
+                {t(isDeleting ? "deleting" : "delete")}
             </button>
-            {error && <p role="alert">{error}</p>}
+            {error && <p role="alert">{detailMessage(error, language)}</p>}
         </>
     );
 }

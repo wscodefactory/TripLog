@@ -1,4 +1,9 @@
+import { useLanguage } from "../../i18n/LanguageProvider";
 import { useEffect, useMemo, useRef } from "react";
+import { createPortal } from "react-dom";
+import { observeRouteMapSize } from "./observeRouteMapSize";
+import RouteOverview from "./RouteOverview";
+import type { RoutePoint } from "./RoutePointSearch";
 
 export type DrivingSection = {
     roads?: { vertexes?: number[] }[];
@@ -32,7 +37,16 @@ function getRoadPaths(sections: DrivingSection[]) {
     return paths;
 }
 
-export default function DrivingRouteMap({ sections }: { sections?: DrivingSection[] }) {
+type DrivingRouteMapProps = {
+    sections?: DrivingSection[];
+    destination: RoutePoint;
+    mapPanel: HTMLDivElement;
+};
+
+export default function DrivingRouteMap({ sections, destination, mapPanel }: DrivingRouteMapProps) {
+    const { t } = useLanguage();
+    const startTitle = t("startMarker");
+    const endTitle = t("endMarker");
     const mapRef = useRef<HTMLDivElement>(null);
     const paths = useMemo(() => getRoadPaths(sections ?? []), [sections]);
 
@@ -54,20 +68,25 @@ export default function DrivingRouteMap({ sections }: { sections?: DrivingSectio
             ...lines.map(path => new kakao.maps.Polyline({
                 map, path, strokeColor: "#2563eb", strokeWeight: 6, strokeOpacity: 0.9,
             })),
-            new kakao.maps.Marker({ map, position: origin, title: "차량 출발 지점" }),
-            new kakao.maps.Marker({ map, position: destination, title: "차량 도착 지점" }),
+            new kakao.maps.Marker({ map, position: origin, title: startTitle }),
+            new kakao.maps.Marker({ map, position: destination, title: endTitle }),
         ];
         map.setBounds(bounds);
+        const stopObserving = observeRouteMapSize(container, map, () => map.setBounds(bounds));
 
         return () => {
+            stopObserving();
             overlays.forEach(overlay => overlay.setMap(null));
             container.replaceChildren();
         };
-    }, [paths]);
+    }, [paths, mapPanel, startTitle, endTitle]);
 
-    if (!paths.length) return <p>이 차량 경로는 지도에 표시할 좌표가 없어요.</p>;
-    return (
-        <div ref={mapRef} aria-label="선택한 차량 경로 지도"
-            style={{ width: "100%", height: 320 }} />
+    if (!paths.length) return <>
+        <p>{t("noDrivePath")}</p>
+        {createPortal(<RouteOverview point={destination} />, mapPanel)}
+    </>;
+    return createPortal(
+        <div ref={mapRef} aria-label={t("driveMap")} className="route-map-canvas" />,
+        mapPanel
     );
 }

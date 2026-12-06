@@ -1,3 +1,5 @@
+import { detailMessage } from "../../i18n/detailMessages";
+import { useLanguage } from "../../i18n/LanguageProvider";
 import { useState } from "react";
 // import type { MenuItem } from "./RestaurantMenu";
 import type { MenuItem } from "./MenuItem";
@@ -15,13 +17,14 @@ export default function RestaurantMenuDeleteButton({
     token,
     onDeleted
 }: RestaurantMenuDeleteButtonProps) {
+    const { language, t } = useLanguage();
     const [isDeleting, setIsDeleting] = useState(false);
     const [error, setError] = useState("");
 
     async function handleDelete() {
         if (isDeleting) return;
 
-        const confirmed = window.confirm(`메뉴 ‘${menu.name}’ 삭제할까요?`);
+        const confirmed = window.confirm(t("confirmDeleteMenu", { name: menu.name }));
         if (!confirmed) return;
         setIsDeleting(true);
         setError("");
@@ -49,9 +52,9 @@ export default function RestaurantMenuDeleteButton({
     return (
         <>
             <button type="button" onClick={handleDelete} disabled={isDeleting}>
-                {isDeleting ? "삭제 중…" : "삭제"}
+                {t(isDeleting ? "deleting" : "delete")}
             </button>
-            {error && <p role="alert">{error}</p>}
+            {error && <p role="alert">{detailMessage(error, language)}</p>}
         </>
     );
 }

@@ -1,5 +1,8 @@
+import type { RouteTextKey } from "../../i18n/routeTranslations";
+import { useLanguage } from "../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import "./walking-guidance.css";
+import { Icon } from "../explore/Icons";
 import WalkingDirections from "./WalkingDirections";
 import WalkingTurnList from "./WalkingTurnList";
 import { createWalkingRerouter } from "./createWalkingRerouter";
@@ -21,15 +24,25 @@ type GuidanceProps = {
 };
 
 export default function WalkingGuidance({ mapRef, points, destination, onGuidanceRoute, onMapProgress }: GuidanceProps) {
+    const { t } = useLanguage();
+    const positionLabel = useRef<HTMLSpanElement | null>(null);
+    const myPosition = t("myPosition");
     const session = useRef<GuidanceSession | null>(null);
     const preview = useMemo(() => prepareWalkingPath(points), [points]);
     const [isGuiding, setIsGuiding] = useState(false);
-    const [message, setMessage] = useState("");
+    const [message, setMessage] = useState<RouteTextKey | "">("");
     const [progress, setProgress] = useState<WalkingProgress | null>(null);
 
-    const stop = useCallback((notice = "") => {
+    const positionText = useRef(myPosition);
+    useEffect(() => {
+        positionText.current = myPosition;
+        if (positionLabel.current) positionLabel.current.textContent = myPosition;
+    }, [myPosition]);
+
+    const stop = useCallback((notice: RouteTextKey | "" = "") => {
         const current = session.current;
         session.current = null;
+        positionLabel.current = null;
         current?.rerouter.stop();
         onGuidanceRoute(null);
         if (current?.watchId != null) navigator.geolocation.clearWatch(current.watchId);
@@ -47,11 +60,11 @@ export default function WalkingGuidance({ mapRef, points, destination, onGuidanc
         if (session.current) return;
         const map = mapRef.current;
         if (!map) {
-            setMessage("지도가 열린 뒤 다시 눌러 주세요.");
+            setMessage("waitForMap");
             return;
         }
         if (!navigator.geolocation) {
-            setMessage("이 브라우저에서는 내 위치를 확인할 수 없어요.");
+            setMessage("cannotLocate");
             return;
         }
 
@@ -59,7 +72,7 @@ export default function WalkingGuidance({ mapRef, points, destination, onGuidanc
             watchId: null,
             marker: null,
             rerouter: createWalkingRerouter(points, destination, onGuidanceRoute, setMessage, () => {
-                stop(`${destination.name}에 도착했어요. 길안내를 종료했어요.`);
+                stop("arrived");
             }, progress => {
                 setProgress(progress);
                 // 경로를 벗어나면 마지막으로 확인한 구간의 색을 유지해요.
@@ -68,7 +81,7 @@ export default function WalkingGuidance({ mapRef, points, destination, onGuidanc
         };
         session.current = current;
         setIsGuiding(true);
-        setMessage("현재 위치를 찾고 있어요.");
+        setMessage("findingLocation");
 
         current.watchId = navigator.geolocation.watchPosition(
             fix => {
@@ -81,22 +94,23 @@ export default function WalkingGuidance({ mapRef, points, destination, onGuidanc
                 } else {
                     const label = document.createElement("span");
                     label.className = "walking-location";
-                    label.textContent = "내 위치";
+                    positionLabel.current = label;
+                    label.textContent = positionText.current;
                     current.marker = new kakao.maps.CustomOverlay({
                         map, position, content: label, xAnchor: 0.5, yAnchor: 1, zIndex: 5,
                     });
                     map.panTo(position);
-                    setMessage("지도에 내 위치를 표시하고 있어요.");
+                    setMessage("showingPosition");
                 }
                 void current.rerouter.update(fix);
             },
             error => {
                 if (session.current !== current) return;
                 if (error.code === error.PERMISSION_DENIED) {
-                    stop("위치 권한이 꺼져 있어요. 브라우저에서 허용한 뒤 다시 시작해 주세요.");
+                    stop("enableLocation");
                 } else {
                     current.rerouter.resetConfirmation();
-                    setMessage("위치 신호를 기다리고 있어요.");
+                    setMessage("waitingForSignal");
                 }
             },
             { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 },
@@ -105,20 +119,22 @@ export default function WalkingGuidance({ mapRef, points, destination, onGuidanc
 
     return (
         <div>
-            <button type="button" onClick={isGuiding ? () => stop("길안내를 종료했어요.") : start}>
-                {isGuiding ? "길안내 종료" : "길안내 시작"}
+            <button type="button" className={isGuiding ? "walking-action is-guiding" : "walking-action"}
+                onClick={isGuiding ? () => stop("guidanceEnded") : start}>
+                <Icon name={isGuiding ? "close" : "walk"} size={18} />
+                {t(isGuiding ? "endGuidance" : "startGuidance")}
             </button>
             {!isGuiding && (
                 <>
-                    <p>길을 벗어나면 현재 위치에서 목적지까지 다시 찾아요.</p>
-                    <WalkingTurnList title="출발 전 방향 미리보기" turns={preview.turns} remainingMeters={preview.remaining[0] ?? 0} />
+                    <p className="walking-note">{t("rerouteHint")}</p>
+                    <WalkingTurnList title={t("previewTurns")} turns={preview.turns} remainingMeters={preview.remaining[0] ?? 0} />
                 </>
             )}
-            <p role="status">{message}</p>
+            <p role="status">{message && t(message, { name: destination.isCurrentLocation ? t("currentLocation") : destination.name })}</p>
             {isGuiding && progress && (
                 <>
                     <WalkingDirections progress={progress} mapRef={mapRef} />
-                    <p>남은 거리 {formatWalkingDistance(progress.remainingMeters)} · 예상 {Math.ceil(walkingSeconds(progress.remainingMeters) / 60)}분</p>
+                    <p>{t("remainingDistance", { distance: formatWalkingDistance(progress.remainingMeters) })} · {t("eta", { n: Math.ceil(walkingSeconds(progress.remainingMeters) / 60) })}</p>
                 </>
             )}
         </div>

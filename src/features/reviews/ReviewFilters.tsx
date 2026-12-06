@@ -1,3 +1,4 @@
+import { useLanguage } from "../../i18n/LanguageProvider";
 type ReviewFilterProps = {
     highestFirst: boolean;
     mineOnly: boolean;
@@ -13,6 +14,7 @@ export default function ReviewFilters({
     onHighestFirstChange,
     onMineOnlyChange,
 }: ReviewFilterProps) {
+    const { t } = useLanguage();
     return (
         <>
             <label>
@@ -21,7 +23,7 @@ export default function ReviewFilters({
                     checked={highestFirst}
                     onChange={(event) => onHighestFirstChange(event.target.checked)}
                 />
-                별점 높은 순으로 보기
+                {t("highestRatingFirst")}
             </label>
 
             {isLoggedIn && (
@@ -31,7 +33,7 @@ export default function ReviewFilters({
                         checked={mineOnly}
                         onChange={(event) => onMineOnlyChange(event.target.checked)}
                     />
-                    내 리뷰만 보기
+                    {t("onlyMyReviews")}
                 </label>
             )}
         </>

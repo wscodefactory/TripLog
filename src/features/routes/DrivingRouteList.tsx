@@ -1,4 +1,10 @@
+import type { RouteTextKey } from "../../i18n/routeTranslations";
+import { routeErrorKey } from "./routeErrorKey";
+import { useLanguage } from "../../i18n/LanguageProvider";
 import { useState } from "react";
+import { createPortal } from "react-dom";
+import { Icon } from "../explore/Icons";
+import RouteOverview from "./RouteOverview";
 import { useRouteLookup } from "./useRouteLookup";
 import type { RouteLookupProps } from "./RouteResults";
 import DrivingRouteMap, { type DrivingSection } from "./DrivingRouteMap";
@@ -13,10 +19,11 @@ type DrivingRoute = {
     };
 };
 
-export default function DrivingRouteList({ start, end, onDurations }: RouteLookupProps) {
+export default function DrivingRouteList({ start, end, onDurations, mapPanel }: RouteLookupProps) {
+    const { t } = useLanguage();
     const [routes, setRoutes] = useState<DrivingRoute[]>([]);
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-    const [message, setMessage] = useState("");
+    const [message, setMessage] = useState<RouteTextKey | "">("");
     const selectedRoute = selectedIndex === null ? undefined : routes[selectedIndex];
 
     function selectFirstBy(criterion: "distance" | "duration") {
@@ -33,7 +40,7 @@ export default function DrivingRouteList({ start, end, onDurations }: RouteLooku
     const { error, retry } = useRouteLookup(async () => {
         setRoutes([]);
         setSelectedIndex(null);
-        setMessage("차량 경로를 찾고 있어요.");
+        setMessage("driveLoading");
 
         const response = await fetch("/api/driving/routes", {
             method: "POST",
@@ -54,13 +61,13 @@ export default function DrivingRouteList({ start, end, onDurations }: RouteLooku
         if (candidates.length > 0) setSelectedIndex(0);
         setMessage(
             candidates.length > 0
-                ? `차량 경로 ${candidates.length}개`
-                : "두 장소를 잇는 차량 경로가 없어요."
+                ? "driveCount"
+                : "driveEmpty"
         );
     });
 
     return (
-        <section aria-label="차량 경로">
+        <section aria-label={t("driveRoutes")}>
             {/* <h3>차량 경로</h3> */}
 
             {/* 기존에는 각 버튼이 서버에 별도로 요청했어요.
@@ -79,37 +86,42 @@ export default function DrivingRouteList({ start, end, onDurations }: RouteLooku
             </button>
             */}
 
-            <p role="status">{error ?? message}</p>
-            {error !== null && <button type="button" onClick={retry}>다시 시도</button>}
+            <p role="status">{error ? t(routeErrorKey(error, "driveError")) : message && t(message, { n: routes.length })}</p>
+            {error !== null && <button type="button" onClick={retry}>{t("retry")}</button>}
 
             {routes.length > 0 && (
-                <fieldset>
-                    <legend>차량 경로 선택</legend>
-                    {/* 기존에는 findIndex로 최단거리·최소시간 경로의 체크만 바꿨어요. */}
-                    <button type="button" onClick={() => selectFirstBy("distance")}>
-                        최단거리 선택
-                    </button>
-                    <button type="button" onClick={() => selectFirstBy("duration")}>
-                        최소시간 선택
-                    </button>
-                    <ol>
+                <fieldset className="route-modes">
+                    <legend>{t("chooseDrive")}</legend>
+                    <div className="route-mode-options route-criteria">
+                        <button type="button" onClick={() => selectFirstBy("distance")} className={selectedRoute?.isShortest ? "is-current" : undefined}>
+                            <Icon name="route" size={16} />{t("shortest")}
+                        </button>
+                        <button type="button" onClick={() => selectFirstBy("duration")} className={selectedRoute?.isFastest ? "is-current" : undefined}>
+                            <Icon name="clock" size={16} />{t("fastest")}
+                        </button>
+                    </div>
+                    <ol className="route-choice-list" aria-label={t("driveList")}>
                         {routes.map(({ summary, isShortest, isFastest }, index) => (
                             <li key={index}>
                                 <label>
                                     <input type="radio" name="driving-route"
                                         checked={selectedIndex === index}
                                         onChange={() => setSelectedIndex(index)} />
-                                    경로 {index + 1} · {(summary.distance / 1000).toFixed(2)}km
-                                    {" · "}예상 {Math.ceil(summary.duration / 60)}분
-                                    {isShortest && " · 최단거리"}
-                                    {isFastest && " · 최소시간"}
+                                    <span>
+                                        <strong>{t("routeNumber", { n: index + 1 })} · {t("eta", { n: Math.ceil(summary.duration / 60) })}</strong>
+                                        {(summary.distance / 1000).toFixed(2)}km
+                                        {isShortest && ` · ${t("shortest")}`}
+                                        {isFastest && ` · ${t("fastest")}`}
+                                    </span>
                                 </label>
                             </li>
                         ))}
                     </ol>
                 </fieldset>
             )}
-            {selectedRoute && <DrivingRouteMap sections={selectedRoute.sections} />}
+            {mapPanel && (selectedRoute
+                ? <DrivingRouteMap sections={selectedRoute.sections} destination={end} mapPanel={mapPanel} />
+                : createPortal(<RouteOverview point={end} />, mapPanel))}
         </section>
     );
 }

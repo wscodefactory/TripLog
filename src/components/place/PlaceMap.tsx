@@ -1,3 +1,4 @@
+import { useLanguage } from "../../i18n/LanguageProvider";
 import { useContext, useEffect, useRef, useState } from "react";
 import { RouteDestinationContext } from "../../features/routes/RouteDestinationContext";
 
@@ -9,6 +10,7 @@ export type MappedPlace = {
 };
 
 export default function PlaceMap({ place }: { place: MappedPlace }) {
+    const { t } = useLanguage();
     const { name, address, latitude, longitude } = place;
     const mapRef = useRef<HTMLDivElement>(null);
     const chooseDestination = useContext(RouteDestinationContext);
@@ -16,7 +18,7 @@ export default function PlaceMap({ place }: { place: MappedPlace }) {
         if (latitude == null || longitude == null) return null;
         if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
         if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
-        return { name, latitude, longitude };
+        return { latitude, longitude };
     });
     const [addressNotFound, setAddressNotFound] = useState(false);
     const maps = typeof kakao === "undefined" ? undefined : kakao.maps;
@@ -30,14 +32,14 @@ export default function PlaceMap({ place }: { place: MappedPlace }) {
                 if (cancelled) return;
                 const first = results[0];
                 if (status === maps.services.Status.OK && first) {
-                    setPoint({ name, latitude: Number(first.y), longitude: Number(first.x) });
+                    setPoint({ latitude: Number(first.y), longitude: Number(first.x) });
                 } else {
                     setAddressNotFound(true);
                 }
             });
         });
         return () => { cancelled = true; };
-    }, [maps, point, name, address]);
+    }, [maps, point, address]);
 
     useEffect(() => {
         const container = mapRef.current;
@@ -57,15 +59,15 @@ export default function PlaceMap({ place }: { place: MappedPlace }) {
         };
     }, [maps, point, name]);
 
-    if (!point && !address) return <p>아직 위치가 등록되지 않았어요.</p>;
+    if (!point && !address) return <p>{t("noLocation")}</p>;
     return (
-        <section aria-label={`${name} 위치`}>
+        <section aria-label={t("locationOf", { name })}>
             {point && chooseDestination && (
-                <button type="button" onClick={() => chooseDestination(point)}>여기로 길찾기</button>
+                <button type="button" onClick={() => chooseDestination({ ...point, name })}>{t("directionsHere")}</button>
             )}
-            {!maps && <p role="status">카카오 지도를 불러오지 못했어요.</p>}
+            {!maps && <p role="status">{t("mapUnavailable")}</p>}
             {maps && !point && (
-                <p role="status">{addressNotFound ? "이 주소의 위치를 찾지 못했어요." : "위치를 찾고 있어요."}</p>
+                <p role="status">{t(addressNotFound ? "addressNotFound" : "locatingAddress")}</p>
             )}
             {maps && point && <div ref={mapRef} style={{ width: "100%", height: 280 }} />}
         </section>

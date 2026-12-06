@@ -1,0 +1,41 @@
+.restaurant-heading i {
+    float: right;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    background: var(--tint);
+    border: 1px solid var(--line);
+}
+.place-photo.restaurants .type-badge { color: #8a532d; }
+.detail-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 24px; color: var(--muted); font-size: 12px; }
+.detail-breadcrumb a { color: var(--accent); }
+.detail-breadcrumb strong { color: var(--ink); }
+.restaurant-detail .detail-title { gap: 18px; }
+.restaurant-detail .detail-title h1 { overflow-wrap: anywhere; }
+.restaurant-detail .detail-title .heart-button { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; width: auto; height: 40px; padding: 0 14px; border-radius: 10px; font-size: 12px; font-weight: 650; }
+.detail-rating-link { display: inline-flex; align-items: center; margin-top: 12px; padding: 0; gap: 6px; color: var(--muted); border: 0; background: none; font-size: 12px; }
+.detail-rating-link svg { color: #dcaa59; fill: currentColor; }
+.detail-rating-link strong { color: var(--ink); }
+.restaurant-gallery { display: grid; grid-template-columns: 1.9fr 1fr; gap: 10px; overflow: hidden; border-radius: 15px; margin-bottom: 26px; }
+.restaurant-gallery img { width: 100%; height: clamp(190px, 27vw, 360px); max-height: none; object-fit: cover; display: block; }
+.restaurant-gallery .review-cover { border-radius: 0; margin: 0; }
+.restaurant-gallery .gallery-crop { object-position: 78% center; }
+.food-tag { display: inline-block; background: #f7eee3; color: #84562f; padding: 4px 9px; border-radius: 7px; font-size: 12px; }
+.restaurant-menu h2 { margin-bottom: 16px; }
+.restaurant-menu > label { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.restaurant-menu > ul { list-style: none; padding: 0; border-radius: 14px; background: white; border: 1px solid var(--line); overflow: hidden; }
+.restaurant-menu > ul > li { padding: 16px 18px; }
+.restaurant-menu > ul > li + li { border-top: 1px solid var(--line); }
+.menu-item-heading { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.menu-item-heading strong { overflow-wrap: anywhere; }
+.menu-item-heading span { white-space: nowrap; color: var(--accent); font-weight: 650; }
+.restaurant-menu li p { color: var(--muted); margin: 4px 0; font-size: 13px; }
+@media (max-width: 600px) {
+    .restaurant-heading i { height: 42px; width: 42px; border-radius: 12px; }
+    .restaurant-gallery { grid-template-columns: 1fr; }
+    .restaurant-gallery .gallery-crop { display: none; }
+    .restaurant-detail .detail-tabs { gap: 4px; flex-wrap: wrap; }
+}

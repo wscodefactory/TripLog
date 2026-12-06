@@ -1,3 +1,4 @@
+import { useLanguage } from "../../i18n/LanguageProvider";
 import type { MenuItem } from "./MenuItem";
 import RestaurantMenuDeleteButton from "./RestaurantMenuDeleteButton";
 
@@ -18,15 +19,16 @@ export default function RestaurantMenuItem({
     onEdit,
     onDeleted,
 }: RestaurantMenuItemProps) {
+    const { language, t } = useLanguage();
     return (
         <li>
-            <strong>{menu.name}</strong> {menu.price.toLocaleString("ko-KR")}원
+            <div className="menu-item-heading"><strong>{menu.name}</strong><span>{language === "ko" ? menu.price.toLocaleString("ko") + "원" : menu.price.toLocaleString(language, { style: "currency", currency: "KRW" })}</span></div>
             {menu.description && <p>{menu.description}</p>}
 
             {isAdmin && (
                 <>
                     <button type="button" onClick={() => onEdit(menu.id)}>
-                        수정
+                        {t("edit")}
                     </button>
                     <RestaurantMenuDeleteButton
                         restaurantId={restaurantId}

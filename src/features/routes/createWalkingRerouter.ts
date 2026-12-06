@@ -1,3 +1,4 @@
+import type { RouteTextKey } from "../../i18n/routeTranslations";
 import type { RoutePoint } from "./RoutePointSearch";
 import { distanceBetweenPoints, measureWalkingPath, fetchWalkingRoute, type WalkingMapPoint, type WalkingProgress, type WalkingResult } from "./walkingNavigation";
 
@@ -11,7 +12,7 @@ export function createWalkingRerouter(
     initialPath: WalkingMapPoint[],
     destination: RoutePoint,
     onRoute: (result: WalkingResult) => void,
-    onNotice: (text: string) => void,
+    onNotice: (text: RouteTextKey) => void,
     onArrival: () => void,
     onProgress: (progress: WalkingProgress | null) => void,
 ) {
@@ -82,7 +83,7 @@ export function createWalkingRerouter(
             lastRerouteFrom = null;
             if (request) {
                 cancelRequest();
-                onNotice("기존 경로로 안내를 계속해요.");
+                onNotice("continueRoute");
             }
             return;
         }
@@ -94,12 +95,12 @@ export function createWalkingRerouter(
 
         const controller = new AbortController();
         request = controller;
-        onNotice("경로를 벗어났어요. 현재 위치에서 다시 찾고 있어요.");
+        onNotice("recalculating");
         try {
             const result = await fetchWalkingRoute({ latitude, longitude }, destination, controller.signal);
             if (controller.signal.aborted) return;
             if (!result.route?.points.length) {
-                onNotice("새로 연결할 보행로를 찾지 못했어요. 기존 경로를 표시할게요.");
+                onNotice("noNewWalkway");
                 return;
             }
             locate = measureWalkingPath(result.route.points);
@@ -108,9 +109,9 @@ export function createWalkingRerouter(
             onProgress(previousProgress);
             lastRerouteFrom = here;
             onRoute(result);
-            onNotice("현재 위치에서 목적지까지 새 경로로 안내해요.");
+            onNotice("newRouteReady");
         } catch {
-            if (!controller.signal.aborted) onNotice("새 경로를 불러오지 못했어요. 기존 경로로 안내를 계속해요.");
+            if (!controller.signal.aborted) onNotice("rerouteFailed");
         } finally {
             if (request === controller) {
                 request = null;

@@ -1,6 +1,12 @@
 import { useState } from "react";
+import { detailMessageKey } from "../../i18n/detailMessages";
+import type { translations } from "../../i18n/translations";
+import { useLanguage } from "../../i18n/LanguageProvider";
+import { Icon } from "../../features/explore/Icons";
 
 type PlaceFavoriteButtonProps = {
+    label?: string;
+    showCaption?: boolean;
     // attractionId: number;
     endpoint: string;
     token: string;
@@ -9,20 +15,23 @@ type PlaceFavoriteButtonProps = {
 };
 
 export default function PlaceFavoriteButton({
+    label,
+    showCaption = false,
     // attractionId,
     endpoint,
     token,
     isFavorite,
     onChanged,
 }: PlaceFavoriteButtonProps) {
+    const { t } = useLanguage();
     const [isSaving, setIsSaving] = useState(false);
-    const [error, setError] = useState("");
+    const [error, setError] = useState<keyof typeof translations.ko | null>(null);
 
     async function handleClick() {
         if (isSaving) return;
 
         setIsSaving(true);
-        setError("");
+        setError(null);
 
         try {
             // const response = await fetch(`/api/places/${attractionId}/favorites`, {
@@ -32,13 +41,20 @@ export default function PlaceFavoriteButton({
             });
 
             if (!response.ok) {
-                const result = await response.json();
-                throw new Error(result.message ?? "즐겨찾기를 변경하지 못했어요.");
+                if (!isFavorite && response.status === 409) {
+                    setError("favoriteAlreadySaved");
+                } else if (!isFavorite && response.status === 404) {
+                    setError("favoritePlaceOrAccountMissing");
+                } else {
+                    const result = await response.json();
+                    setError(detailMessageKey(result.message) ?? "favoriteFailed");
+                }
+                return;
             }
 
             onChanged();
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "즐겨찾기를 변경하지 못했어요.");
+        } catch {
+            setError("favoriteFailed");
         } finally {
             setIsSaving(false);
         }
@@ -46,10 +62,13 @@ export default function PlaceFavoriteButton({
 
     return (
         <>
-            <button type="button" onClick={handleClick} disabled={isSaving}>
-                {isSaving ? "처리 중…" : isFavorite ? "즐겨찾기 해제" : "즐겨찾기 저장"}
+            <button type="button" onClick={handleClick} disabled={isSaving}
+                className={label ? "heart-button" : undefined}
+                aria-label={label ? t("savePlaceLabel").replace("{place}", () => label) : undefined} aria-pressed={isFavorite}>
+                {label ? <Icon name="heart" size={18}/> : t(isSaving ? "working" : isFavorite ? "unsave" : "saveFavorite")}
+                {label && showCaption && t(isFavorite ? "placeSaved" : "savePlace")}
             </button>
-            {error && <p role="alert">{error}</p>}
+            {error && <p role="alert">{t(error)}</p>}
         </>
     );
 }

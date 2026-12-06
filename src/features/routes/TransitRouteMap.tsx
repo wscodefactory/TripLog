@@ -1,4 +1,8 @@
+import { useLanguage } from "../../i18n/LanguageProvider";
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { observeRouteMapSize } from "./observeRouteMapSize";
+import RouteOverview from "./RouteOverview";
 import type { RoutePoint } from "./RouteSearchForm";
 
 const lineColors = {
@@ -16,17 +20,22 @@ export type TransitStep = {
         distance: number;
         time: number;
         stops?: { name: string }[];
+        vehicles?: { name: string }[];
     };
     path?: { points?: [number, number][] } | null;
 };
 
 type TransitRouteMapProps = {
+    mapPanel: HTMLDivElement;
     steps: TransitStep[];
     start: RoutePoint;
     end: RoutePoint;
 };
 
-export default function TransitRouteMap({ steps, start, end }: TransitRouteMapProps) {
+export default function TransitRouteMap({ steps, start, end, mapPanel }: TransitRouteMapProps) {
+    const { t } = useLanguage();
+    const startTitle = start.isCurrentLocation ? t("currentLocation") : start.name;
+    const endTitle = end.isCurrentLocation ? t("currentLocation") : end.name;
     const mapRef = useRef<HTMLDivElement>(null);
     const hasPath = steps.some((step) => (step.path?.points?.length ?? 0) >= 2);
 
@@ -60,25 +69,30 @@ export default function TransitRouteMap({ steps, start, end }: TransitRouteMapPr
             }));
         }
 
-        const startMarker = new kakao.maps.Marker({ map, position: origin, title: start.name });
-        const endMarker = new kakao.maps.Marker({ map, position: destination, title: end.name });
+        const startMarker = new kakao.maps.Marker({ map, position: origin, title: startTitle });
+        const endMarker = new kakao.maps.Marker({ map, position: destination, title: endTitle });
         map.setBounds(bounds);
+        const stopObserving = observeRouteMapSize(container, map, () => map.setBounds(bounds));
 
         return () => {
+            stopObserving();
             lines.forEach((line) => line.setMap(null));
             startMarker.setMap(null);
             endMarker.setMap(null);
             container.replaceChildren();
         };
-    }, [steps, start, end, hasPath]);
+    }, [steps, start, end, hasPath, mapPanel, startTitle, endTitle]);
 
-    if (!hasPath) return <p>이 경로는 지도에 표시할 좌표가 없어요.</p>;
+    if (!hasPath) return <>
+        <p>{t("noMapPath")}</p>
+        {createPortal(<RouteOverview point={end} />, mapPanel)}
+    </>;
 
-    return (
-        <figure style={{ margin: 0 }}>
-            <div ref={mapRef} aria-label="선택한 대중교통 경로 지도"
-                style={{ width: "100%", height: 320 }} />
-            <figcaption>도보는 회색 점선 · 버스는 초록색 · 지하철은 보라색</figcaption>
-        </figure>
+    return createPortal(
+        <figure className="route-map-figure">
+            <div ref={mapRef} aria-label={t("transitMap")}
+                className="route-map-canvas" />
+            <figcaption>{t("transitLegend")}</figcaption>
+        </figure>, mapPanel
     );
 }

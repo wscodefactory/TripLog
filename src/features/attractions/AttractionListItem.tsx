@@ -1,10 +1,9 @@
 // 장소 표시
 import { useState } from "react";
 import type { Attraction } from "./Attraction";
-import PlaceDetails from "../../components/place/PlaceDetails";
 import PlaceListSummary from "../../components/place/PlaceListSummary";
 import PlaceToggleButton from "../../components/place/PlaceToggleButton";
-import ReviewSection from "../reviews/ReviewSection";
+import PlaceDetail from "../explore/PlaceDetail";
 import type { ReactNode } from "react";
 
 type AttractionListItemProps = {
@@ -55,8 +54,7 @@ export default function AttractionListItem({
             {isOpen && (
                 <>
                     {/* {attraction.category  && <p>관광지 종류: {attraction.category}</p>} */}
-                    <PlaceDetails place={attraction} />
-                    <ReviewSection attractionId={attraction.id} />
+                    <PlaceDetail place={{ ...attraction, kind: "attractions" }} embedded initialTab="reviews"/>
                 </>
             )}
         </li>

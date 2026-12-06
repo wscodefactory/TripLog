@@ -10,7 +10,7 @@ export const auth = createClient(
 );
 
 export function useAdminSession() {
-    const [session, setSession] = useState<Session | null>(null);
+    const [session, setSession] = useState<Session | null>();
 
     useEffect(() => {
         const { data } = auth.auth.onAuthStateChange((_event, session) => {
@@ -21,7 +21,9 @@ export function useAdminSession() {
     }, []);
 
     const token = session?.access_token ?? "";
-    const isAdmin = session !== null && session.user.id === import.meta.env.VITE_ADMIN_USER_ID;
+    const isAdmin = Boolean(session && session.user.id === import.meta.env.VITE_ADMIN_USER_ID);
+    const savedNickname = session?.user.user_metadata?.nickname;
+    const nickname = typeof savedNickname === "string" ? savedNickname : null;
 
-    return { token, isAdmin };
+    return { token, isAdmin, nickname, userId: session?.user.id ?? null, sessionReady: session !== undefined };
 }

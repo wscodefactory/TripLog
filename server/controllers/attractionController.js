@@ -7,11 +7,12 @@ import {
     deleteAttractionById,
 } from "../models/attractionModel.js";
 import { readPlaceDetails } from "../utils/readPlaceDetails.js";
+import { finishPlaceDeletion } from "../services/deletePlacePhoto.js";
+import { catalogResponse } from "../services/catalogTranslation.js";
 
 export async function getAllAttractions(req, res) {
     try {
-        const attractions = await findAllAttractions();
-        res.json(attractions);
+        res.json(await catalogResponse(req.query, "attraction", findAllAttractions));
     }
     catch (error) {
         console.error("장소 목록 조회 실패: ", error.message);
@@ -132,9 +133,10 @@ export async function updateAttraction(req, res) {
     };
     
     try {
-        const { data, error, status } = await updateAttractionById(id, attraction, token);
+        const { data, error, status } = await updateAttractionById(id, attraction, token, body.previous_image_url);
         
         if (error) {
+            if (error.code === "PHOTO_CONFLICT") return res.status(409).json({ message: error.message });
             if (status === 401) {
                 return res.status(401).json({ message: "다시 로그인해 주세요." });
             }
@@ -188,7 +190,7 @@ export async function deleteAttraction(req, res) {
             });
         }
 
-        return res.status(200).json(data);
+        return res.status(200).json(await finishPlaceDeletion(data, token));
     } catch (error) {
         console.error("장소 삭제 실패: ", error.message);
         return res.status(500).json({ message: "관광지를 삭제하지 못했어요." });

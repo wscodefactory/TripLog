@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 // import type { Restaurant } from "./RestaurantList";
 import type { Restaurant } from "./Restaurant";
 import PlaceRegionInput from "../../components/place/PlaceRegionInput";
+import { savePlaceWithPhoto } from "../../utils/uploadPlacePhoto";
+import PlacePhotoInput from "../../components/place/PlacePhotoInput";
 
 type RestaurantFormProps = {
     token: string;
@@ -35,7 +37,7 @@ export default function RestaurantForm({ token, initialRestaurant, onSaved }: Re
             food_category: String(formData.get("food_category") ?? "").trim() || null,
             phone: String(formData.get("phone") ?? "").trim() || null,
             description: String(formData.get("description") ?? "").trim() || null,
-            image_url: String(formData.get("image_url") ?? "").trim() || null,
+            image_url: initialRestaurant?.image_url ?? null,
         };
         
         setIsSaving(true);
@@ -43,34 +45,22 @@ export default function RestaurantForm({ token, initialRestaurant, onSaved }: Re
 
         try {
             const url = initialRestaurant ? `/api/restaurants/${initialRestaurant.id}` : "/api/restaurants";
-                
-            // const response = await fetch("/api/restaurants", {
-            //     method: "POST",
-            const response = await fetch(url, {
-                method: initialRestaurant ? "PUT" : "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify(restaurant),
-            });
-
-            const result = await response.json();
-
-            if (!response.ok) {
-                throw new Error(result.message ?? "맛집 정보를 저장하지 못했어요.");
-            }
+            const result: Restaurant & { warning?: string } = await savePlaceWithPhoto(
+                url, initialRestaurant ? "PUT" : "POST", token, restaurant, formData,
+            );
 
             // onCreated(result);
             // form.reset();
             // setMessage(`${result.name} 등록을 완료했습니다.`);
 
+            const photoInput = form.elements.namedItem("photo");
+            if (photoInput instanceof HTMLInputElement) photoInput.value = "";
             onSaved(result);
             if (!initialRestaurant) {
                 form.reset();
             }
 
-            setMessage(initialRestaurant ? "맛집 정보를 수정했어요." : "새 맛집을 등록했어요.");
+            setMessage(result.warning ?? (initialRestaurant ? "맛집 정보를 수정했어요." : "새 맛집을 등록했어요."));
         } catch (err) {
             setMessage(err instanceof Error ? err.message : "맛집 정보를 저장하지 못했어요.");
         } finally {
@@ -122,12 +112,11 @@ export default function RestaurantForm({ token, initialRestaurant, onSaved }: Re
                     <textarea name="description" defaultValue={initialRestaurant?.description ?? ""} />
                 </label>
             </p>
-            <p>
-                <label>
-                    대표 사진 주소
-                    <input name="image_url" type="url" defaultValue={initialRestaurant?.image_url ?? ""} placeholder="사진 URL을 입력하세요"/>
-                </label>
-            </p>
+            <PlacePhotoInput
+                key={initialRestaurant?.image_url ?? ""}
+                hasPhoto={Boolean(initialRestaurant?.image_url)}
+                isSaving={isSaving}
+            />
 
             <button type="submit" disabled={isSaving}>
                 {/* {isSaving ? "등록 중..." : "맛집 등록"} */}

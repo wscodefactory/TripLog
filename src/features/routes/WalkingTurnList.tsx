@@ -1,3 +1,5 @@
+import { turnTextKeys } from "./walkingTurns";
+import { useLanguage } from "../../i18n/LanguageProvider";
 import { formatWalkingDistance } from "./walkingNavigation";
 import type { WalkingTurn } from "./walkingTurns";
 
@@ -8,6 +10,7 @@ type Props = {
 };
 
 export default function WalkingTurnList({ title, turns, remainingMeters }: Props) {
+    const { t } = useLanguage();
     return (
         <details className="walking-directions">
             <summary>{title}</summary>
@@ -15,11 +18,11 @@ export default function WalkingTurnList({ title, turns, remainingMeters }: Props
                 <ol>
                     {turns.map(turn => (
                         <li key={turn.remainingMeters}>
-                            {formatWalkingDistance(Math.max(0, remainingMeters - turn.remainingMeters))} 앞 · {turn.direction}
+                            {t("turnIn", { distance: formatWalkingDistance(Math.max(0, remainingMeters - turn.remainingMeters)), turn: t(turnTextKeys[turn.direction]) })}
                         </li>
                     ))}
                 </ol>
-            ) : <p>큰 회전 없이 경로를 따라 걸어가는 구간이에요.</p>}
+            ) : <p>{t("noTurns")}</p>}
         </details>
     );
 }

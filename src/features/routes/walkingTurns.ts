@@ -51,3 +51,5 @@ export function findWalkingTurns(path: WalkingMapPoint[], remaining: number[]) {
     }
     return turns;
 }
+export const turnTextKeys = { 좌회전: "turnLeft", 우회전: "turnRight", 유턴: "uTurn" } as const;
+

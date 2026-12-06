@@ -28,6 +28,7 @@ import { useRef } from "react";
 
 type PlaceSearchInputProps = {
     label: string;
+    showClearButton?: boolean;
     placeholder: string;
     value: string;
     onChange: (value: string) => void;
@@ -35,6 +36,7 @@ type PlaceSearchInputProps = {
 
 export default function PlaceSearchInput({
     label,
+    showClearButton = false,
     placeholder,
     value,
     onChange,
@@ -59,7 +61,7 @@ export default function PlaceSearchInput({
                 />
             </label>
 
-            {value.length > 0 && (
+            {showClearButton && value.length > 0 && (
                 <button type="button" onClick={handleClear}>
                     검색어 지우기
                 </button>

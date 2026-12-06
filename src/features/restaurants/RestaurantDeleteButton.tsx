@@ -38,6 +38,7 @@ export default function RestaurantDeleteButton({
                 throw new Error(result.message ?? "맛집을 삭제하지 못했어요.");
             }
 
+            if (result.warning) window.alert(result.warning);
             onDeleted(result.id);
         } catch (err) {
             setError(err instanceof Error ? err.message : "맛집을 삭제하지 못했어요.");

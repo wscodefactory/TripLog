@@ -10,11 +10,12 @@ import {
     deleteRestaurantMenuById
 } from "../models/restaurantModel.js";
 import { readPlaceDetails } from "../utils/readPlaceDetails.js";
+import { finishPlaceDeletion } from "../services/deletePlacePhoto.js";
+import { catalogResponse } from "../services/catalogTranslation.js";
 
 export async function getAllRestaurants(req, res) {
     try {
-        const restaurants = await findAllRestaurants();
-        return res.json(restaurants);
+        return res.json(await catalogResponse(req.query, "restaurant", findAllRestaurants));
     } catch (error) {
         console.error("맛집 목록 조회 실패: ", error.message);
         return res.status(500).json({ message: "맛집 목록을 불러오지 못했어요." });
@@ -75,8 +76,7 @@ export async function getRestaurantMenu(req, res) {
     }
 
     try { 
-        const menu = await findMenuByRestaurantId(id);
-        return res.json(menu);
+        return res.json(await catalogResponse(req.query, "menu", ids => findMenuByRestaurantId(id, ids)));
     } catch (error) {
         console.error("맛집 메뉴 조회 실패: ", error.message);
         return res.status(500).json({ message: "맛집 메뉴를 불러오지 못했어요." });
@@ -119,13 +119,14 @@ export async function updateRestaurant(req, res) {
     };
 
     try {
-        const updatedRestaurant = await updateRestaurantById(id, restaurant, token);
+        const updatedRestaurant = await updateRestaurantById(id, restaurant, token, body.previous_image_url);
         if (updatedRestaurant === null) {
             return res.status(404).json({ message: "수정할 수 있는 맛집을 찾지 못했어요." });
         }
 
         return res.status(200).json(updatedRestaurant);
     } catch (error) {
+        if (error.code === "PHOTO_CONFLICT") return res.status(409).json({ message: error.message });
         if (error.code === "PGRST301" || error.code === "PGRST303") {
             return res.status(401).json({ message: "다시 로그인해 주세요." });
         }
@@ -298,7 +299,7 @@ export async function deleteRestaurant(req, res) {
             });
         }
 
-        return res.status(200).json(deletedRestaurant);
+        return res.status(200).json(await finishPlaceDeletion(deletedRestaurant, token));
     } catch (error) {
         if (error.code === "PGRST301" || error.code === "PGRST303") {
             return res.status(401).json({

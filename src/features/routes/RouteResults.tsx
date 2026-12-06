@@ -1,63 +1,72 @@
+import { useLanguage } from "../../i18n/LanguageProvider";
 import { Activity, useState } from "react";
+import { Icon } from "../explore/Icons";
 import type { RoutePoint } from "./RoutePointSearch";
 import WalkingRouteLookup from "./WalkingRouteLookup";
 import TransitRouteList from "./TransitRouteList";
 import DrivingRouteList from "./DrivingRouteList";
 
 const travelModes = [
-    { id: "walking", label: "도보", Results: WalkingRouteLookup },
-    { id: "transit", label: "대중교통", Results: TransitRouteList },
-    { id: "driving", label: "차량", Results: DrivingRouteList },
+    { id: "walking", icon: "walk", Results: WalkingRouteLookup },
+    { id: "transit", icon: "train", Results: TransitRouteList },
+    { id: "driving", icon: "car", Results: DrivingRouteList },
 ] as const;
 
 export type TravelMode = (typeof travelModes)[number]["id"];
 
 export type RouteLookupProps = {
+    mapPanel: HTMLDivElement | null;
     start: RoutePoint;
     end: RoutePoint;
     onDurations: (seconds: number[]) => void;
 };
 
 type RouteResultsProps = {
+    mapPanel: HTMLDivElement;
     start: RoutePoint;
     end: RoutePoint;
     travelMode: TravelMode;
     onModeChange: (mode: TravelMode) => void;
 };
 
-export default function RouteResults({ start, end, travelMode, onModeChange }: RouteResultsProps) {
+export default function RouteResults({ start, end, travelMode, onModeChange, mapPanel }: RouteResultsProps) {
+    const { t } = useLanguage();
     const [minutesByMode, setMinutesByMode] = useState<Partial<Record<TravelMode, number>>>({});
-    const comparisons = travelModes.flatMap(({ id, label }) => {
+    const comparisons = travelModes.flatMap(({ id }) => {
         const minutes = minutesByMode[id];
-        return minutes === undefined ? [] : [{ label, minutes }];
+        return minutes === undefined ? [] : [{ id, minutes }];
     }).sort((a, b) => a.minutes - b.minutes);
 
     return (
         <>
-            <p>선택한 경로: {start.name} → {end.name}</p>
-            <fieldset>
-                <legend>이동수단</legend>
-                {travelModes.map(({ id, label }) => (
-                    <label key={id}>
-                        <input
-                            type="radio"
-                            name="travel-mode"
-                            checked={travelMode === id}
-                            onChange={() => onModeChange(id)}
-                        />
-                        {label}
-                    </label>
-                ))}
+            <p>{t("selectedRoute", { start: start.isCurrentLocation ? t("currentLocation") : start.name, end: end.isCurrentLocation ? t("currentLocation") : end.name })}</p>
+            <fieldset className="route-modes">
+                <legend>{t("travelModes")}</legend>
+                <div className="route-mode-options">
+                    {travelModes.map(({ id, icon }) => (
+                        <label key={id}>
+                            <input
+                                type="radio"
+                                name="travel-mode"
+                                checked={travelMode === id}
+                                onChange={() => onModeChange(id)}
+                            />
+                            <Icon name={icon} size={20} />
+                            {t(id)}
+                        </label>
+                    ))}
+                </div>
             </fieldset>
             {comparisons.length >= 2 && (
                 <p>
-                    가장 빠른 경로 기준 · {comparisons.map(({ label, minutes }) => `${label} ${minutes}분`).join(" · ")}
+                    {t("fastestComparison")} · {comparisons.map(({ id, minutes }) => `${t(id)} ${t("minutes", { n: minutes })}`).join(" · ")}
                 </p>
             )}
             {/* 같은 구간에서는 다른 이동수단을 보고 돌아와도 조회 결과를 유지해요. */}
             {travelModes.map(({ id, Results }) => (
                 <Activity key={id} mode={travelMode === id ? "visible" : "hidden"}>
                     <Results
+                        mapPanel={travelMode === id ? mapPanel : null}
                         start={start}
                         end={end}
                         onDurations={seconds => {

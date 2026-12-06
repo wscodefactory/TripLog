@@ -7,6 +7,9 @@ export function readPlaceDetails(body, categoryKey) {
     if (error) return { error };
 
     const details = {};
+    if (body.previous_image_url != null && typeof body.previous_image_url !== "string") {
+        return { error: "기존 사진 주소를 확인해 주세요." };
+    }
     if (latitude !== undefined) details.latitude = latitude;
     if (longitude !== undefined) details.longitude = longitude;
 

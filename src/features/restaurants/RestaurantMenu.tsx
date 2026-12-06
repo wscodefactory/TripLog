@@ -1,3 +1,6 @@
+import { detailMessage } from "../../i18n/detailMessages";
+import { useLanguage } from "../../i18n/LanguageProvider";
+import { useCatalogText } from "../../i18n/useCatalogText";
 import { useEffect, useState } from "react";
 import { useAdminSession } from "../auth/useAdminSession";
 import RestaurantMenuForm from "./RestaurantMenuForm";
@@ -14,9 +17,11 @@ import type { MenuItem } from "./MenuItem";
 
 type RestaurantMenuProps = {
     restaurantId: number;
+    localize?: boolean;
 };
 
-export default function RestaurantMenu({ restaurantId }: RestaurantMenuProps) {
+export default function RestaurantMenu({ restaurantId, localize = false }: RestaurantMenuProps) {
+    const { language, t } = useLanguage();
     const [menus, setMenus] = useState<MenuItem[] | null>(null);
     const [error, setError] = useState("");
     const { token, isAdmin } = useAdminSession();
@@ -24,6 +29,7 @@ export default function RestaurantMenu({ restaurantId }: RestaurantMenuProps) {
     // const [sortByPrice, setSortByPrice] = useState(false);
     const [sortOrder, setSortOrder] = useState("default");
     const editingMenu = menus?.find((menu) => menu.id === editingId) ?? null;
+    const menuText = useCatalogText(`/api/restaurants/${restaurantId}/menu`, menus ?? [], localize ? language : "ko");
 
     useEffect(() => {
         const controller = new AbortController();
@@ -52,10 +58,10 @@ export default function RestaurantMenu({ restaurantId }: RestaurantMenuProps) {
     }, [restaurantId]);
 
     if (error) {
-        return <p role="alert">{error}</p>;
+        return <p role="alert">{detailMessage(error, language)}</p>;
     }
     if (menus === null) {
-        return <p>메뉴를 불러오는 중…</p>;
+        return <p>{t("loadingMenu")}</p>;
     }
 
     // const visibleMenus = sortByPrice ? [...menus].sort((a, b) => a.price - b.price) : menus;
@@ -96,20 +102,21 @@ export default function RestaurantMenu({ restaurantId }: RestaurantMenuProps) {
             )}  */}
             {menus.length > 1 && (
                 <label>
-                    메뉴 정렬
+                    {t("menuSort")}
                     <select
                         value={sortOrder}
                         onChange={(event) => setSortOrder(event.target.value)}
                     >
-                        <option value="default">기본 순서</option>
-                        <option value="priceAsc">낮은 가격순</option>
-                        <option value="priceDesc">높은 가격순</option>
+                        <option value="default">{t("menuDefaultOrder")}</option>
+                        <option value="priceAsc">{t("priceAsc")}</option>
+                        <option value="priceDesc">{t("priceDesc")}</option>
                     </select>
                 </label>
             )}
             
+            {menuText.incomplete && <p role="status">{t("catalogTranslationFallback")} <button onClick={menuText.retry}>{t("retry")}</button></p>}
             {menus.length === 0 ? (
-                <p>아직 등록된 메뉴가 없어요.</p>
+                <p>{t("emptyMenu")}</p>
             ) : (
                 <ul>
                     {/* {menus.map((menu) => ( */}
@@ -143,7 +150,7 @@ export default function RestaurantMenu({ restaurantId }: RestaurantMenuProps) {
                         <RestaurantMenuItem
                             key={menu.id}
                             restaurantId={restaurantId}
-                            menu={menu}
+                            menu={menuText.display(menu)}
                             isAdmin={isAdmin}
                             token={token}
                             onEdit={setEditingId}
@@ -163,7 +170,7 @@ export default function RestaurantMenu({ restaurantId }: RestaurantMenuProps) {
                 <>
                     {editingMenu && (
                         <button type="button" onClick={() => setEditingId(null)}>
-                            새 메뉴 등록으로 돌아가기
+                            {t("backToNewMenu")}
                         </button>
                     )}
                     <RestaurantMenuForm

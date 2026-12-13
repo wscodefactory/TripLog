@@ -1,33 +1,10 @@
 import { createServer } from "node:http";
-import express from "express";
 import { createServer as createViteServer } from "vite";
-import homeRoutes from "./routes/homeRoutes.js";
-import attractionRoutes from "./routes/attractionRoutes.js";
-import restaurantRoutes from "./routes/restaurantRoutes.js";
-import walkingRoutes from "./routes/walkingRoutes.js";
-import transitRoutes from "./routes/transitRoutes.js";
-import drivingRoutes from "./routes/drivingRoutes.js";
-import journalRoutes from "./routes/journalRoutes.js";
-import translateRoutes from "./routes/translateRoute.js";
-import authRoutes from "./routes/authRoutes.js";
+import app from "./api.js";
 
-const app = express();
+// 로컬 개발 환경에서만 Vite와 API가 같은 HTTP 서버를 사용해요.
 const server = createServer(app);
 const port = 3000;
-
-app.use(express.json());
-app.use("/api/auth", authRoutes);
-app.use("/api/health", homeRoutes);
-app.use("/api/places", attractionRoutes);
-app.use("/api/restaurants", restaurantRoutes);
-app.use("/api/journal", journalRoutes);
-app.use("/api/walking", walkingRoutes);
-app.use("/api/transit", transitRoutes);
-app.use("/api/driving", drivingRoutes);
-app.use("/api/translate", translateRoutes);
-app.use("/api", (req, res) => {
-    res.status(404).json({ message: "API 경로를 찾을 수 없어요." });
-});
 
 const vite = await createViteServer({
     configLoader: "native",

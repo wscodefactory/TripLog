@@ -1,4 +1,4 @@
-import { useLanguage } from "../../i18n/LanguageProvider";
+import { useLanguage } from "../../i18n/useLanguage";
 type ReviewFilterProps = {
     highestFirst: boolean;
     mineOnly: boolean;

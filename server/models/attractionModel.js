@@ -1,7 +1,9 @@
 import { supabase, getUserClient } from "../config/dbConnect.js";
 import { updatePlace } from "./updatePlace.js";
+import { searchCatalog, withShortRegion } from "./catalogRegions.js";
 
-const attractionColumns = "id, name, address, region, category, phone, description, image_url, latitude, longitude, created_at";
+// const attractionColumns = "id, name, address, region, category, phone, description, image_url, latitude, longitude, created_at";
+const attractionColumns = "id, name, address, region, category, phone, description, opening_hours, closed_days, image_url, image_urls, latitude, longitude, created_at";
 
 export async function findAllAttractions(ids) {
     const query = supabase
@@ -14,7 +16,11 @@ export async function findAllAttractions(ids) {
         throw error;
     }
 
-    return data;
+    return data.map(withShortRegion);
+}
+
+export async function searchAttractions(filters = {}) {
+    return searchCatalog("search_attractions", filters);
 }
 
 export async function findAttractionById(id) {
@@ -27,7 +33,7 @@ export async function findAttractionById(id) {
     if (error) {
         throw error;
     }
-    return data;
+    return data && withShortRegion(data);
 }
 
 export async function insertAttraction(attraction, token) {
@@ -40,9 +46,10 @@ export async function insertAttraction(attraction, token) {
         .single();
 }
 
-export async function updateAttractionById(id, attraction, token, previousUrl) {
+export async function updateAttractionById(id, attraction, token, previousUrl, previousUrls) {
     const client = getUserClient(token);
-    return updatePlace(client, "attractions", attractionColumns, id, attraction, previousUrl);
+    const result = await updatePlace(client, "attractions", attractionColumns, id, attraction, previousUrl, previousUrls);
+    return result.data ? { ...result, data: withShortRegion(result.data) } : result;
 }
 
 export async function deleteAttractionById(id, token) {
@@ -52,6 +59,6 @@ export async function deleteAttractionById(id, token) {
         .from("attractions")
         .delete()
         .eq("id", id)
-        .select("id, image_url")
+        .select("id, image_url, image_urls")
         .maybeSingle();
 }

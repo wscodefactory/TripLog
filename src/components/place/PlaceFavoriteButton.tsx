@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { detailMessageKey } from "../../i18n/detailMessages";
 import type { translations } from "../../i18n/translations";
-import { useLanguage } from "../../i18n/LanguageProvider";
-import { Icon } from "../../features/explore/Icons";
+import { useLanguage } from "../../i18n/useLanguage";
+import { Icon } from "../ui/Icons";
 
 type PlaceFavoriteButtonProps = {
     label?: string;

@@ -1,20 +1,7 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { translations, type Language } from "./translations";
+import { LanguageContext } from "./useLanguage";
 
-// 각 화면에서 사용할 수 있는 값이에요.
-type LanguageContextValue = {
-  language: Language;
-  setLanguage: (language: Language) => void;
-  t: (key: keyof typeof translations.ko, values?: Record<string, string | number>) => string;
-};
-
-const LanguageContext = createContext<LanguageContextValue | null>(null);
 const storageKey = "triplog.language";
 
 // 앱을 열면 이전에 선택한 언어를 읽어요. 처음 방문하면 한국어로 시작해요.
@@ -57,13 +44,4 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       {children}
     </LanguageContext.Provider>
   );
-}
-
-// 메뉴나 버튼 같은 컴포넌트에서 언어 설정을 꺼내 쓰는 함수예요.
-export function useLanguage() {
-  const context = useContext(LanguageContext);
-  if (!context) {
-    throw new Error("useLanguage는 LanguageProvider 안에서 사용해야 해요.");
-  }
-  return context;
 }

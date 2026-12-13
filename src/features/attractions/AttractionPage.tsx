@@ -1,3 +1,4 @@
+import PlaceManagementList from "../../components/place/PlaceManagementList";
 // 서버에서 장소 목록 가져옴
 import { useEffect, useState } from "react";
 import type { Attraction } from "./Attraction";
@@ -49,55 +50,47 @@ export default function AttractionPage() {
     const favoriteIds = favorites === null ? null : new Set(favorites.map((favorite) => favorite.attraction_id));
 
 
+    const favoriteStatus = token
+        ? favoritesError || (favorites === null ? "즐겨찾기를 불러오는 중…" : `내 즐겨찾기 ${favorites.length}곳`)
+        : "";
+
     return (
-        <section>
-            <h1>관광지 목록</h1>
+        <div className="management-workspace">
+            {attractions && !error && (
+                <AttractionRegistration
+                    // onCreated={(savedAttraction) => {
+                    //     setAttractions((current) => [...(current ?? []), savedAttraction]);
+                    // }}
+                    attractions={attractions}
 
-            {token && (
-                <p role="status">
-                    {favoritesError || (
-                        favorites === null
-                            ? "즐겨찾기를 불러오는 중…"
-                            : `내 즐겨찾기 ${favorites.length}곳`
-                    )}
-                </p>
-            )}
+                    onDeleted={(deletedId) => {
+                        setAttractions((current) =>
+                            (current ?? []).filter((attraction) => attraction.id !== deletedId)
+                        );
 
-            {error ? (
-                <p role="alert">{error}</p>
-            ) : attractions === null ? ( 
-                <p>관광지를 불러오는 중…</p>
-            ) : (
-                <>
-                    <AttractionRegistration
-                        // onCreated={(savedAttraction) => {
-                        //     setAttractions((current) => [...(current ?? []), savedAttraction]);
-                        // }}
-                        attractions={attractions}
+                        refreshFavorites();
+                    }}
 
-                        onDeleted={(deletedId) => {
-                            setAttractions((current) =>
-                                (current ?? []).filter((attraction) => attraction.id !== deletedId)
-                            );
+                    onSaved={(savedAttraction) => {
+                        setAttractions((current) => {
+                            const list = current ?? [];
+                            const exists = list.some((attraction) => attraction.id === savedAttraction.id);
 
-                            refreshFavorites();
-                        }}
+                            if (!exists) {
+                                return [...list, savedAttraction];
+                            }
 
-                        onSaved={(savedAttraction) => {
-                            setAttractions((current) => {
-                                const list = current ?? [];
-                                const exists = list.some((attraction) => attraction.id === savedAttraction.id);
-
-                                if (!exists) {
-                                    return [...list, savedAttraction];
-                                }
-
-                                return list.map((attraction) => {
-                                    return attraction.id === savedAttraction.id ? savedAttraction : attraction;
-                                });
+                            return list.map((attraction) => {
+                                return attraction.id === savedAttraction.id ? savedAttraction : attraction;
                             });
-                        }}
-                    />
+                        });
+                    }}
+                />
+            )}
+            <PlaceManagementList title="관광지 목록" favoriteStatus={favoriteStatus}>
+                {error ? <p role="alert">{error}</p> : attractions === null ? (
+                    <p>관광지를 불러오는 중…</p>
+                ) : (
                     <AttractionList
                         attractions={attractions}
                         isLoggedIn={Boolean(token)}
@@ -117,8 +110,8 @@ export default function AttractionPage() {
                             );
                         }}
                     />
-                </>
-            )}
-        </section>
+                )}
+            </PlaceManagementList>
+        </div>
     );
 }

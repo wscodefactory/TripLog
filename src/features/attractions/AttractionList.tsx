@@ -3,10 +3,11 @@ import { useState } from "react";
 import type { Attraction } from "./Attraction";
 import AttractionListItem from "./AttractionListItem";
 import PlaceSearchInput from "../../components/place/PlaceSearchInput";
-import "../../style/PlaceFilters.css";
+import "../../style/place/PlaceFilters.css";
 import PlaceRegionFilter from "../../components/place/PlaceRegionFilter";
-import { getFilterOptions } from "../../utils/getFilterOptions";
-import { matchesPlaceSearch } from "../../utils/matchesPlaceSearch";
+import { getFilterOptions } from "../../utils/place/getFilterOptions";
+import { attractionCategories } from "../../../shared/attractionCategories.js";
+import { matchesPlaceSearch } from "../../utils/place/matchesPlaceSearch";
 import type { ReactNode } from "react";
 import FavoritesOnlyCheckbox from "../../components/place/FavoritesOnlyCheckbox";
 
@@ -30,9 +31,7 @@ export default function AttractionList({
     const searchText = keyword.trim().toLowerCase();
     const words = searchText ? searchText.split(/\s+/) : [];
 
-    const categories = getFilterOptions(attractions.map((attraction) => attraction.category));
     const regions = getFilterOptions(attractions.map((attraction) => attraction.region));
-    const activeCategory = categories.includes(selectedCategory) ? selectedCategory : "";
     const activeRegion = regions.includes(selectedRegion) ? selectedRegion : "";
 
     const filteredAttractions = attractions.filter((attraction) => {
@@ -46,7 +45,7 @@ export default function AttractionList({
             return false;
         }
         
-        if (activeCategory && attraction.category !== activeCategory) {
+        if (selectedCategory && attraction.category !== selectedCategory) {
             return false;
         }
 
@@ -87,9 +86,9 @@ export default function AttractionList({
 
                 <label>
                     관광지 종류
-                    <select value={activeCategory} onChange={(event) => setSelectedCategory(event.target.value)}>
+                    <select value={selectedCategory} onChange={(event) => setSelectedCategory(event.target.value)}>
                         <option value="">전체</option>
-                        {categories.map((category) => (
+                        {attractionCategories.map((category) => (
                             <option key={category} value={category}>
                                 {category}
                             </option>
@@ -119,7 +118,7 @@ export default function AttractionList({
                 )}
             </div>
 
-            {(searchText || activeRegion || activeCategory || showFavoritesOnly) && filteredAttractions.length > 0 && (
+            {(searchText || activeRegion || selectedCategory || showFavoritesOnly) && filteredAttractions.length > 0 && (
                 <p>관광지 {filteredAttractions.length}곳을 찾았어요.</p>
             )}
 
@@ -127,7 +126,7 @@ export default function AttractionList({
                 // <p>검색 결과가 없습니다.</p>
                 showFavoritesOnly && favoriteIds === null ? null : (
                     <p>
-                        {showFavoritesOnly && !searchText && !activeCategory && !activeRegion
+                        {showFavoritesOnly && !searchText && !selectedCategory && !activeRegion
                             ? "즐겨찾기에 담은 관광지가 아직 없어요."
                             : "조건에 맞는 장소가 없어요."}
                     </p>

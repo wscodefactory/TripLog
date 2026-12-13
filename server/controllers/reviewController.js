@@ -119,11 +119,9 @@ async function createPlaceReview(req, res, saveReview, placeName) {
             return res.status(401).json({ message: "다시 로그인해 주세요."});
         }
 
-        const nickname = data.user.user_metadata?.nickname;
         const review = {
             rating,
             content: content.trim(),
-            author_nickname: typeof nickname === "string" ? nickname.trim() || null : null,
         };
         // const savedReview = await insertReview(id, data.user.id, review, token);
         const savedReview = await saveReview(id, data.user.id, review, token);

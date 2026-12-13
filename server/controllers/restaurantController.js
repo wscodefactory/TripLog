@@ -1,6 +1,8 @@
 import { getBearerToken, isValidId } from "../utils/requestParams.js";
-import { 
-    findAllRestaurants, 
+import {
+    findAllRestaurants,
+    searchRestaurants,
+    findRestaurantTextById,
     insertRestaurant,
     updateRestaurantById,
     deleteRestaurantById,
@@ -10,12 +12,41 @@ import {
     deleteRestaurantMenuById
 } from "../models/restaurantModel.js";
 import { readPlaceDetails } from "../utils/readPlaceDetails.js";
+import { readBusinessHours } from "../utils/readBusinessHours.js";
 import { finishPlaceDeletion } from "../services/deletePlacePhoto.js";
-import { catalogResponse } from "../services/catalogTranslation.js";
+import { catalogResponse, translatePlaceForSave } from "../services/catalogTranslation.js";
+import { supabase } from "../config/dbConnect.js";
 
+// export async function getAllRestaurants(req, res) {
+//     try {
+//         return res.json(await catalogResponse(req.query, "restaurant", findAllRestaurants));
+//     } catch (error) {
+//         console.error("맛집 목록 조회 실패: ", error.message);
+//         return res.status(500).json({ message: "맛집 목록을 불러오지 못했어요." });
+//     }
+// }
 export async function getAllRestaurants(req, res) {
     try {
-        return res.json(await catalogResponse(req.query, "restaurant", findAllRestaurants));
+        const { q, region, category } = req.query;
+
+        if (q !== undefined || region !== undefined || category !== undefined) {
+            const filter = [q, region, category];
+
+            if (filter.some(value => value !== undefined && typeof value !== "string")) {
+                return res.status(400).json({ message: "검색 조건은 항목마다 하나씩 입력해 주세요." });
+            }
+
+            const restaurants = await searchRestaurants({
+                q: q?.trim(),
+                region: region?.trim(),
+                category: category?.trim()
+            });
+
+            return res.json(restaurants);
+        }
+
+        const result = await catalogResponse(req.query, "restaurant", findAllRestaurants);
+        return res.json(result);
     } catch (error) {
         console.error("맛집 목록 조회 실패: ", error.message);
         return res.status(500).json({ message: "맛집 목록을 불러오지 못했어요." });
@@ -44,16 +75,43 @@ export async function createRestaurant(req, res) {
     const { details, error: detailsError } = readPlaceDetails(body, "food_category");
     if (detailsError) return res.status(400).json({ message: detailsError });
 
+    const { details: hoursDetails, error: hoursError } = readBusinessHours(body);
+
+    if (hoursError) {
+        return res.status(400).json({ message: hoursError });
+    }
+
     const restaurant = {
         name: name.trim(),
         address: address?.trim() || null,
         phone: phone?.trim() || null,
         description: description?.trim() || null,
         ...details,
+        ...hoursDetails
     };
 
     try {
-        const savedRestaurant = await insertRestaurant(restaurant, token);
+        // const savedRestaurant = await insertRestaurant(restaurant, token);
+        const { data: authData, error: authError } = await supabase.auth.getUser(token);
+
+        if (authError || !authData.user) {
+            return res.status(401).json({ message: "다시 로그인해 주세요." });
+        }
+
+        if (authData.user.id !== process.env.VITE_ADMIN_USER_ID) {
+            return res.status(403).json({ message: "맛집 등록 권한이 없어요." });
+        }
+
+        const translations = await translatePlaceForSave({
+            name: restaurant.name,
+            address: restaurant.address
+        });
+
+        const savedRestaurant = await insertRestaurant(
+            { ...restaurant, ...translations },
+            token
+        );
+
         return res.status(201).json(savedRestaurant);
     } catch (error) {
         if (error.code === "PGRST301" || error.code === "PGRST303") {
@@ -75,7 +133,7 @@ export async function getRestaurantMenu(req, res) {
         return res.status(400).json({ message: "잘못된 맛집 ID입니다." });
     }
 
-    try { 
+    try {
         return res.json(await catalogResponse(req.query, "menu", ids => findMenuByRestaurantId(id, ids)));
     } catch (error) {
         console.error("맛집 메뉴 조회 실패: ", error.message);
@@ -110,19 +168,57 @@ export async function updateRestaurant(req, res) {
     const { details, error: detailsError } = readPlaceDetails(body, "food_category");
     if (detailsError) return res.status(400).json({ message: detailsError });
 
+    const { details: hoursDetails, error: hoursError } = readBusinessHours(body);
+    if (hoursError) {
+        return res.status(400).json({ message: hoursError });
+    }
+
     const restaurant = {
         name: name.trim(),
         address: address?.trim() || null,
         phone: phone?.trim() || null,
         description: description?.trim() || null,
         ...details,
+        ...hoursDetails
     };
 
     try {
-        const updatedRestaurant = await updateRestaurantById(id, restaurant, token, body.previous_image_url);
-        if (updatedRestaurant === null) {
+        // const updatedRestaurant = await updateRestaurantById(id, restaurant, token, body.previous_image_url);
+        const { data: authData, error: authError } = await supabase.auth.getUser(token);
+
+        if (authError || !authData.user) {
+            return res.status(401).json({ message: "다시 로그인해주세요." });
+        }
+
+        if (authData.user.id !== process.env.VITE_ADMIN_USER_ID) {
+            return res.status(403).json({ message: "맛집 수정 권한이 없어요." });
+        }
+        const current = await findRestaurantTextById(id, token);
+
+        if (!current) {
             return res.status(404).json({ message: "수정할 수 있는 맛집을 찾지 못했어요." });
         }
+
+        const { name: newName, address: newAddress, ...otherChanges } = restaurant;
+        const changedText = {};
+
+        if (newName !== current.name) {
+            changedText.name = newName;
+        }
+
+        if (body.address !== undefined && newAddress !== current.address) {
+            changedText.address = newAddress;
+        }
+
+        const translations = await translatePlaceForSave(changedText);
+
+        const updatedRestaurant = await updateRestaurantById(
+            id,
+            { ...otherChanges, ...changedText, ...translations },
+            token,
+            body.previous_image_url,
+            body.previous_image_urls
+        );
 
         return res.status(200).json(updatedRestaurant);
     } catch (error) {
@@ -151,13 +247,13 @@ export async function updateRestaurant(req, res) {
 //         return res.status(400).json({ message: "잘못된 맛집 ID입니다." });
 //     }
 export async function saveRestaurantMenu(req, res) {
-    const {id, menuId} = req.params;
+    const { id, menuId } = req.params;
     const isUpdate = menuId !== undefined;
     const action = isUpdate ? "수정" : "등록";
     const token = getBearerToken(req);
-    
+
     if (!token) {
-        return res.status(401).json({ 
+        return res.status(401).json({
             message: `메뉴를 ${action}하려면 로그인해 주세요.`
         });
     }
@@ -173,7 +269,7 @@ export async function saveRestaurantMenu(req, res) {
     const { name, price, description } = req.body ?? {};
 
     if (typeof name !== "string" || !name.trim() || [...name.trim()].length > 100) {
-        return res.status(400).json({ 
+        return res.status(400).json({
             message: "메뉴 이름을 1~100자 사이로 입력해 주세요."
         });
     }
@@ -197,7 +293,7 @@ export async function saveRestaurantMenu(req, res) {
     try {
         if (isUpdate) {
             const updatedMenu = await updateRestaurantMenuById(id, menuId, menu, token);
-            
+
             if (updatedMenu === null) {
                 return res.status(404).json({
                     message: "수정할 수 있는 메뉴를 찾지 못했어요."
@@ -206,7 +302,7 @@ export async function saveRestaurantMenu(req, res) {
 
             return res.status(200).json(updatedMenu);
         }
-        
+
         const savedMenu = await insertRestaurantMenu(id, menu, token);
         return res.status(201).json(savedMenu);
 
@@ -250,7 +346,7 @@ export async function deleteRestaurantMenu(req, res) {
         }
     }
 
-    try { 
+    try {
         const deleteMenu = await deleteRestaurantMenuById(id, menuId, token);
 
         if (deleteMenu === null) {

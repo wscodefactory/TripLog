@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { auth } from "./useAdminSession";
-import { Icon } from "../explore/Icons";
-import { useLanguage } from "../../i18n/LanguageProvider";
+import { Icon } from "../../components/ui/Icons";
+import { useLanguage } from "../../i18n/useLanguage";
 import { authErrorMessage, validateAccountForm, type AccountMessage } from "./accountMessages";
 
 type NicknameEditFormProps = {

@@ -14,3 +14,13 @@ export function getUserClient(token) {
         accessToken: async () => token,
     });
 }
+
+export function createLoginClient() {
+    return createClient(url, key, {
+        auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false,
+        },
+    });
+}

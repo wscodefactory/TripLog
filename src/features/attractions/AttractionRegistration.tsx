@@ -74,10 +74,11 @@ export default function AttractionRegistration({
 
     
     return (
-        <section>
+        <section className="management-card management-editor">
+            <h2>{selectedAttraction ? "관광지 수정" : "새 관광지 등록"}</h2>
             {/* <AttractionForm token={token} onCreated={onCreated} /> */}
 
-            <label>
+            <label className="place-editor-select">
                 등록하거나 수정할 관광지
                 <select
                     value={selectedId}

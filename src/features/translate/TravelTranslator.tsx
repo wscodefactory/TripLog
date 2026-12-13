@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { useLanguage } from "../../i18n/LanguageProvider";
-import type { translatorTranslations } from "../../i18n/translatorTranslations";
+import { useLanguage } from "../../i18n/useLanguage";
+import { translatorTranslations } from "../../i18n/translatorTranslations";
+import type { Language } from "../../i18n/translations";
 
 type TranslatorKey = keyof typeof translatorTranslations.ko;
 
@@ -10,14 +11,15 @@ function getErrorKey(status: number, code: unknown): TranslatorKey {
         case "INVALID_TEXT": return "translatorInvalidText";
         case "INVALID_TARGET": return "translatorInvalidTarget";
         case "EMPTY_RESULT": return "translatorEmptyResult";
+        case "TRANSLATION_BUSY": return "translatorBusy";
         default: return "translatorFailed";
     }
 }
 
 export default function TravelTranslator() {
-    const { t } = useLanguage();
+    const { language, t } = useLanguage();
     const [text, setText] = useState("");
-    const [target, setTarget] = useState("en");
+    const [target, setTarget] = useState<Language>("en");
     const [translation, setTranslation] = useState("");
     const [error, setError] = useState<TranslatorKey | null>(null);
     const [loading, setLoading] = useState(false);
@@ -95,7 +97,7 @@ export default function TravelTranslator() {
                     <select
                         value={target}
                         onChange={event => {
-                            setTarget(event.target.value);
+                            setTarget(event.target.value as Language);
                             setTranslation("");
                             setCopyMessage(null);
                             setError(null);
@@ -117,7 +119,12 @@ export default function TravelTranslator() {
                 </button>
             </form>
 
-            {error && <p role="alert">{t(error)}</p>}
+            {error === "translatorBusy" ? (
+                <div role="alert">
+                    <p lang={language}>{t("translatorBusy")}</p>
+                    {target !== language && <p lang={target}>{translatorTranslations[target].translatorBusy}</p>}
+                </div>
+            ) : error && <p role="alert">{t(error)}</p>}
             <div aria-live="polite">
                 {translation && (
                     <section className="panel">

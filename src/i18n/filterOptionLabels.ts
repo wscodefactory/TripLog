@@ -1,6 +1,7 @@
 import type { Language } from "./translations";
+import { shortRegionName } from "../../shared/regions.js";
 
-// 등록 폼의 지역과 세부 종류는 자유 입력이므로 저장된 값은 그대로 두고 표시만 번역해요.
+// 시·도 이름과 세부 종류에 사용할 영어·일본어 표기예요.
 const labels: Record<string, { en: string; ja: string }> = {
     서울: { en: "Seoul", ja: "ソウル" },
     부산: { en: "Busan", ja: "釜山" },
@@ -19,6 +20,14 @@ const labels: Record<string, { en: string; ja: string }> = {
     경북: { en: "North Gyeongsang", ja: "慶尚北道" },
     경남: { en: "South Gyeongsang", ja: "慶尚南道" },
     제주: { en: "Jeju", ja: "済州" },
+    "자연·경관": { en: "Nature and scenery", ja: "自然・景観" },
+    "공원·정원": { en: "Parks and gardens", ja: "公園・庭園" },
+    "역사·유산": { en: "History and heritage", ja: "歴史・文化遺産" },
+    "문화·예술": { en: "Culture and arts", ja: "文化・芸術" },
+    "체험·레저": { en: "Activities and leisure", ja: "体験・レジャー" },
+    "테마파크·동물원": { en: "Theme parks and zoos", ja: "テーマパーク・動物園" },
+    "시장·거리": { en: "Markets and streets", ja: "市場・街歩き" },
+    "전망대·랜드마크": { en: "Viewpoints and landmarks", ja: "展望台・ランドマーク" },
     궁궐: { en: "Palace", ja: "宮殿" },
     공원: { en: "Park", ja: "公園" },
     박물관: { en: "Museum", ja: "博物館" },
@@ -30,18 +39,11 @@ const labels: Record<string, { en: string; ja: string }> = {
     일식: { en: "Japanese cuisine", ja: "日本料理" },
     양식: { en: "Western cuisine", ja: "洋食" },
     분식: { en: "Korean snack food", ja: "韓国の軽食" },
+    기타: { en: "Other", ja: "その他" },
     카페: { en: "Café", ja: "カフェ" },
 };
 
-const regionAliases = new Map(Object.entries({
-    서울특별시: "서울", 부산광역시: "부산", 대구광역시: "대구", 인천광역시: "인천",
-    광주광역시: "광주", 대전광역시: "대전", 울산광역시: "울산", 세종특별자치시: "세종",
-    경기도: "경기", 강원도: "강원", 강원특별자치도: "강원", 충청북도: "충북", 충청남도: "충남",
-    전라북도: "전북", 전북특별자치도: "전북", 전라남도: "전남", 경상북도: "경북",
-    경상남도: "경남", 제주도: "제주", 제주특별자치도: "제주",
-}));
-
 export function filterOptionLabel(value: string, language: Language) {
-    const key = regionAliases.get(value) ?? value;
-    return language !== "ko" && Object.hasOwn(labels, key) ? labels[key][language] : value;
+    const key = shortRegionName(value);
+    return language !== "ko" && Object.hasOwn(labels, key) ? labels[key][language] : key;
 }

@@ -1,4 +1,4 @@
-import { useLanguage } from "../../i18n/LanguageProvider";
+import { useLanguage } from "../../i18n/useLanguage";
 import { useContext, useEffect, useRef, useState } from "react";
 import { RouteDestinationContext } from "../../features/routes/RouteDestinationContext";
 

@@ -2,9 +2,9 @@ import { useState } from "react";
 import AdminLoginForm from "./AdminLoginForm";
 import SignUpForm from "./SignUpForm";
 import { auth, useAdminSession } from "./useAdminSession";
-import { Logo } from "../explore/Icons";
+import { Logo } from "../../components/ui/Icons";
 import NicknameEditForm from "./NicknameEditForm";
-import { useLanguage } from "../../i18n/LanguageProvider";
+import { useLanguage } from "../../i18n/useLanguage";
 import { authErrorMessage, type AccountMessage } from "./accountMessages";
 
 function AccountForm() {

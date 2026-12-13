@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { auth } from "./useAdminSession";
-import { useLanguage } from "../../i18n/LanguageProvider";
+// import { auth } from "./useAdminSession";
+import { useLanguage } from "../../i18n/useLanguage";
 import { authErrorMessage, validateAccountForm, type AccountMessage } from "./accountMessages";
 
 export default function SignUpForm() {
@@ -32,19 +32,53 @@ export default function SignUpForm() {
         setIsSubmitting(true);
         setMessage(null);
 
-        try { 
-            const { data, error } = await auth.auth.signUp({ email, password, options: { data: { nickname } } });
-            
-            if (error) {
-                setMessage(authErrorMessage(error, "authSignUpFailed"));
+        // try {
+        //     const { data, error } = await auth.auth.signUp({ email, password, options: { data: { nickname } } });
+
+        //     if (error) {
+        //         setMessage(authErrorMessage(error, "authSignUpFailed"));
+        //         return;
+        //     }
+
+        //     form.reset();
+        //     setMessage(data.session
+        //         ? "accountCreated"
+        //         : "confirmSignUpEmail"
+        //     );
+        // } catch {
+        //     setMessage("authConnectionError");
+        // } finally {
+        //     setIsSubmitting(false);
+        // }
+
+        try {
+            const response = await fetch("/api/auth/signup", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password, nickname }),
+            });
+
+            const result: { code?: string; confirmationRequired?: boolean; message?: string } = await response.json();
+
+            if (!response.ok) {
+                if (result.code === "nickname_required") {
+                    setMessage("nicknameRequired");
+                } else {
+                    setMessage(authErrorMessage(
+                        { code: result.code, status: response.status },
+                        "authSignUpFailed"
+                    ));
+                }
+                return;
+            }
+
+            if (result.confirmationRequired !== true) {
+                setMessage("authSignUpFailed");
                 return;
             }
 
             form.reset();
-            setMessage(data.session
-                ? "accountCreated"
-                : "confirmSignUpEmail"
-            );
+            setMessage("confirmSignUpEmail");
         } catch {
             setMessage("authConnectionError");
         } finally {

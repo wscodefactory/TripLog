@@ -1,0 +1,468 @@
+.place-management {
+  container-type: inline-size;
+  --border: var(--line);
+  --accent-bg: var(--tint);
+  --text-h: var(--ink);
+  --text: var(--muted);
+  --bg: white;
+}
+
+.management-switch {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 0 20px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f1eef4;
+}
+.management-switch legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.management-switch label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 22px;
+  border-radius: 8px;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 650;
+}
+.management-switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.management-switch label:has(:checked) {
+  color: var(--accent);
+  background: white;
+  box-shadow: 0 1px 4px #29203320;
+}
+.management-switch label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+
+.management-workspace {
+  display: grid;
+  align-items: start;
+  gap: 20px;
+}
+.management-card {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+}
+.management-editor,
+.management-list,
+.management-list > section {
+  display: grid;
+  gap: 18px;
+}
+.management-card-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.management-card-heading p,
+.place-editor-footer p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.management-card h2 {
+  font-size: 20px;
+}
+.management-editor > button {
+  justify-self: start;
+}
+.restaurant-menu-create button {
+  justify-self: start;
+}
+.place-editor-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+.place-editor-form .full-field {
+  grid-column: 1 / -1;
+}
+.place-editor-form label:not([hidden]),
+.place-editor-select,
+.management-list .place-filters label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.place-editor-form :is(input:not([type="checkbox"]), textarea),
+.place-editor-form select[name="region"],
+.place-editor-form select[name="food_category"],
+.place-editor-select select,
+.management-list .place-filters :is(input[type="search"], select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 11px;
+  background: white;
+  font-size: 14px;
+  font-weight: 400;
+}
+.place-editor-form textarea {
+  resize: vertical;
+}
+.closure-editor, .closure-rule {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin-block: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.closure-editor button { justify-self: start; }
+.closure-weeks { display: flex; flex-wrap: wrap; gap: 10px; }
+.place-editor-form .closure-weeks label, .place-editor-form label.closure-check {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.hours-editor-mobile {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 12px 4px;
+  margin: 0;
+  min-width: 0;
+}
+.hours-editor-mobile > legend {
+  padding: 0 5px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.hours-editor-mobile .hours-editor-day + .hours-editor-day {
+  border-top: 1px solid var(--line);
+}
+.hours-editor-mobile summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  font-size: 14px;
+  list-style: none;
+  cursor: pointer;
+}
+.hours-editor-mobile summary::-webkit-details-marker { display: none; }
+.hours-editor-mobile summary span {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.hours-editor-mobile summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 4px;
+  border: solid var(--accent);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.hours-editor-mobile [open] > summary::after { transform: rotate(225deg); }
+.hours-editor-mobile .hours-editor-day > label { margin: 0 0 12px; }
+.hours-editor-mobile select { min-height: 44px; width: 100%; }
+.hours-editor-mobile .hours-editor-day > fieldset:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 8px;
+  min-width: 0;
+  border: 0;
+  padding: 0 0 14px;
+  margin: 0;
+}
+.hours-editor-mobile .hours-editor-day legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.hours-editor-mobile .hours-editor-day input[type="time"] {
+  min-height: 44px;
+  padding-inline: 5px;
+}
+.hours-editor-mobile .hours-editor-day fieldset > label:last-child { grid-column: 1 / -1; }
+.hours-copy { margin: 0 0 12px; }
+.hours-copy-toggle {
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+}
+.hours-copy-panel {
+  min-width: 0;
+  margin: 10px 0 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.hours-copy-panel legend { font-size: 13px; font-weight: 650; }
+.hours-copy-panel p, .hours-copy-feedback {
+  margin: 0 0 9px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.hours-copy-days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.hours-copy-days label {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.hours-copy-days label:has(:checked) {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.hours-copy-days input { margin: 0; }
+.hours-copy-panel button { width: 100%; min-height: 44px; }
+.hours-copy-presets {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #f3f1f6;
+}
+.hours-copy-presets button {
+  flex: 1;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 13px;
+}
+.hours-copy-presets button[aria-pressed="true"] {
+  color: var(--accent);
+  background: white;
+  border-color: var(--line);
+  font-weight: 650;
+}
+.hours-copy-feedback:not(:empty) { display: block; margin: 6px 0 0; }
+.place-editor-photo input[type="file"] {
+  background: #faf9fc;
+}
+.place-photo-files {
+  margin: 8px 0;
+  font-size: 14px;
+}
+.place-photo-files ul {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+.place-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.place-photo-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px;
+  border: 0;
+  text-align: left;
+}
+.place-photo-open img {
+  flex: none;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.place-photo-open span,
+.place-photo-dialog header span {
+  overflow-wrap: anywhere;
+}
+.place-photo-remove {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 20px;
+}
+.place-photo-dialog {
+  margin: auto;
+  width: fit-content;
+  max-width: 92vw;
+  max-height: 90vh;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+}
+.place-photo-dialog::backdrop {
+  background: #15151bbd;
+}
+.place-photo-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.place-photo-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: 72vh;
+  margin: auto;
+  object-fit: contain;
+}
+.place-editor-photo input::file-selector-button {
+  margin-right: 10px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: white;
+  color: var(--ink);
+  cursor: pointer;
+}
+.place-editor-photo label:has(input[type="checkbox"]),
+.management-list .place-filters label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 400;
+}
+.place-editor-photo p + p {
+  margin-top: 8px;
+}
+.place-management input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+.place-editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.management-list .place-filters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: #faf9fc;
+}
+.management-list .place-filters__search {
+  grid-column: 1 / -1;
+}
+.management-list .place-list {
+  gap: 0;
+  margin: 0;
+}
+.management-list .place-list > li {
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.management-list .place-list > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.management-list .place-list-item_actions {
+  justify-content: space-between;
+}
+.management-list .place-list-item_actions > button[aria-pressed] {
+  color: var(--accent);
+  font-size: 12px;
+}
+.management-list .place-toggle-button {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  font-size: 16px;
+}
+.management-list .place-toggle-button svg {
+  color: var(--muted);
+  transform: rotate(90deg);
+}
+.management-list .place-toggle-button[aria-expanded="true"] svg {
+  transform: rotate(-90deg);
+}
+.management-list .place-list-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+  margin: 4px 0;
+}
+.management-list .place-list-summary__category {
+  color: var(--accent);
+  font-size: 12px;
+}
+.management-list .place-list-summary__address {
+  font-size: 13px;
+}
+.management-list .detail-columns {
+  grid-template-columns: minmax(0, 1fr);
+}
+.management-list .place-list dl {
+  margin: 14px 0;
+}
+.management-list .place-list dd {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+@container (min-width: 840px) {
+  .management-workspace {
+    grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.35fr);
+  }
+  .management-workspace:has(> .restaurant-menu-create) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .management-list:only-child {
+    grid-column: 1 / -1;
+  }
+}
+@container (max-width: 500px) {
+  .management-switch {
+    display: flex;
+  }
+  .management-switch label {
+    flex: 1;
+  }
+  .management-workspace {
+    gap: 14px;
+  }
+  .place-editor-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .place-editor-footer .primary {
+    width: 100%;
+  }
+}

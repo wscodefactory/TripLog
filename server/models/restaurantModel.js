@@ -1,7 +1,10 @@
 import { supabase, getUserClient } from "../config/dbConnect.js";
 import { updatePlace } from "./updatePlace.js";
+import { searchCatalog, withShortRegion } from "./catalogRegions.js";
 
-const restaurantColumns = "id, name, address, region, food_category, phone, description, image_url, latitude, longitude, created_at";
+// const restaurantColumns = "id, name, address, region, food_category, phone, description, image_url, latitude, longitude, created_at";
+const restaurantColumns = "id, name, address, region, food_category, phone, description, image_url, image_urls, latitude, longitude, created_at, business_hours";
+
 const menuColumns = "id, restaurant_id, name, price, description";
 
 export async function findAllRestaurants(ids) {
@@ -15,6 +18,25 @@ export async function findAllRestaurants(ids) {
         throw error;
     }
 
+    return data.map(withShortRegion);
+}
+
+export async function searchRestaurants(filters = {}) {
+    return searchCatalog("search_restaurants", filters);
+}
+
+export async function findRestaurantTextById(id, token) {
+    const client = getUserClient(token);
+
+    const { data, error } = await client
+        .from("restaurants")
+        .select("name, address")
+        .eq("id", id)
+        .maybeSingle();
+
+        if  (error) {
+            throw error;
+        }
     return data;
 }
 
@@ -26,11 +48,19 @@ export async function insertRestaurant(restaurant, token) {
         .insert({
             name: restaurant.name,
             address: restaurant.address ?? null,
+
+            name_en: restaurant.name_en,
+            name_ja: restaurant.name_ja,
+            address_en: restaurant.address_en ?? null,
+            address_ja: restaurant.address_ja ?? null,
+
             region: restaurant.region ?? null,
             food_category: restaurant.food_category ?? null,
             phone: restaurant.phone ?? null,
+            business_hours: restaurant.business_hours ?? null,
             description: restaurant.description ?? null,
             image_url: restaurant.image_url ?? null,
+            image_urls: restaurant.image_urls ?? [],
             latitude: restaurant.latitude ?? null,
             longitude: restaurant.longitude ?? null,
         })
@@ -44,11 +74,11 @@ export async function insertRestaurant(restaurant, token) {
     return data;
 }
 
-export async function updateRestaurantById(id, restaurant, token, previousUrl) {
+export async function updateRestaurantById(id, restaurant, token, previousUrl, previousUrls) {
     const client = getUserClient(token);
-    const { data, error } = await updatePlace(client, "restaurants", restaurantColumns, id, restaurant, previousUrl);
+    const { data, error } = await updatePlace(client, "restaurants", restaurantColumns, id, restaurant, previousUrl, previousUrls);
     if (error) throw error;
-    return data;
+    return data && withShortRegion(data);
 }
 
 export async function deleteRestaurantById(id, token) {
@@ -58,7 +88,7 @@ export async function deleteRestaurantById(id, token) {
         .from("restaurants")
         .delete()
         .eq("id", id)
-        .select("id, image_url")
+        .select("id, image_url, image_urls")
         .maybeSingle();
 
     if (error) {

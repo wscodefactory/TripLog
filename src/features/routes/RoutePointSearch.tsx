@@ -1,10 +1,15 @@
 import type { RouteTextKey } from "../../i18n/routeTranslations";
-import { useLanguage } from "../../i18n/LanguageProvider";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useLanguage } from "../../i18n/useLanguage";
+import { useJournalPlaces } from "../../i18n/useJournalPlaces";
+import { useEffect, useRef, useState } from "react";
 import PlaceSearchInput from "../../components/place/PlaceSearchInput";
 
 export type RoutePoint = {
     name: string;
+    address?: string;
+    category?: string;
+    walkingEntrance?: boolean;
+    osmNodeId?: string;
     isCurrentLocation?: boolean;
     latitude: number;
     longitude: number;
@@ -15,6 +20,7 @@ type SearchFieldProps = {
     placeholder: string;
     initialPoint: RoutePoint | null;
     allowCurrentLocation?: boolean;
+    appendStops?: boolean;
     onSelect: (point: RoutePoint | null) => void;
 };
 
@@ -23,11 +29,17 @@ export default function RoutePointSearch({
     placeholder,
     initialPoint,
     allowCurrentLocation = false,
+    appendStops = false,
     onSelect,
 }: SearchFieldProps) {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [keyword, setKeyword] = useState(initialPoint?.name ?? "");
     const [results, setResults] = useState<kakao.maps.services.PlacesSearchResult>([]);
+    const labels = results.map(item => ({
+        name: item.place_name,
+        address: item.road_address_name || item.address_name,
+    }));
+    const placeText = useJournalPlaces(labels, appendStops ? language : "ko");
     const [message, setMessage] = useState<RouteTextKey | "">("");
     const displayKeyword = initialPoint?.isCurrentLocation ? t("currentLocation") : keyword;
     const requestId = useRef(0);
@@ -44,11 +56,10 @@ export default function RoutePointSearch({
         setKeyword(value);
         setResults([]);
         setMessage("");
-        onSelect(null);
+        if (!appendStops) onSelect(null);
     }
 
-    function handleSearch(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
+    function handleSearch() {
         const query = displayKeyword.trim();
         if (!query) return;
 
@@ -64,6 +75,10 @@ export default function RoutePointSearch({
 
         kakao.maps.load(() => {
             if (id !== requestId.current) return;
+            if (!kakao.maps.services?.Places) {
+                setMessage("placeSearchUnavailable");
+                return;
+            }
 
             const places = new kakao.maps.services.Places();
             places.keywordSearch(query, (items, status) => {
@@ -83,7 +98,7 @@ export default function RoutePointSearch({
 
     function selectPoint(point: RoutePoint) {
         requestId.current += 1;
-        setKeyword(point.name);
+        setKeyword(appendStops ? "" : point.name);
         setResults([]);
         setMessage("");
         onSelect(point);
@@ -92,6 +107,8 @@ export default function RoutePointSearch({
     function handleSelect(item: kakao.maps.services.PlacesSearchResultItem) {
         selectPoint({
             name: item.place_name,
+            address: item.road_address_name || item.address_name,
+            category: item.category_name,
             latitude: Number(item.y),
             longitude: Number(item.x),
         });
@@ -118,7 +135,7 @@ export default function RoutePointSearch({
                     longitude: coords.longitude,
                 });
             },
-            (error) => {
+            error => {
                 if (id !== requestId.current) return;
                 if (error.code === error.PERMISSION_DENIED) {
                     setMessage("locationPermission");
@@ -130,18 +147,50 @@ export default function RoutePointSearch({
         );
     }
 
+    const fields = (
+        <>
+            <PlaceSearchInput
+                label={label}
+                placeholder={placeholder}
+                value={displayKeyword}
+                onChange={handleChange}
+            />
+            <button
+                type={appendStops ? "button" : "submit"}
+                onClick={appendStops ? handleSearch : undefined}
+                disabled={!displayKeyword.trim()}
+            >
+                {t("searchButton")}
+            </button>
+        </>
+    );
+
     return (
         <div>
-            <form onSubmit={handleSearch}>
-                <PlaceSearchInput
-                    // showClearButton  // 검색창 안의 ×로 검색어를 지워요.
-                    label={label}
-                    placeholder={placeholder}
-                    value={displayKeyword}
-                    onChange={handleChange}
-                />
-                <button type="submit" disabled={!displayKeyword.trim()}>{t("searchButton")}</button>
-            </form>
+            {appendStops ? (
+                <div
+                    className="journal-place-search"
+                    onKeyDown={event => {
+                        if (event.key !== "Enter" || !(event.target instanceof HTMLInputElement))
+                            return;
+                        if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)
+                            return;
+                        event.preventDefault();
+                        handleSearch();
+                    }}
+                >
+                    {fields}
+                </div>
+            ) : (
+                <form
+                    onSubmit={event => {
+                        event.preventDefault();
+                        handleSearch();
+                    }}
+                >
+                    {fields}
+                </form>
+            )}
 
             {allowCurrentLocation && (
                 <button type="button" onClick={handleCurrentLocation}>
@@ -151,27 +200,29 @@ export default function RoutePointSearch({
             <p role="status">{message && t(message)}</p>
 
             {results.length > 0 && (
-                // <ul>
-                //     {results.map((item) => (
-                //         <li key={item.id}>
-                //             <button type="button" onClick={() => handleSelect(item)}>
-                //                 {item.place_name} · {item.road_address_name || item.address_name}
-                //             </button>
-                //         </li>
-                //     ))}
-                // </ul>
-
-                <div className="route-place-results" role="group" aria-label={t("resultsForField", { field: label })}>
-                    {results.map((item) => (
-                        <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => handleSelect(item)}
-                        >
-                            {item.place_name} · {item.road_address_name || item.address_name}
-                        </button>
-                    ))}
+                <div
+                    className="route-place-results"
+                    role="group"
+                    aria-label={t("resultsForField", { field: label })}
+                >
+                    {results.map((item, index) => {
+                        const { name, address } = placeText.display(labels[index]);
+                        return (
+                            <button key={item.id} type="button" onClick={() => handleSelect(item)}>
+                                {name}
+                                {address && ` · ${address}`}
+                            </button>
+                        );
+                    })}
                 </div>
+            )}
+            {placeText.incomplete && (
+                <p role="status">
+                    {t("catalogTranslationFallback")}{" "}
+                    <button type="button" onClick={placeText.retry}>
+                        {t("retry")}
+                    </button>
+                </p>
             )}
         </div>
     );

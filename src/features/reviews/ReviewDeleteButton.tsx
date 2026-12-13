@@ -1,5 +1,5 @@
 import { detailMessage } from "../../i18n/detailMessages";
-import { useLanguage } from "../../i18n/LanguageProvider";
+import { useLanguage } from "../../i18n/useLanguage";
 import { useState } from "react";
 
 type ReviewDeleteButtonProps = {

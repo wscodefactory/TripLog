@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import type { Language } from "./translations";
 
-type CatalogText = { name: string; description: string | null; address?: string | null };
+type CatalogText = {
+    name: string;
+    description: string | null;
+    address?: string | null;
+    opening_hours?: string | null;
+    closed_days?: string | null;
+};
 type Row = CatalogText & { id: number };
 type Translation = { id: number; source: CatalogText; text: CatalogText };
 
@@ -12,7 +18,7 @@ export function useCatalogText(endpoint: string, rows: Row[], language: Language
     }>();
     // Include the source text so an edited entry gets a fresh translation.
     const signature = language === "ko" ? "[]" : JSON.stringify(rows.map(row =>
-        [row.id, row.name, row.address, row.description]));
+        [row.id, row.name, row.address, row.description, row.opening_hours, row.closed_days]));
     const key = JSON.stringify([endpoint, language, signature, revision]);
     useEffect(() => {
         const entries: [number, ...unknown[]][] = JSON.parse(signature);
@@ -46,7 +52,9 @@ export function useCatalogText(endpoint: string, rows: Row[], language: Language
     function display<T extends Row>(row: T): T {
         const item = result?.key === key ? result.translations.get(row.id) : undefined;
         if (!item || item.source.name !== row.name || item.source.address !== row.address
-            || item.source.description !== row.description) return row;
+            || item.source.description !== row.description
+            || item.source.opening_hours !== row.opening_hours
+            || item.source.closed_days !== row.closed_days) return row;
         return { ...row, ...item.text };
     }
     const current = result?.key === key ? result : undefined;

@@ -78,7 +78,7 @@ async function insertPlaceReview(table, placeIdColumn, placeId, userId, review, 
 
     const { data, error } = await client
         .from(table)
-        .insert({ [placeIdColumn]: placeId, user_id: userId, rating: review.rating, content: review.content, author_nickname: review.author_nickname })
+        .insert({ [placeIdColumn]: placeId, user_id: userId, rating: review.rating, content: review.content })
         .select(`id, ${placeIdColumn}, rating, content, author_nickname, created_at, updated_at`)
         .single();
 
@@ -123,7 +123,7 @@ async function updatePlaceReview(table, placeIdColumn, placeId, reviewId, userId
 
     const { data, error } = await client
         .from(table)
-        .update({rating: review.rating, content: review.content, updated_at: new Date().toISOString()})
+        .update({ rating: review.rating, content: review.content })
         .eq(placeIdColumn, placeId)
         .eq("id", reviewId)
         .eq("user_id", userId)

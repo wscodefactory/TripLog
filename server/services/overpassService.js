@@ -1,18 +1,20 @@
 import { validateCoordinates } from "../utils/validateCoordinates.js";
+import { stationPlazaQuery, withStationApproach } from "../data/seoulStationWalkway.js";
 
 const asiaEndpoint = "https://ovp.dresel.systems/api-as/interpreter";
 const globalEndpoints = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
 ];
-const padding = 0.003;
+const defaultPadding = 0.003;
+const expandedPadding = 0.008;
 const cacheLifetimeMs = 15 * 60 * 1000;
 const cachedAreas = new Map();
 const pendingAreas = new Map();
 
 export class WalkwayProviderError extends Error {}
 
-export function getWalkwaysBetween(start, end) {
+export function getWalkwaysBetween(start, end, { expanded = false, entrances = [] } = {}) {
 
     for (const point of [start, end]) {
         if (point?.latitude == null || point?.longitude == null) {
@@ -23,19 +25,24 @@ export function getWalkwaysBetween(start, end) {
         if (error) throw new Error(error);
     }
 
-    const south = Math.max(-90, Math.min(start.latitude, end.latitude) - padding);
-    const west = Math.max(-180, Math.min(start.longitude, end.longitude) - padding);
-    const north = Math.min(90, Math.max(start.latitude, end.latitude) + padding);
-    const east = Math.min(180, Math.max(start.longitude, end.longitude) + padding);
+    const padding = expanded ? expandedPadding : defaultPadding;
+    const points = [start, end, ...entrances];
+    const latitudes = points.map(point => point.latitude);
+    const longitudes = points.map(point => point.longitude);
+    const south = Math.max(-90, Math.min(...latitudes) - padding);
+    const west = Math.max(-180, Math.min(...longitudes) - padding);
+    const north = Math.min(90, Math.max(...latitudes) + padding);
+    const east = Math.min(180, Math.max(...longitudes) + padding);
     const bounds = [south, west, north, east].join(",");
 
     const cached = cachedAreas.get(bounds);
     if (cached && cached.expires > Date.now()) return Promise.resolve(cached.ways);
     if (pendingAreas.has(bounds)) return pendingAreas.get(bounds);
 
-    const inKorea = south >= 32 && north <= 39.5 && west >= 124 && east <= 132.5;
-    const endpoints = inKorea ? [asiaEndpoint, ...globalEndpoints] : globalEndpoints;
-    const promise = fetchWalkways(bounds, endpoints).then(ways => {
+    const endpoints = endpointsFor(south, west, north, east);
+    const plaza = stationPlazaQuery(south, west, north, east);
+    const promise = fetchOverpassElements(walkwayQuery(bounds) + plaza, endpoints).then(elements => {
+        const ways = withStationApproach(elements);
         cachedAreas.delete(bounds);
         if (cachedAreas.size >= 8) cachedAreas.delete(cachedAreas.keys().next().value);
         cachedAreas.set(bounds, { ways, expires: Date.now() + cacheLifetimeMs });
@@ -45,19 +52,40 @@ export function getWalkwaysBetween(start, end) {
     return promise;
 }
 
-async function fetchWalkways(bounds, endpoints) {
-    const query = `
-        [out:json][timeout:8];
-        way["highway"~"^(footway|pedestrian|steps|residential|path|living_street|unclassified|service)$"]
+function endpointsFor(south, west, north = south, east = west) {
+    const inKorea = south >= 32 && north <= 39.5 && west >= 124 && east <= 132.5;
+    return inKorea ? [asiaEndpoint, ...globalEndpoints] : globalEndpoints;
+}
+
+function walkwayQuery(bounds) {
+    const restrictions = `
         ["area"!="yes"]["motorroad"!="yes"]
         ["access"!~"^(no|private|customers|delivery|permit|destination|agricultural|forestry)$"]
         ["foot"!~"^(no|private|use_sidepath|customers|permit|destination)$"]
         ["service"!~"^(driveway|parking_aisle|drive-through|emergency_access)$"]
-        (${bounds});
-        out body geom;
-    `;
+        (${bounds})`;
+    return `[out:json][timeout:8];(
+        way["highway"~"^(footway|pedestrian|steps|residential|path|living_street|unclassified|service)$"]${restrictions};
+        way["highway"="cycleway"]["foot"~"^(yes|designated|permissive)$"]${restrictions};
+    );out body geom;`;
+}
 
-    const deadline = AbortSignal.timeout(16000);
+export async function getBuildingDoors({ name, latitude, longitude }) {
+    // 좌표를 포함하는 동명의 건물 외곽에 붙은 출입구만 선택해요.
+    const title = JSON.stringify(name);
+    const article = JSON.stringify(`ko:${name}`);
+    const query = `[out:json][timeout:4];is_in(${latitude},${longitude})->.here;
+        (way(pivot.here)["building"];rel(pivot.here)["building"];)->.buildings;
+        (nwr.buildings["name"=${title}];nwr.buildings["name:ko"=${title}];
+         nwr.buildings["wikipedia"=${article}];)->.facility;
+        (way.facility;way(r.facility:"outer"););
+        node(w)["entrance"~"^(yes|main|secondary)$"]["access"!~"^(no|private|customers|permit|delivery|staff|destination|agricultural|forestry)$"]
+            ["foot"!~"^(no|private|customers|permit|destination|use_sidepath)$"]["locked"!="yes"]["entrance:flow"!="exit"];out body;`;
+    return fetchOverpassElements(query, endpointsFor(latitude, longitude), 5000);
+}
+
+async function fetchOverpassElements(query, endpoints, timeout = 16000) {
+    const deadline = AbortSignal.timeout(timeout);
     for (const [index, endpoint] of endpoints.entries()) {
         if (deadline.aborted) break;
         try {

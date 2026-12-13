@@ -1,4 +1,4 @@
-import "../../style/PlaceListSummary.css";
+import "../../style/place/PlaceListSummary.css";
 
 type PlaceListSummaryProps = {
     category: string | null;

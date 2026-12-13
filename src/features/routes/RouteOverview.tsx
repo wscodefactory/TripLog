@@ -1,6 +1,6 @@
-import { useLanguage } from "../../i18n/LanguageProvider";
+import { useLanguage } from "../../i18n/useLanguage";
 import { useEffect, useRef } from "react";
-import { observeRouteMapSize } from "./observeRouteMapSize";
+import { observeRouteMapSize } from "./map/observeRouteMapSize";
 import type { RoutePoint } from "./RoutePointSearch";
 
 export default function RouteOverview({ point }: { point: RoutePoint | null }) {
@@ -21,7 +21,16 @@ export default function RouteOverview({ point }: { point: RoutePoint | null }) {
             if (point) marker = new maps.Marker({ map, position: center, title: pointName });
             stopObserving = observeRouteMapSize(element, map, () => map.setCenter(center));
         });
-        return () => { disposed = true; stopObserving?.(); marker?.setMap(null); element.replaceChildren(); };
+        return () => {
+            disposed = true;
+            stopObserving?.();
+            marker?.setMap(null);
+            element.replaceChildren();
+        };
     }, [maps, point, pointName]);
-    return maps ? <div className="route-overview" ref={container} aria-label={t("routeMap")}/> : <div className="empty">{t("mapUnavailable")}</div>;
+    return maps ? (
+        <div className="route-overview" ref={container} aria-label={t("routeMap")} />
+    ) : (
+        <div className="empty">{t("mapUnavailable")}</div>
+    );
 }

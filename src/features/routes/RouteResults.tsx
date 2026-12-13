@@ -1,10 +1,10 @@
-import { useLanguage } from "../../i18n/LanguageProvider";
+import { useLanguage } from "../../i18n/useLanguage";
 import { Activity, useState } from "react";
-import { Icon } from "../explore/Icons";
+import { Icon } from "../../components/ui/Icons";
 import type { RoutePoint } from "./RoutePointSearch";
-import WalkingRouteLookup from "./WalkingRouteLookup";
-import TransitRouteList from "./TransitRouteList";
-import DrivingRouteList from "./DrivingRouteList";
+import WalkingRouteLookup from "./walking/WalkingRouteLookup";
+import TransitRouteList from "./transit/TransitRouteList";
+import DrivingRouteList from "./driving/DrivingRouteList";
 
 const travelModes = [
     { id: "walking", icon: "walk", Results: WalkingRouteLookup },
@@ -29,17 +29,30 @@ type RouteResultsProps = {
     onModeChange: (mode: TravelMode) => void;
 };
 
-export default function RouteResults({ start, end, travelMode, onModeChange, mapPanel }: RouteResultsProps) {
+export default function RouteResults({
+    start,
+    end,
+    travelMode,
+    onModeChange,
+    mapPanel,
+}: RouteResultsProps) {
     const { t } = useLanguage();
     const [minutesByMode, setMinutesByMode] = useState<Partial<Record<TravelMode, number>>>({});
-    const comparisons = travelModes.flatMap(({ id }) => {
-        const minutes = minutesByMode[id];
-        return minutes === undefined ? [] : [{ id, minutes }];
-    }).sort((a, b) => a.minutes - b.minutes);
+    const comparisons = travelModes
+        .flatMap(({ id }) => {
+            const minutes = minutesByMode[id];
+            return minutes === undefined ? [] : [{ id, minutes }];
+        })
+        .sort((a, b) => a.minutes - b.minutes);
 
     return (
         <>
-            <p>{t("selectedRoute", { start: start.isCurrentLocation ? t("currentLocation") : start.name, end: end.isCurrentLocation ? t("currentLocation") : end.name })}</p>
+            <p>
+                {t("selectedRoute", {
+                    start: start.isCurrentLocation ? t("currentLocation") : start.name,
+                    end: end.isCurrentLocation ? t("currentLocation") : end.name,
+                })}
+            </p>
             <fieldset className="route-modes">
                 <legend>{t("travelModes")}</legend>
                 <div className="route-mode-options">
@@ -59,7 +72,10 @@ export default function RouteResults({ start, end, travelMode, onModeChange, map
             </fieldset>
             {comparisons.length >= 2 && (
                 <p>
-                    {t("fastestComparison")} · {comparisons.map(({ id, minutes }) => `${t(id)} ${t("minutes", { n: minutes })}`).join(" · ")}
+                    {t("fastestComparison")} ·{" "}
+                    {comparisons
+                        .map(({ id, minutes }) => `${t(id)} ${t("minutes", { n: minutes })}`)
+                        .join(" · ")}
                 </p>
             )}
             {/* 같은 구간에서는 다른 이동수단을 보고 돌아와도 조회 결과를 유지해요. */}
@@ -70,7 +86,9 @@ export default function RouteResults({ start, end, travelMode, onModeChange, map
                         start={start}
                         end={end}
                         onDurations={seconds => {
-                            const durations = seconds.filter(value => Number.isFinite(value) && value >= 0);
+                            const durations = seconds.filter(
+                                value => Number.isFinite(value) && value >= 0
+                            );
                             if (durations.length === 0) return;
                             const minutes = Math.ceil(Math.min(...durations) / 60);
                             setMinutesByMode(previous => ({ ...previous, [id]: minutes }));

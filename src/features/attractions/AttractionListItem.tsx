@@ -54,7 +54,7 @@ export default function AttractionListItem({
             {isOpen && (
                 <>
                     {/* {attraction.category  && <p>관광지 종류: {attraction.category}</p>} */}
-                    <PlaceDetail place={{ ...attraction, kind: "attractions" }} embedded initialTab="reviews"/>
+                    <PlaceDetail place={{ ...attraction, kind: "attractions" }} embedded />
                 </>
             )}
         </li>

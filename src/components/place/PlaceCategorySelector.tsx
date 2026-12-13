@@ -1,3 +1,5 @@
+import { Icon } from "../ui/Icons";
+
 export type PlaceCategory = "attractions" | "restaurants";
 
 type PlaceCategorySelectorProps = {
@@ -10,7 +12,7 @@ export default function PlaceCategorySelector({
     onChange,
 }: PlaceCategorySelectorProps) {
     return (
-        <fieldset>
+        <fieldset className="management-switch">
             <legend>장소 선택</legend>
 
             <label>
@@ -20,7 +22,7 @@ export default function PlaceCategorySelector({
                     checked={category === "attractions"}
                     onChange={() => onChange("attractions")}
                 />
-                관광지
+                <Icon name="pin" size={17} /> 관광지
             </label>
 
             <label>
@@ -30,7 +32,7 @@ export default function PlaceCategorySelector({
                     checked={category === "restaurants"}
                     onChange={() => onChange("restaurants")}
                 />
-                맛집
+                <Icon name="food" size={17} /> 맛집
             </label>
         </fieldset>
     );

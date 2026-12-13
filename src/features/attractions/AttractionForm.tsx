@@ -1,9 +1,8 @@
+import PlaceEditorFields from "../../components/place/PlaceEditorFields";
 import { useState } from "react"
 import type { FormEvent } from "react"
 import type { Attraction } from "./Attraction"
-import PlaceRegionInput from "../../components/place/PlaceRegionInput"
-import { savePlaceWithPhoto } from "../../utils/uploadPlacePhoto";
-import PlacePhotoInput from "../../components/place/PlacePhotoInput";
+import { savePlaceWithPhoto } from "../../utils/place/uploadPlacePhoto";
 
 type AttractionFormProps = {
     token: string;
@@ -17,7 +16,7 @@ export default function AttractionForm( { token, initialAttraction, onSaved }: A
     const [message, setMessage] = useState("");
     const [isSaving, setIsSaving] = useState(false);
 
-    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<true | undefined> {
         event.preventDefault();
 
         if (isSaving) {
@@ -39,8 +38,11 @@ export default function AttractionForm( { token, initialAttraction, onSaved }: A
             region: String(formData.get("region") ?? "").trim() || null,
             category: String(formData.get("category") ?? "").trim() || null,
             phone: String(formData.get("phone") ?? "").trim() || null,
+            opening_hours: String(formData.get("opening_hours") ?? "").trim() || null,
+            closed_days: String(formData.get("closed_days") ?? "").trim() || null,
             description: String(formData.get("description") ?? "").trim() || null,
             image_url: initialAttraction?.image_url ?? null,
+            previous_image_urls: initialAttraction?.image_urls
         };
 
         setIsSaving(true);
@@ -56,8 +58,6 @@ export default function AttractionForm( { token, initialAttraction, onSaved }: A
             // form.reset();
             // setMessage(`등록 완료: ${result.name}`);
 
-            const photoInput = form.elements.namedItem("photo");
-            if (photoInput instanceof HTMLInputElement) photoInput.value = "";
             onSaved(result);
 
             if (!initialAttraction) {
@@ -65,70 +65,24 @@ export default function AttractionForm( { token, initialAttraction, onSaved }: A
             }
 
             setMessage(result.warning ?? `관광지 ‘${result.name}’ ${initialAttraction ? "수정" : "등록"}을 마쳤어요.`);
+            return true;
+        // } catch (error) {
+        //     setMessage(
+        //         error instanceof Error ? error.message : "서버에 연결하지 못했어요."
+        //     );
+        // } finally {
+        //     setIsSaving(false);
+        // }
         } catch (error) {
-            setMessage(
-                error instanceof Error ? error.message : "서버에 연결하지 못했어요."
-            );
+            const errorMessage = error instanceof Error ? error.message : "서버에 연결하지 못했습니다.";
+            window.alert(errorMessage);
         } finally {
             setIsSaving(false);
         }
     }
         
     return (
-        <section>
-            {/* <h2>새 장소 등록</h2> */}
-            <h2>{initialAttraction ? "관광지 수정" : "새 관광지 등록"}</h2>
-
-            <form onSubmit={handleSubmit}>
-                <p>
-                    <label>
-                        관광지 이름 (필수)
-                        {/* <input name="name" type="text" required /> */}
-                        <input name="name" type="text" defaultValue={initialAttraction?.name ?? ""} required />
-                    </label>
-                </p>
-                <p>
-                    <label>
-                        주소
-                        {/* <input name="address" type="text" /> */}
-                        <input name="address" type="text" defaultValue={initialAttraction?.address ?? ""} />
-                    </label>
-                </p>
-                
-                <PlaceRegionInput defaultValue={initialAttraction?.region ?? ""} />
-
-                <p>
-                    <label>
-                        관광지 종류
-                        <input name="category" type="text" maxLength={50} placeholder="예 : 궁궐, 공원, 박물관" defaultValue={initialAttraction?.category ?? ""} />
-                    </label>
-                </p>
-                <p>
-                    <label>
-                        전화번호
-                        {/* <input name="phone" type="tel" /> */}
-                        <input name="phone" type="tel" defaultValue={initialAttraction?.phone ?? ""} />
-                    </label>
-                </p>
-                <p>
-                    <label>
-                        장소 소개
-                        {/* <textarea name="description"></textarea> */}
-                        <textarea name="description" defaultValue={initialAttraction?.description ?? ""}></textarea>
-                    </label>
-                </p>
-                <PlacePhotoInput
-                    key={initialAttraction?.image_url ?? ""}
-                    hasPhoto={Boolean(initialAttraction?.image_url)}
-                    isSaving={isSaving}
-                />
-
-                <button type="submit" disabled={isSaving}>
-                    {/* {isSaving ? "저장중..." : "등록"} */}
-                    {isSaving ? "저장중…" : initialAttraction ? "수정" : "등록"}
-                    </button>
-                <p role="status">{message}</p>
-            </form>
-        </section>
+        <PlaceEditorFields kind="attractions" place={initialAttraction} isSaving={isSaving}
+            message={message} onSubmit={handleSubmit} />
     );
 }

@@ -1,5 +1,5 @@
-import { useLanguage } from "../../i18n/LanguageProvider";
-import { Icon } from "../explore/Icons";
+import { useLanguage } from "../../i18n/useLanguage";
+import { Icon } from "../../components/ui/Icons";
 
 import { scores } from "./Review";
 

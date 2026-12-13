@@ -4,6 +4,18 @@ import { getWalkwaysBetween, WalkwayProviderError } from "./overpassService.js";
 
 const seoul = { latitude: 37.57, longitude: 126.98 };
 
+test("자전거길은 보행 허용값이 명시되고 공통 통행 제한을 통과한 경우만 조회한다", async t => {
+    t.mock.method(globalThis, "fetch", async (_url, { body }) => {
+        const ways = body.get("data").split(";").filter(part => part.includes('way["highway"'));
+        assert.equal(ways.length, 2);
+        assert.ok(!ways[0].includes("cycleway"));
+        assert.ok(ways[1].includes('["highway"="cycleway"]["foot"~"^(yes|designated|permissive)$"]'));
+        assert.equal(ways[0].split('["area"')[1], ways[1].split('["area"')[1]);
+        return Response.json({ elements: [] });
+    });
+    await getWalkwaysBetween(seoul, { ...seoul, latitude: 37.61 });
+});
+
 test("국내 요청은 아시아 서버를 먼저 사용하고 오류 페이지를 받으면 다른 서버로 전환한다", async t => {
     const hosts = [];
     const ways = [{ id: 1 }];

@@ -24,15 +24,22 @@ export async function removeUnusedPlacePhoto(client, imageUrl) {
 
     const urls = [...new Set([imageUrl, bucket.getPublicUrl(path).data.publicUrl])];
     try {
-        const references = await Promise.all(["attractions", "restaurants"].map(table =>
-            client.from(table).select("id").in("image_url", urls).limit(1)
-        ));
+        // const references = await Promise.all(["attractions", "restaurants"].map(table =>
+        //     client.from(table).select("id").in("image_url", urls).limit(1)
+        // ));
+        const references = await Promise.all(
+            ["attractions", "restaurants"].flatMap(table => [
+                client.from(table).select("id").in("image_url", urls).limit(1),
+
+                client.from(table).select("id").overlaps("image_urls", urls).limit(1),
+            ])
+        );
+
         for (const reference of references) {
             if (reference.error) throw reference.error;
             if (reference.data.length) return;
         }
 
-        // 일시적인 Storage 오류가 나면 같은 파일에 대해 한 번 더 시도해요.
         for (let attempt = 0; attempt < 2; attempt++) {
             const { data, error } = await bucket.remove([path]);
             if (!error && data?.length) return;
@@ -44,7 +51,24 @@ export async function removeUnusedPlacePhoto(client, imageUrl) {
     }
 }
 
+// export async function finishPlaceDeletion(place, token) {
+//     const warning = await removeUnusedPlacePhoto(getUserClient(token), place.image_url);
+//     return warning ? { id: place.id, warning: `장소는 삭제했어요. ${warning}` } : { id: place.id };
+// }
 export async function finishPlaceDeletion(place, token) {
-    const warning = await removeUnusedPlacePhoto(getUserClient(token), place.image_url);
-    return warning ? { id: place.id, warning: `장소는 삭제했어요. ${warning}` } : { id: place.id };
+    const client = getUserClient(token);
+
+    const photoUrls = new Set(place.image_urls ?? []);
+    if (place.image_url) photoUrls.add(place.image_url);
+
+    const warnings = [];
+    for (const url of photoUrls) {
+        const warning = await removeUnusedPlacePhoto(client, url);
+        if (warning) warnings.push(warning);
+    }
+
+    if (warnings.length > 0) {
+        return { id: place.id, warning: `장소는 삭제했어요. ${warnings.join(" ")}` };
+    }
+    return { id: place.id };
 }

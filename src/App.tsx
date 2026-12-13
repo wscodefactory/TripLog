@@ -17,7 +17,8 @@ import TravelGuide from "./features/explore/TravelGuide";
 import Discovery from "./features/explore/Discovery";
 import Journal from "./features/journal/Journal";
 import { catalogLink } from "./features/explore/catalog";
-import { auth, useAdminSession } from "./features/auth/useAdminSession";
+import { auth, loginExpiryKey, useAdminSession } from "./features/auth/useAdminSession";
+import { finishGoogleLogin, hasGoogleLoginCallback } from "./features/auth/googleLogin";
 import AdminAccount from "./features/auth/AdminAccount";
 import { RouteDestinationContext } from "./features/routes/RouteDestinationContext";
 import type { RoutePoint } from "./features/routes/RoutePointSearch";
@@ -29,13 +30,14 @@ const Management = lazy(() => import("./features/admin/Management"));
 export default function App() {
     const { t } = useLanguage();
     const [hash, setHash] = useState(window.location.hash);
+    const [returningFromGoogle, setReturningFromGoogle] = useState(hasGoogleLoginCallback);
     const [openedDirections, setOpenedDirections] = useState(
         hash === "#directions",
     );
     const [destination, setDestination] = useState<RoutePoint | null>(null);
     const [revision, setRevision] = useState(0);
     const heading = useRef<HTMLHeadingElement>(null);
-    const { token, isAdmin, userId, sessionReady } = useAdminSession();
+    const { token, isAdmin, userId, sessionReady, requiresNickname } = useAdminSession();
 
     const [pendingWalk, setPendingWalk] = useState<{
         ownerId: string | null;
@@ -55,7 +57,7 @@ export default function App() {
     useEffect(() => {
         if (!sessionReady || !userId) return;
 
-        const expireAt = Number(sessionStorage.getItem("triplog-login-expires-at"));
+        const expireAt = Number(sessionStorage.getItem(loginExpiryKey));
         let timer: number;
         let signingOut = false;
         let active = true;
@@ -101,6 +103,31 @@ export default function App() {
         return () => window.removeEventListener("hashchange", navigate);
     }, []);
 
+    useEffect(() => {
+        if (!returningFromGoogle) return;
+
+        let active = true;
+        void finishGoogleLogin().then((result) => {
+            if (!active) return;
+
+            const nextHash = result === "failed"
+                ? "#account?google=failed"
+                : result === "chooseNickname" ? "#account" : "#home";
+
+            window.history.replaceState(window.history.state, "", window.location.pathname + nextHash);
+            setHash(nextHash);
+            setReturningFromGoogle(false);
+        });
+
+        return () => { active = false; };
+    }, [returningFromGoogle]);
+
+    useEffect(() => {
+        if (requiresNickname && !returningFromGoogle && hash !== "#account") {
+            window.location.replace("#account");
+        }
+    }, [hash, requiresNickname, returningFromGoogle]);
+
     const [path, search] = hash.slice(1).split("?");
     const [page, ...detail] = (path || "home").split("/");
     const params = new URLSearchParams(search);
@@ -120,7 +147,7 @@ export default function App() {
         case "directions":
             return null;
         case "account":
-            return <AdminAccount />;
+            return <AdminAccount googleResult={params.get("google")} />;
         case "manage":
             if (!sessionReady) return <p role="status">{t("journalCheckingSession")}</p>;
             if (!isAdmin) {
@@ -166,6 +193,22 @@ export default function App() {
             />
             );
         }
+    }
+
+    if (!sessionReady || returningFromGoogle) {
+        return (
+            <main className="account-setup">
+                <p role="status">{t(returningFromGoogle ? "signingIn" : "journalCheckingSession")}</p>
+            </main>
+        );
+    }
+
+    if (requiresNickname) {
+        return (
+            <main className="account-setup">
+                <AdminAccount key={userId} nicknameSetup />
+            </main>
+        );
     }
 
     return (

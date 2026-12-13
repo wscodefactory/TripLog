@@ -6,13 +6,14 @@ import { authErrorMessage, validateAccountForm, type AccountMessage } from "./ac
 
 type NicknameEditFormProps = {
     currentNickname: string | null;
+    onSetupComplete?: () => void;
 };
 
-export default function NicknameEditForm({ currentNickname }: NicknameEditFormProps) {
+export default function NicknameEditForm({ currentNickname, onSetupComplete }: NicknameEditFormProps) {
     const { t } = useLanguage();
     const [message, setMessage] = useState<AccountMessage | null>(null);
     const [isSaving, setIsSaving] = useState(false);
-    const [isEditing, setIsEditing] = useState(false);
+    const [isEditing, setIsEditing] = useState(!currentNickname);
 
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -44,6 +45,11 @@ export default function NicknameEditForm({ currentNickname }: NicknameEditFormPr
 
             if (error) {
                 setMessage(authErrorMessage(error, "authNicknameFailed"));
+                return;
+            }
+
+            if (onSetupComplete) {
+                onSetupComplete();
                 return;
             }
 
@@ -79,29 +85,31 @@ export default function NicknameEditForm({ currentNickname }: NicknameEditFormPr
 
     return (
         <div className="nickname-editor">
-            <div className="nickname-editor__row">
-                <div className="nickname-editor__identity">
-                    <span>{t("nickname")}</span>
-                    <strong>{currentNickname || t("nicknameUnset")}</strong>
+            {!onSetupComplete && (
+                <div className="nickname-editor__row">
+                    <div className="nickname-editor__identity">
+                        <span>{t("nickname")}</span>
+                        <strong>{currentNickname || t("nicknameUnset")}</strong>
+                    </div>
+                    <button
+                        type="button"
+                        className="pill nickname-editor__toggle"
+                        aria-expanded={isEditing}
+                        disabled={isSaving}
+                        onClick={() => {
+                            setMessage(null);
+                            setIsEditing(!isEditing);
+                        }}
+                    >
+                        <Icon name={isEditing ? "close" : "edit"} size={15} />
+                        {t(isEditing ? "cancel" : "changeNickname")}
+                    </button>
                 </div>
-                <button
-                    type="button"
-                    className="pill nickname-editor__toggle"
-                    aria-expanded={isEditing}
-                    disabled={isSaving}
-                    onClick={() => {
-                        setMessage(null);
-                        setIsEditing(!isEditing);
-                    }}
-                >
-                    <Icon name={isEditing ? "close" : "edit"} size={15} />
-                    {t(isEditing ? "cancel" : "changeNickname")}
-                </button>
-            </div>
-            {isEditing && (
+            )}
+            {(onSetupComplete || isEditing) && (
                 <form className="nickname-editor__form" noValidate onSubmit={handleSubmit}>
                     <label>
-                        {t("newNickname")}
+                        {t(onSetupComplete ? "nickname" : "newNickname")}
                         <input
                             name="nickname"
                             type="text"

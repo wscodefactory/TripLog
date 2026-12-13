@@ -7,7 +7,7 @@ import NicknameEditForm from "./NicknameEditForm";
 import { useLanguage } from "../../i18n/useLanguage";
 import { authErrorMessage, type AccountMessage } from "./accountMessages";
 
-function AccountForm() {
+function AccountForm({ googleLoginFailed }: { googleLoginFailed: boolean }) {
     const { t } = useLanguage();
     const [showSignUp, setShowSignUp] = useState(false);
 
@@ -29,14 +29,17 @@ function AccountForm() {
                     <button aria-pressed={!showSignUp} onClick={() => setShowSignUp(false)}>{t("signIn")}</button>
                     <button aria-pressed={showSignUp} onClick={() => setShowSignUp(true)}>{t("signUp")}</button>
                 </div>
-                {showSignUp ? <SignUpForm /> : <AdminLoginForm />}
+                {showSignUp ? <SignUpForm /> : <AdminLoginForm googleLoginFailed={googleLoginFailed} />}
                 <a className="pill" href="#home">{t("browseDestinations")}　→</a>
             </div>
         </section>
     );
 }
 
-export default function AdminAccount() {
+export default function AdminAccount({ googleResult = null, nicknameSetup = false }: {
+    googleResult?: string | null;
+    nicknameSetup?: boolean;
+}) {
     const { t } = useLanguage();
     const { token, isAdmin, nickname, sessionReady } = useAdminSession();
     const [signingOut, setSigningOut] = useState(false);
@@ -59,14 +62,17 @@ export default function AdminAccount() {
     if (!sessionReady) return <p role="status">{t("journalCheckingSession")}</p>;
     if (!token) {
         // return <AdminLoginForm />;
-        return <AccountForm />;
+        return <AccountForm googleLoginFailed={googleResult === "failed"} />;
     }
 
     return (
         <section className="panel">
-            <h1>{t("myAccount")}</h1>
+            <h1>{t(nicknameSetup ? "nicknameSetupHeading" : "myAccount")}</h1>
             {/* <p>닉네임: <strong>{nickname || "미설정"}</strong></p> */}
-            <NicknameEditForm currentNickname={nickname} />
+            <NicknameEditForm
+                currentNickname={nickname}
+                onSetupComplete={nicknameSetup ? () => window.location.replace("#home") : undefined}
+            />
             {isAdmin && <p>{t("adminSignedIn")}</p>}
             <button type="button" disabled={signingOut} onClick={handleSignOut}>
                 {t(signingOut ? "signingOut" : "signOut")}

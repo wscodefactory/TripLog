@@ -1,17 +1,32 @@
 import { useLanguage } from "../../i18n/useLanguage";
 import { useState, type FormEvent } from "react";
-import { auth } from "./useAdminSession";
+import { auth, startLoginExpiry } from "./useAdminSession";
+import { startGoogleLogin } from "./googleLogin";
 import { authErrorMessage, validateAccountForm, type AccountMessage } from "./accountMessages";
 
-export default function AdminLoginForm() {
+export default function AdminLoginForm({ googleLoginFailed = false }: { googleLoginFailed?: boolean }) {
     const { t } = useLanguage();
-    const [message, setMessage] = useState<AccountMessage | null>(null);
+    const [message, setMessage] = useState<AccountMessage | null>(googleLoginFailed ? "authGoogleSignInFailed" : null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false);
+
+    async function handleGoogleLogin() {
+        if (isSubmitting || isGoogleSigningIn) return;
+        setMessage(null);
+        setIsGoogleSigningIn(true);
+        try {
+            await startGoogleLogin();
+        } catch {
+            setMessage("authGoogleSignInFailed");
+        } finally {
+            setIsGoogleSigningIn(false);
+        }
+    }
 
     async function handleLogin(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        if (isSubmitting) return;
+        if (isSubmitting || isGoogleSigningIn) return;
         const issue = validateAccountForm(event.currentTarget);
         setMessage(issue);
         if (issue) return;
@@ -56,8 +71,7 @@ export default function AdminLoginForm() {
                 return;
             }
 
-            const expiresAt = Date.now() + 30 * 60 * 1000;
-            sessionStorage.setItem("triplog-login-expires-at", String(expiresAt));
+            startLoginExpiry();
 
             const { error } = await auth.auth.setSession({
                 access_token: result.access_token,
@@ -93,7 +107,15 @@ export default function AdminLoginForm() {
                     {t("password")} <input name="password" type="password" autoComplete="current-password" required />
                 </label>
             </p>
-            <button type="submit" disabled={isSubmitting}>{t(isSubmitting ? "signingIn" : "signIn")}</button>
+            <button type="submit" disabled={isSubmitting || isGoogleSigningIn}>{t(isSubmitting ? "signingIn" : "signIn")}</button>
+            <button
+                className="google-login-button"
+                type="button"
+                disabled={isSubmitting || isGoogleSigningIn}
+                onClick={handleGoogleLogin}
+            >
+                {t(isGoogleSigningIn ? "signingIn" : "signInWithGoogle")}
+            </button>
             <p role="status">{message && t(message)}</p>
         </form>
     );

@@ -980,9 +980,23 @@ footer .logo-symbol {
   margin: 8px 0;
   padding: 12px;
 }
+.google-login-button {
+  background: #fff;
+  color: #1f1f1f;
+  border: 1px solid #747775;
+  min-height: 44px;
+  padding: 10px 16px;
+}
+.auth-content .google-login-button {
+  width: 100%;
+}
 .auth-content .pill {
   width: 100%;
   margin-top: 18px;
+}
+.account-setup {
+  width: min(100% - 32px, 34rem);
+  margin: clamp(24px, 12vh, 112px) auto 24px;
 }
 .nickname-editor {
   max-width: 32rem;

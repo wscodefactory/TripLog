@@ -3,14 +3,17 @@ import {
     createClient,
     type Session
 } from "@supabase/supabase-js";
+import { createTabAuthStorage } from "./tabAuthStorage";
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 
 export const auth = createClient(
-    import.meta.env.VITE_SUPABASE_URL,
+    supabaseUrl,
     import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
     {
         auth: {
             persistSession: true,
-            storage: window.sessionStorage,
+            ...createTabAuthStorage(supabaseUrl, window.sessionStorage),
         }
     }
 );

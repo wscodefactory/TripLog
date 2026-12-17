@@ -8,6 +8,8 @@ import RouteOverview from "../RouteOverview";
 import { useRouteLookup } from "../useRouteLookup";
 import type { RouteLookupProps } from "../RouteResults";
 import TransitRouteMap, { type TransitStep } from "./TransitRouteMap";
+import TripEstimate from "../TripEstimate";
+import { transitWalkingMeters } from "./transitWalking";
 import TransitStepList from "./TransitStepList";
 
 const transitLabels = {
@@ -36,28 +38,12 @@ const sortOptions = [
 
 type SortCriterion = (typeof sortOptions)[number]["value"];
 
-function getWalkingMeters(steps: TransitStep[]): number | null {
-    if (steps.length === 0) return null;
-
-    let meters = 0;
-    for (const { properties } of steps) {
-        if (properties.type !== "WALKING") continue;
-        if (!Number.isFinite(properties.distance) || properties.distance < 0) {
-            return null;
-        }
-        meters += properties.distance;
-    }
-    return meters;
-}
-
 function getSortedItems(routes: TransitRoute[], criterion: SortCriterion) {
     const items = routes.map((route, id) => ({
         route,
         id,
-        walkingMeters: getWalkingMeters(route.steps),
+        walkingMeters: transitWalkingMeters(route.properties.totalDistance, route.steps),
     }));
-
-    if (criterion === "distance") return items;
 
     return items.sort((a, b) => {
         const first = a.route.properties;
@@ -67,6 +53,7 @@ function getSortedItems(routes: TransitRoute[], criterion: SortCriterion) {
         const transfers = first.transfers - second.transfers;
         const distance = first.totalDistance - second.totalDistance;
 
+        if (criterion === "distance") return distance || time || transfers;
         if (criterion === "transfers") {
             return transfers || time || distance;
         }
@@ -86,13 +73,25 @@ export default function TransitRouteList({ start, end, onDurations, mapPanel }: 
     const [routes, setRoutes] = useState<TransitRoute[]>([]);
     const [message, setMessage] = useState<RouteTextKey | "">("");
     const [criterion, setCriterion] = useState<SortCriterion>("distance");
-    const sortedItems = getSortedItems(routes, criterion);
-    const [selectedId, setSelectedId] = useState<number | null>(null);
-    const selectedRoute = selectedId === null ? null : routes[selectedId];
+    const [walkLimit, setWalkLimit] = useState(0);
+    const allItems = getSortedItems(routes, criterion);
+    const eligible = walkLimit ? allItems.filter(item =>
+        item.walkingMeters !== null && item.walkingMeters <= walkLimit
+    ) : allItems;
+    const noMatch = walkLimit > 0 && !eligible.length;
+    const sortedItems = noMatch ? getSortedItems(routes, "walking").slice(0, 1) : eligible;
+    const [manualId, setManualId] = useState<number | null>(null);
+    const selectedId = manualId ?? sortedItems[0]?.id;
+    const selectedRoute = routes[selectedId];
+    const selectedWalk = sortedItems.find(item => item.id === selectedId)?.walkingMeters;
+    const [focus, setFocus] = useState<number | null>(null);
+    const [showAll, setShowAll] = useState(false);
+    const choices = showAll ? sortedItems : sortedItems.filter((item, i) => i < 3 || item.id === selectedId);
 
     const { error, retry } = useRouteLookup(async () => {
         setRoutes([]);
-        setSelectedId(null);
+        setManualId(null);
+        setFocus(null);
         setMessage("transitLoading");
 
         const response = await fetch("/api/transit/routes", {
@@ -140,6 +139,8 @@ export default function TransitRouteList({ start, end, onDurations, mapPanel }: 
                 (selectedRoute ? (
                     <TransitRouteMap
                         steps={selectedRoute.steps}
+                        focus={focus}
+                        onReset={() => setFocus(null)}
                         start={start}
                         end={end}
                         mapPanel={mapPanel}
@@ -163,6 +164,10 @@ export default function TransitRouteList({ start, end, onDurations, mapPanel }: 
 
             {sortedItems.length > 0 && (
                 <>
+                    <TripEstimate mode="transit" seconds={selectedRoute.properties.totalTime} meters={selectedRoute.properties.totalDistance}>
+                        <b>{t("transfers", { n: selectedRoute.properties.transfers })}</b>
+                        {selectedWalk != null && <b>{t("walkMeters", { n: selectedWalk.toLocaleString(language) })}</b>}
+                    </TripEstimate>
                     <fieldset className="route-modes">
                         <legend>{t("chooseRoute")}</legend>
                         <div className="route-mode-options route-criteria">
@@ -172,7 +177,12 @@ export default function TransitRouteList({ start, end, onDurations, mapPanel }: 
                                         type="radio"
                                         name="transit-sort"
                                         checked={criterion === option.value}
-                                        onChange={() => setCriterion(option.value)}
+                                        onChange={() => {
+                                            setCriterion(option.value);
+                                            setManualId(null);
+                                            setFocus(null);
+                                            setShowAll(false);
+                                        }}
                                     />
                                     <Icon name={option.icon} size={16} />
                                     {t(option.label)}
@@ -181,8 +191,28 @@ export default function TransitRouteList({ start, end, onDurations, mapPanel }: 
                         </div>
                     </fieldset>
 
+                    <fieldset className="route-modes walk-limit">
+                        <legend>{t("walkLimit")}</legend>
+                        <div className="route-mode-options">
+                            {[0, 300, 500, 1000].map(limit => (
+                                <label key={limit}>
+                                    <input type="radio" name="walk-limit" checked={walkLimit === limit}
+                                        onChange={() => {
+                                            setWalkLimit(limit);
+                                            if (limit) setCriterion("walking");
+                                            setManualId(null);
+                                            setFocus(null);
+                                            setShowAll(false);
+                                        }} />
+                                    {limit ? limit + "m" : t("anyWalk")}
+                                </label>
+                            ))}
+                        </div>
+                        <p className="walking-note">{t("walkEstimateMethod")}</p>
+                        {noMatch && <p role="status">{t(selectedWalk == null ? "noWalkDistance" : "noWalkMatch")}</p>}
+                    </fieldset>
                     <ol className="route-choice-list" aria-label={t("transitList")}>
-                        {sortedItems.map(({ route: { properties }, id, walkingMeters }) => (
+                        {choices.map(({ route: { properties }, id, walkingMeters }) => (
                             // <li key={id}>
                             //     <strong>{transitLabels[properties.type]}</strong>
                             //     {" · "}{properties.totalDistance.toLocaleString("ko-KR")}m
@@ -196,7 +226,7 @@ export default function TransitRouteList({ start, end, onDurations, mapPanel }: 
                                         type="radio"
                                         name="transit-route-choice"
                                         checked={selectedId === id}
-                                        onChange={() => setSelectedId(id)}
+                                        onChange={() => { setManualId(id); setFocus(null); }}
                                     />
                                     <span>
                                         <strong>
@@ -238,7 +268,11 @@ export default function TransitRouteList({ start, end, onDurations, mapPanel }: 
                         <TransitRouteMap steps={selectedRoute.steps} start={start} end={end} />
                     )}
                     */}
-                    {selectedRoute && <TransitStepList steps={selectedRoute.steps} />}
+                    {(showAll || sortedItems.length > choices.length) && <button className="route-more" type="button" aria-expanded={showAll}
+                        onClick={() => setShowAll(!showAll)}>
+                        {showAll ? t("fewerRoutes") : t("moreRoutes", { n: sortedItems.length - choices.length })}
+                    </button>}
+                    <TransitStepList key={selectedId} steps={selectedRoute.steps} focus={focus} onFocus={setFocus} />
                 </>
             )}
         </section>

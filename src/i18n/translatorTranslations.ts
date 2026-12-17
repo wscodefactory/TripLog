@@ -18,7 +18,7 @@ export const translatorTranslations = {
         translatorLimit: "번역 사용 한도에 도달했어요. 나중에 다시 시도해 주세요.",
         translatorBusy: "번역 서비스가 혼잡해요. 잠시 후 다시 시도해 주세요.",
         translatorOffline: "서버에 연결할 수 없어요. 연결 상태를 확인하고 다시 시도해 주세요.",
-        translatorFailed: "번역 요청에 실패했어요. 다시 시도해 주세요.",
+        translatorFailed: "번역을 완료하지 못했어요. 다시 시도해 주세요.",
     },
     en: {
         translatorInput: "Text to translate",

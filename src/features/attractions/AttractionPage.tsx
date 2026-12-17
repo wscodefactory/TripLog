@@ -16,10 +16,11 @@ type AttractionFavorite = {
 
 export default function AttractionPage() {
     const [attractions, setAttractions] = useState<Attraction[] | null>(null);
-    const [error, setError] = useState('');
+    const [error, setError] = useState("");
     const { token } = useAdminSession();
     const { favorites, favoritesError, refreshFavorites } = usePlaceFavorites<AttractionFavorite>(
-        token, "/api/places/favorites"
+        token,
+        "/api/places/favorites",
     );
     useEffect(() => {
         const controller = new AbortController();
@@ -46,12 +47,12 @@ export default function AttractionPage() {
         return () => controller.abort();
     }, []);
 
-
-    const favoriteIds = favorites === null ? null : new Set(favorites.map((favorite) => favorite.attraction_id));
-
+    const favoriteIds =
+        favorites === null ? null : new Set(favorites.map((favorite) => favorite.attraction_id));
 
     const favoriteStatus = token
-        ? favoritesError || (favorites === null ? "즐겨찾기를 불러오는 중…" : `내 즐겨찾기 ${favorites.length}곳`)
+        ? favoritesError ||
+          (favorites === null ? "즐겨찾기를 불러오는 중…" : `내 즐겨찾기 ${favorites.length}곳`)
         : "";
 
     return (
@@ -62,33 +63,37 @@ export default function AttractionPage() {
                     //     setAttractions((current) => [...(current ?? []), savedAttraction]);
                     // }}
                     attractions={attractions}
-
                     onDeleted={(deletedId) => {
                         setAttractions((current) =>
-                            (current ?? []).filter((attraction) => attraction.id !== deletedId)
+                            (current ?? []).filter((attraction) => attraction.id !== deletedId),
                         );
 
                         refreshFavorites();
                     }}
-
                     onSaved={(savedAttraction) => {
                         setAttractions((current) => {
                             const list = current ?? [];
-                            const exists = list.some((attraction) => attraction.id === savedAttraction.id);
+                            const exists = list.some(
+                                (attraction) => attraction.id === savedAttraction.id,
+                            );
 
                             if (!exists) {
                                 return [...list, savedAttraction];
                             }
 
                             return list.map((attraction) => {
-                                return attraction.id === savedAttraction.id ? savedAttraction : attraction;
+                                return attraction.id === savedAttraction.id
+                                    ? savedAttraction
+                                    : attraction;
                             });
                         });
                     }}
                 />
             )}
             <PlaceManagementList title="관광지 목록" favoriteStatus={favoriteStatus}>
-                {error ? <p role="alert">{error}</p> : attractions === null ? (
+                {error ? (
+                    <p role="alert">{error}</p>
+                ) : attractions === null ? (
                     <p>관광지를 불러오는 중…</p>
                 ) : (
                     <AttractionList

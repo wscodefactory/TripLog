@@ -5,6 +5,7 @@ import { useLanguage } from "../../i18n/useLanguage";
 
 const discover = [
     // ["explore", "compass", "#home"],
+    ["navHome", "compass", "#home"],
     ["attractions", "pin", catalogLink("attractions")],
     ["restaurants", "food", catalogLink("restaurants")],
     ["directions", "route", "#directions"],
@@ -13,16 +14,26 @@ const personal = [
     ["myJournal", "book", "#journal"],
     ["savedPlaces", "heart", "#saved"],
 ] as const;
-type MenuItem = (typeof discover)[number] | (typeof personal)[number];
+const mobile = [
+    discover[0],
+    ["navSights", "pin", catalogLink("attractions")],
+    ["navFood", "food", catalogLink("restaurants")],
+    ["navRoutes", "route", "#directions"],
+    ["navSaved", "heart", "#saved"],
+    ["navJournal", "book", "#journal"],
+] as const;
+type MenuItem = (typeof discover)[number] | (typeof personal)[number] | (typeof mobile)[number];
 
 export default function TravelShell({
     children,
     active,
     loggedIn,
+    isAdmin,
 }: {
     children: ReactNode;
     active: string;
     loggedIn: boolean;
+    isAdmin: boolean;
 }) {
     const { language, setLanguage, t } = useLanguage();
     const [menu, setMenu] = useState(false);
@@ -85,7 +96,7 @@ export default function TravelShell({
                     {personal.map(item)}
                 </nav>
                 <div className="sidebar-foot">
-                    <a className="translate-promo" href="#translate">
+                    <a className="translate-promo" href="#translate" aria-current={active === "#translate" ? "page" : undefined}>
                         <Icon name="translate" />
                         <strong>{t("translatorTitle")}</strong>
                         <span>{t("translatorDescription")}</span>
@@ -94,14 +105,16 @@ export default function TravelShell({
                             <span aria-hidden="true">　→</span>
                         </b>
                     </a>
-                    <a href="#help">
+                    <a href="#help" aria-current={active === "#help" ? "page" : undefined}>
                         <Icon name="help" size={16} />
                         {t("helpPrompt")}
                     </a>
-                    <a href="#manage">
-                        <Icon name="lock" size={16} />
-                        {t("adminPage")}
-                    </a>
+                    {isAdmin && (
+                        <a href="#manage" aria-current={active === "#manage" ? "page" : undefined}>
+                            <Icon name="lock" size={16} />
+                            {t("adminPage")}
+                        </a>
+                    )}
                 </div>
             </aside>
             <div className={active === "#directions" ? "workspace directions-page" : "workspace"}>
@@ -148,13 +161,14 @@ export default function TravelShell({
                             </select>
                         </label>
 
-                        <a href="#account" className="pill">
+                        <a href="#account" className="pill" aria-current={active === "#account" ? "page" : undefined}>
                             {t(loggedIn ? "myAccount" : "signInOrSignUp")}
                             <Icon name="arrow" size={14} />
                         </a>
                     </div>
                 </header>
                 <main id="content">{children}</main>
+                <nav className="mobile-tabs" aria-label={t("mainMenu")}>{mobile.map(item)}</nav>
                 <footer>
                     <Logo />
                     <span>{t("footerTagline")}</span>

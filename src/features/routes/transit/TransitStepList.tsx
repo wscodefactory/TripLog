@@ -1,4 +1,5 @@
 import { useLanguage } from "../../../i18n/useLanguage";
+import { transitColors } from "../map/routeLines";
 import type { TransitStep } from "./TransitRouteMap";
 
 const stepLabels = {
@@ -7,12 +8,12 @@ const stepLabels = {
     SUBWAY: "subway",
 } as const;
 
-export default function TransitStepList({ steps }: { steps: TransitStep[] }) {
+export default function TransitStepList({ steps, focus, onFocus }: { steps: TransitStep[]; focus: number | null; onFocus: (index: number | null) => void }) {
     const { language, t } = useLanguage();
     if (steps.length === 0) return null;
 
     return (
-        <section>
+        <section className="transit-timeline">
             <h3>{t("steps")}</h3>
             <ol>
                 {steps.map(({ properties }, index) => {
@@ -25,8 +26,14 @@ export default function TransitStepList({ steps }: { steps: TransitStep[] }) {
                             ? t("walkToStop", { name: nextStop })
                             : isFinalStep && t("walkToEnd"));
                     return (
-                        <li key={index}>
-                            <strong>{t(stepLabels[properties.type])}</strong>
+                        <li key={index} style={{ borderColor: transitColors[properties.type] }}>
+                            {(steps[index].path?.points?.length ?? 0) >= 2 && (
+                                <button type="button" aria-pressed={focus === index}
+                                    onClick={() => onFocus(focus === index ? null : index)}>
+                                    {t(focus === index ? "fullRoute" : "showLeg")}
+                                </button>
+                            )}
+                            <strong style={{ color: transitColors[properties.type] }}>{t(stepLabels[properties.type])}</strong>
                             {" · "}
                             {properties.distance.toLocaleString(language)}m{" · "}
                             {t("minutes", { n: Math.ceil(properties.time / 60) })}

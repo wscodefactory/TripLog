@@ -16,8 +16,11 @@ function readFormHours(formData: FormData, previous: BusinessHours | null) {
     let changed = false;
     const closures = formData.get("hours_closures");
     if (typeof closures === "string") {
-        const rules = (JSON.parse(closures) as ClosureRule[]).map((rule, index) => rule.type === "biweekly"
-            ? { ...rule, anchor: String(formData.get(`closure_anchor_${index}`) ?? "") } : rule);
+        const rules = (JSON.parse(closures) as ClosureRule[]).map((rule, index) =>
+            rule.type === "biweekly"
+                ? { ...rule, anchor: String(formData.get(`closure_anchor_${index}`) ?? "") }
+                : rule,
+        );
         if (JSON.stringify(rules) !== JSON.stringify(previous?.closures ?? [])) {
             if (rules.length) hours.closures = rules;
             else delete hours.closures;
@@ -37,12 +40,14 @@ function readFormHours(formData: FormData, previous: BusinessHours | null) {
             changed = true;
         } else if (status === "open" || status === "allDay") {
             const open = status === "allDay" ? "00:00" : String(formData.get(`hours_${key}_open`) ?? "");
-            const close = status === "allDay" ? "24:00" : String(formData.get(`hours_${key}_close`) ?? "");
+            const close =
+                status === "allDay" ? "24:00" : String(formData.get(`hours_${key}_close`) ?? "");
             const breakStart = String(formData.get(`hours_${key}_break_start`) ?? "");
             const breakEnd = String(formData.get(`hours_${key}_break_end`) ?? "");
             const lastOrder = String(formData.get(`hours_${key}_last_order`) ?? "");
 
-            if (saved?.closed === false &&
+            if (
+                saved?.closed === false &&
                 saved.open === open &&
                 saved.close === close &&
                 (saved.break_start ?? "") === breakStart &&
@@ -97,16 +102,22 @@ export default function RestaurantForm({ token, initialRestaurant, onSaved }: Re
             business_hours: readFormHours(formData, initialRestaurant?.business_hours ?? null),
             description: String(formData.get("description") ?? "").trim() || null,
             image_url: initialRestaurant?.image_url ?? null,
-            previous_image_urls: initialRestaurant?.image_urls
+            previous_image_urls: initialRestaurant?.image_urls,
         };
-        
+
         setIsSaving(true);
         setMessage("");
 
         try {
-            const url = initialRestaurant ? `/api/restaurants/${initialRestaurant.id}` : "/api/restaurants";
+            const url = initialRestaurant
+                ? `/api/restaurants/${initialRestaurant.id}`
+                : "/api/restaurants";
             const result: Restaurant & { warning?: string } = await savePlaceWithPhoto(
-                url, initialRestaurant ? "PUT" : "POST", token, restaurant, formData,
+                url,
+                initialRestaurant ? "PUT" : "POST",
+                token,
+                restaurant,
+                formData,
             );
 
             // onCreated(result);
@@ -118,17 +129,25 @@ export default function RestaurantForm({ token, initialRestaurant, onSaved }: Re
                 form.reset();
             }
 
-            setMessage(result.warning ?? (initialRestaurant ? "맛집 정보를 수정했어요." : "새 맛집을 등록했어요."));
+            setMessage(
+                result.warning ??
+                    (initialRestaurant ? "맛집 정보를 수정했어요." : "새 맛집을 등록했어요."),
+            );
             return true;
         } catch (err) {
             setMessage(err instanceof Error ? err.message : "맛집 정보를 저장하지 못했어요.");
         } finally {
             setIsSaving(false);
-        }   
+        }
     }
 
     return (
-        <PlaceEditorFields kind="restaurants" place={initialRestaurant} isSaving={isSaving}
-            message={message} onSubmit={handleSubmit} />
+        <PlaceEditorFields
+            kind="restaurants"
+            place={initialRestaurant}
+            isSaving={isSaving}
+            message={message}
+            onSubmit={handleSubmit}
+        />
     );
 }

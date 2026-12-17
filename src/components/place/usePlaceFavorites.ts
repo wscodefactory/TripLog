@@ -39,5 +39,10 @@ export function usePlaceFavorites<T>(token: string, endpoint: string) {
         favorites: current?.favorites ?? null,
         favoritesError: current?.error ?? "",
         refreshFavorites: () => setVersion(value => value + 1),
+        updateFavorites: (change: (rows: T[]) => T[]) => {
+            setResult(previous => previous?.request === request && previous.favorites
+                ? { ...previous, favorites: change(previous.favorites) }
+                : previous);
+        },
     };
 }

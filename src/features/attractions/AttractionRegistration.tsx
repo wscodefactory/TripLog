@@ -23,9 +23,7 @@ type Props = {
 };
 
 // export default function AttractionRegistration({ onCreated }: Props) {
-export default function AttractionRegistration({ 
-    attractions, onSaved, onDeleted 
-}: Props) {
+export default function AttractionRegistration({ attractions, onSaved, onDeleted }: Props) {
     // const [token, setToken] = useState("");
     // const [session, setSession] = useState<Session | null>(null);
     // const token = session?.access_token ?? "";
@@ -34,7 +32,8 @@ export default function AttractionRegistration({
     // const [message, setMessage] = useState("");
     const [selectedId, setSelectedId] = useState("");
 
-    const selectedAttraction = attractions.find((attraction) => String(attraction.id) === selectedId) ?? null;
+    const selectedAttraction =
+        attractions.find(attraction => String(attraction.id) === selectedId) ?? null;
 
     // useEffect(() => {
     //     const { data }  = auth.auth.onAuthStateChange((_event, session) => {
@@ -53,7 +52,7 @@ export default function AttractionRegistration({
     //     });
     //     setMessage(error ? "이메일과 비밀번호를 확인해 주세요." : "");
     // }
-    
+
     // if (token && !isAdmin) {
     // if (isAdmin) {
     //     return (
@@ -71,8 +70,6 @@ export default function AttractionRegistration({
         return null;
     }
 
-
-    
     return (
         <section className="management-card management-editor">
             <h2>{selectedAttraction ? "관광지 수정" : "새 관광지 등록"}</h2>
@@ -105,13 +102,11 @@ export default function AttractionRegistration({
                     token={token}
                     onDeleted={deletedId => {
                         onDeleted(deletedId);
-                        setSelectedId((current) => 
-                            current === String(deletedId) ? "" : current
-                        );
+                        setSelectedId(current => (current === String(deletedId) ? "" : current));
                     }}
                 />
             )}
-                {/* <button type="button" onClick={() => auth.auth.signOut()}>
+            {/* <button type="button" onClick={() => auth.auth.signOut()}>
                     로그아웃
                 </button> */}
         </section>

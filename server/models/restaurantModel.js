@@ -3,7 +3,9 @@ import { updatePlace } from "./updatePlace.js";
 import { searchCatalog, withShortRegion } from "./catalogRegions.js";
 
 // const restaurantColumns = "id, name, address, region, food_category, phone, description, image_url, latitude, longitude, created_at";
-const restaurantColumns = "id, name, address, region, food_category, phone, description, image_url, image_urls, latitude, longitude, created_at, business_hours";
+const restaurantColumns =
+    "id, name, address, region, food_category, phone, description, image_url, image_urls, " +
+    "latitude, longitude, created_at, business_hours";
 
 const menuColumns = "id, restaurant_id, name, price, description";
 
@@ -34,9 +36,7 @@ export async function findRestaurantTextById(id, token) {
         .eq("id", id)
         .maybeSingle();
 
-        if  (error) {
-            throw error;
-        }
+    if (error) throw error;
     return data;
 }
 
@@ -76,7 +76,15 @@ export async function insertRestaurant(restaurant, token) {
 
 export async function updateRestaurantById(id, restaurant, token, previousUrl, previousUrls) {
     const client = getUserClient(token);
-    const { data, error } = await updatePlace(client, "restaurants", restaurantColumns, id, restaurant, previousUrl, previousUrls);
+    const { data, error } = await updatePlace(
+        client,
+        "restaurants",
+        restaurantColumns,
+        id,
+        restaurant,
+        previousUrl,
+        previousUrls,
+    );
     if (error) throw error;
     return data && withShortRegion(data);
 }

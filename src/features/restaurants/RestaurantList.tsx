@@ -19,7 +19,6 @@ import FavoritesOnlyCheckbox from "../../components/place/FavoritesOnlyCheckbox"
 // import PlaceDetails from "../../components/place/PlaceDetails";
 // import RestaurantDeleteButton from "./RestaurantDeleteButton";
 
-
 // export type Restaurant = {
 //     id: number;
 //     name: string;
@@ -39,13 +38,14 @@ export default function RestaurantList() {
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [expandedIds, setExpandedIds] = useState<number[]>([]);
     const [menuRevision, setMenuRevision] = useState(0);
-    const [keyword, setKeyword] = useState("");             
+    const [keyword, setKeyword] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("");
     const [selectedRegion, setSelectedRegion] = useState("");
     const [error, setError] = useState("");
     const { token, isAdmin } = useAdminSession();
     const { favorites, favoritesError, refreshFavorites } = usePlaceFavorites<RestaurantFavorite>(
-        token, "/api/restaurants/favorites"
+        token,
+        "/api/restaurants/favorites",
     );
     const [favoritesOnly, setFavoritesOnly] = useState(false);
     const showFavoritesOnly = Boolean(token) && favoritesOnly;
@@ -75,11 +75,10 @@ export default function RestaurantList() {
         return () => controller.abort();
     }, []);
 
-
     function handleToggle(id: number) {
-        setExpandedIds((current) => current.includes(id)
-            ? current.filter((openId) => openId !== id)
-            : [...current, id]);
+        setExpandedIds((current) =>
+            current.includes(id) ? current.filter((openId) => openId !== id) : [...current, id],
+        );
     }
 
     function handleDeleted(id: number) {
@@ -93,7 +92,7 @@ export default function RestaurantList() {
 
     const searchText = keyword.trim().toLowerCase();
     const words = searchText ? searchText.split(/\s+/) : [];
-    
+
     const places = restaurants ?? [];
     const categories = getFilterOptions(places.map((restaurant) => restaurant.food_category));
     const regions = getFilterOptions(places.map((restaurant) => restaurant.region));
@@ -125,7 +124,8 @@ export default function RestaurantList() {
     });
 
     const favoriteStatus = token
-        ? favoritesError || (favorites === null ? "즐겨찾기를 불러오는 중…" : `내 즐겨찾기 ${favorites.length}곳`)
+        ? favoritesError ||
+          (favorites === null ? "즐겨찾기를 불러오는 중…" : `내 즐겨찾기 ${favorites.length}곳`)
         : "";
 
     return (
@@ -165,7 +165,9 @@ export default function RestaurantList() {
 
                                 if (selectedRestaurant) {
                                     return list.map((restaurant) =>
-                                        restaurant.id === savedRestaurant.id ? savedRestaurant : restaurant
+                                        restaurant.id === savedRestaurant.id
+                                            ? savedRestaurant
+                                            : restaurant,
                                     );
                                 }
 
@@ -191,7 +193,7 @@ export default function RestaurantList() {
                         restaurantId={selectedRestaurant.id}
                         token={token}
                         initialMenu={null}
-                        onSaved={() => setMenuRevision(revision => revision + 1)}
+                        onSaved={() => setMenuRevision((revision) => revision + 1)}
                     />
                 </section>
             )}
@@ -215,7 +217,10 @@ export default function RestaurantList() {
 
                     <label>
                         음식 종류
-                        <select value={activeCategory} onChange={(event) => setSelectedCategory(event.target.value)}>
+                        <select
+                            value={activeCategory}
+                            onChange={(event) => setSelectedCategory(event.target.value)}
+                        >
                             <option value="">전체</option>
                             {categories.map((category) => (
                                 <option key={category} value={category}>
@@ -240,16 +245,14 @@ export default function RestaurantList() {
                         //     />
                         //     즐겨찾기만 보기
                         // </label>
-                        <FavoritesOnlyCheckbox
-                            checked={favoritesOnly}
-                            onChange={setFavoritesOnly}
-                        />
+                        <FavoritesOnlyCheckbox checked={favoritesOnly} onChange={setFavoritesOnly} />
                     )}
                 </div>
 
-                {(searchText || activeRegion || activeCategory || showFavoritesOnly) && filteredRestaurants.length > 0 && (
-                    <p>맛집 {filteredRestaurants.length}곳을 찾았어요.</p>
-                )}
+                {(searchText || activeRegion || activeCategory || showFavoritesOnly) &&
+                    filteredRestaurants.length > 0 && (
+                        <p>맛집 {filteredRestaurants.length}곳을 찾았어요.</p>
+                    )}
 
                 {error ? (
                     <p role="alert">{error}</p>
@@ -257,10 +260,9 @@ export default function RestaurantList() {
                     <p>맛집을 불러오는 중…</p>
                 ) : restaurants.length === 0 ? (
                     <p>아직 등록된 맛집이 없어요.</p>
-                // ) : filteredRestaurants.length === 0 ? (
+                ) : // ) : filteredRestaurants.length === 0 ? (
                 //     <p>검색 결과가 없습니다.</p>
-                ) : showFavoritesOnly && favorites === null ? null
-                : filteredRestaurants.length === 0 ? (
+                showFavoritesOnly && favorites === null ? null : filteredRestaurants.length === 0 ? (
                     <p>
                         {showFavoritesOnly && !searchText && !activeCategory && !activeRegion
                             ? "즐겨찾기에 담은 맛집이 아직 없어요."
@@ -318,7 +320,9 @@ export default function RestaurantList() {
                                         <PlaceFavoriteButton
                                             endpoint={`/api/restaurants/${restaurant.id}/favorites`}
                                             token={token}
-                                            isFavorite={favorites.some((favorite) => favorite.restaurant_id === restaurant.id)}
+                                            isFavorite={favorites.some(
+                                                (favorite) => favorite.restaurant_id === restaurant.id,
+                                            )}
                                             onChanged={refreshFavorites}
                                         />
                                     ) : null

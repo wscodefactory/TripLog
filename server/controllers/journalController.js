@@ -1,5 +1,10 @@
 import { supabase } from "../config/dbConnect.js";
-import { deleteMyJournalEntry, findMyJournalEntries, insertJournalEntry, updateMyJournalEntry } from "../models/journalModel.js";
+import {
+    deleteMyJournalEntry,
+    findMyJournalEntries,
+    insertJournalEntry,
+    updateMyJournalEntry,
+} from "../models/journalModel.js";
 import { getBearerToken } from "../utils/requestParams.js";
 
 const entryIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -44,20 +49,25 @@ function isValidTravelDate(value) {
     if (value.startsWith("0000-")) return false;
 
     const parsed = new Date(`${value}T00:00:00Z`);
-    return Number.isFinite(parsed.getTime())
-        && parsed.toISOString().slice(0, 10) === value;
+    return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
 function isValidWalkPoint(point) {
     if (point === null || typeof point !== "object") return false;
 
     const { lat, lng, name, address, customName, memo } = point;
-    return Number.isFinite(lat) && lat >= -90 && lat <= 90
-        && Number.isFinite(lng) && lng >= -180 && lng <= 180
-        && (name === undefined || typeof name === "string")
-        && (address === undefined || typeof address === "string")
-        && (customName === undefined || typeof customName === "boolean")
-        && (memo === undefined || typeof memo === "string");
+    return (
+        Number.isFinite(lat) &&
+        lat >= -90 &&
+        lat <= 90 &&
+        Number.isFinite(lng) &&
+        lng >= -180 &&
+        lng <= 180 &&
+        (name === undefined || typeof name === "string") &&
+        (address === undefined || typeof address === "string") &&
+        (customName === undefined || typeof customName === "boolean") &&
+        (memo === undefined || typeof memo === "string")
+    );
 }
 
 function isValidGpsPoint(point, index, track) {
@@ -96,7 +106,10 @@ export async function saveJournalEntry(req, res) {
     if (typeof note !== "string" || !note.trim()) {
         return res.status(400).json({ message: "여행 이야기를 입력해주세요." });
     }
-    if (walk_points !== undefined && (!Array.isArray(walk_points) || !walk_points.every(isValidWalkPoint))) {
+    if (
+        walk_points !== undefined &&
+        (!Array.isArray(walk_points) || !walk_points.every(isValidWalkPoint))
+    ) {
         return res.status(400).json({ message: "방문 장소의 좌표, 이름과 메모를 확인해 주세요." });
     }
 
@@ -112,15 +125,18 @@ export async function saveJournalEntry(req, res) {
 
         const changes = { title: title.trim(), date, note: note.trim() };
         if (walk_points !== undefined) {
-            changes.walk_points = walk_points.map((
-                { lat, lng, name, address, customName, memo }) => ({
-                lat, lng, name: name?.trim(), address: address?.trim(), customName, memo: memo?.trim()
+            changes.walk_points = walk_points.map(({ lat, lng, name, address, customName, memo }) => ({
+                lat,
+                lng,
+                name: name?.trim(),
+                address: address?.trim(),
+                customName,
+                memo: memo?.trim(),
             }));
         }
 
         if (gps_track !== undefined) {
-            changes.gps_track = gps_track.map(({ lat, lng, timestamp }) => (
-                { lat, lng, timestamp }));
+            changes.gps_track = gps_track.map(({ lat, lng, timestamp }) => ({ lat, lng, timestamp }));
         }
 
         if (entryId !== undefined) {

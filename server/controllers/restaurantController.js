@@ -9,7 +9,7 @@ import {
     findMenuByRestaurantId,
     insertRestaurantMenu,
     updateRestaurantMenuById,
-    deleteRestaurantMenuById
+    deleteRestaurantMenuById,
 } from "../models/restaurantModel.js";
 import { readPlaceDetails } from "../utils/readPlaceDetails.js";
 import { readBusinessHours } from "../utils/readBusinessHours.js";
@@ -39,7 +39,7 @@ export async function getAllRestaurants(req, res) {
             const restaurants = await searchRestaurants({
                 q: q?.trim(),
                 region: region?.trim(),
-                category: category?.trim()
+                category: category?.trim(),
             });
 
             return res.json(restaurants);
@@ -87,7 +87,7 @@ export async function createRestaurant(req, res) {
         phone: phone?.trim() || null,
         description: description?.trim() || null,
         ...details,
-        ...hoursDetails
+        ...hoursDetails,
     };
 
     try {
@@ -104,13 +104,10 @@ export async function createRestaurant(req, res) {
 
         const translations = await translatePlaceForSave({
             name: restaurant.name,
-            address: restaurant.address
+            address: restaurant.address,
         });
 
-        const savedRestaurant = await insertRestaurant(
-            { ...restaurant, ...translations },
-            token
-        );
+        const savedRestaurant = await insertRestaurant({ ...restaurant, ...translations }, token);
 
         return res.status(201).json(savedRestaurant);
     } catch (error) {
@@ -134,7 +131,9 @@ export async function getRestaurantMenu(req, res) {
     }
 
     try {
-        return res.json(await catalogResponse(req.query, "menu", ids => findMenuByRestaurantId(id, ids)));
+        return res.json(
+            await catalogResponse(req.query, "menu", ids => findMenuByRestaurantId(id, ids)),
+        );
     } catch (error) {
         console.error("맛집 메뉴 조회 실패: ", error.message);
         return res.status(500).json({ message: "맛집 메뉴를 불러오지 못했어요." });
@@ -179,7 +178,7 @@ export async function updateRestaurant(req, res) {
         phone: phone?.trim() || null,
         description: description?.trim() || null,
         ...details,
-        ...hoursDetails
+        ...hoursDetails,
     };
 
     try {
@@ -217,7 +216,7 @@ export async function updateRestaurant(req, res) {
             { ...otherChanges, ...changedText, ...translations },
             token,
             body.previous_image_url,
-            body.previous_image_urls
+            body.previous_image_urls,
         );
 
         return res.status(200).json(updatedRestaurant);
@@ -254,7 +253,7 @@ export async function saveRestaurantMenu(req, res) {
 
     if (!token) {
         return res.status(401).json({
-            message: `메뉴를 ${action}하려면 로그인해 주세요.`
+            message: `메뉴를 ${action}하려면 로그인해 주세요.`,
         });
     }
 
@@ -270,17 +269,17 @@ export async function saveRestaurantMenu(req, res) {
 
     if (typeof name !== "string" || !name.trim() || [...name.trim()].length > 100) {
         return res.status(400).json({
-            message: "메뉴 이름을 1~100자 사이로 입력해 주세요."
+            message: "메뉴 이름을 1~100자 사이로 입력해 주세요.",
         });
     }
     if (!Number.isInteger(price) || price < 0 || price > 2147483647) {
         return res.status(400).json({
-            message: "가격을 다시 입력해주세요"
+            message: "가격을 다시 입력해주세요",
         });
     }
-    if (description != null && (typeof description !== "string")) {
+    if (description != null && typeof description !== "string") {
         return res.status(400).json({
-            message: "메뉴 설명은 문자로 입력해 주세요."
+            message: "메뉴 설명은 문자로 입력해 주세요.",
         });
     }
 
@@ -296,7 +295,7 @@ export async function saveRestaurantMenu(req, res) {
 
             if (updatedMenu === null) {
                 return res.status(404).json({
-                    message: "수정할 수 있는 메뉴를 찾지 못했어요."
+                    message: "수정할 수 있는 메뉴를 찾지 못했어요.",
                 });
             }
 
@@ -305,22 +304,21 @@ export async function saveRestaurantMenu(req, res) {
 
         const savedMenu = await insertRestaurantMenu(id, menu, token);
         return res.status(201).json(savedMenu);
-
     } catch (error) {
         if (error.code === "PGRST301" || error.code === "PGRST303") {
             return res.status(401).json({
-                message: "다시 로그인해 주세요."
+                message: "다시 로그인해 주세요.",
             });
         }
         if (error.code === "42501") {
             return res.status(403).json({
                 // message: "메뉴 등록 권한이 없습니다."
-                message: `메뉴 ${action} 권한이 없어요.`
+                message: `메뉴 ${action} 권한이 없어요.`,
             });
         }
         if (error.code === "23503") {
             return res.status(404).json({
-                message: "해당 맛집을 찾을 수 없어요."
+                message: "해당 맛집을 찾을 수 없어요.",
             });
         }
 
@@ -351,7 +349,7 @@ export async function deleteRestaurantMenu(req, res) {
 
         if (deleteMenu === null) {
             return res.status(404).json({
-                message: "삭제할 수 있는 메뉴를 찾지 못했어요."
+                message: "삭제할 수 있는 메뉴를 찾지 못했어요.",
             });
         }
 
@@ -359,12 +357,12 @@ export async function deleteRestaurantMenu(req, res) {
     } catch (error) {
         if (error.code === "PGRST301" || error.code === "PGRST303") {
             return res.status(401).json({
-                message: "다시 로그인해 주세요."
+                message: "다시 로그인해 주세요.",
             });
         }
         if (error.code === "42501") {
             return res.status(403).json({
-                message: "메뉴 삭제 권한이 없어요."
+                message: "메뉴 삭제 권한이 없어요.",
             });
         }
 
@@ -391,7 +389,7 @@ export async function deleteRestaurant(req, res) {
 
         if (deletedRestaurant === null) {
             return res.status(404).json({
-                message: "삭제할 수 있는 맛집을 찾지 못했어요."
+                message: "삭제할 수 있는 맛집을 찾지 못했어요.",
             });
         }
 
@@ -399,17 +397,17 @@ export async function deleteRestaurant(req, res) {
     } catch (error) {
         if (error.code === "PGRST301" || error.code === "PGRST303") {
             return res.status(401).json({
-                message: "다시 로그인해 주세요."
+                message: "다시 로그인해 주세요.",
             });
         }
         if (error.code === "42501") {
             return res.status(403).json({
-                message: "맛집 삭제 권한이 없어요."
+                message: "맛집 삭제 권한이 없어요.",
             });
         }
         if (error.code === "23503") {
             return res.status(409).json({
-                message: "이 맛집과 연결된 정보가 있어 삭제할 수 없어요."
+                message: "이 맛집과 연결된 정보가 있어 삭제할 수 없어요.",
             });
         }
 

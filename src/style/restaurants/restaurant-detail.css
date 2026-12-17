@@ -6,11 +6,11 @@
   display: grid;
   place-items: center;
   color: var(--accent);
-  background: var(--tint);
+  background: var(--soft-gradient);
   border: 1px solid var(--line);
 }
 .place-photo.restaurants .type-badge {
-  color: #8a532d;
+  color: var(--aqua);
 }
 .detail-breadcrumb {
   display: flex;
@@ -87,8 +87,8 @@
 }
 .food-tag {
   display: inline-block;
-  background: #f7eee3;
-  color: #84562f;
+  background: var(--aqua-tint);
+  color: var(--aqua);
   padding: 4px 9px;
   border-radius: 7px;
   font-size: 12px;
@@ -98,7 +98,10 @@
   padding: 14px 0 6px;
   font-size: 13px;
 }
-.restaurant-hours h4 { margin: 0 0 8px; font-size: 15px; }
+.restaurant-hours h4 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
 .restaurant-hours-status {
   display: inline-block;
   border-radius: 12px;
@@ -107,7 +110,10 @@
   background: var(--tint);
   font-weight: 650;
 }
-.restaurant-hours-status[data-status="open"] { color: #226247; background: #e6f4ed; }
+.restaurant-hours-status[data-status="open"] {
+  color: #226247;
+  background: #e6f4ed;
+}
 .restaurant-hours-status:is([data-status="onBreak"], [data-status="orderClosed"]) {
   color: #81511c;
   background: #fff2dc;
@@ -120,11 +126,27 @@
   gap: 4px 10px;
   font-variant-numeric: tabular-nums;
 }
-.restaurant-hours summary { color: var(--accent); cursor: pointer; padding: 4px 0; }
-.restaurant-hours ul { list-style: none; padding: 0; margin: 7px 0; }
-.restaurant-hours li { padding: 4px 7px; border-radius: 5px; }
-.restaurant-closures { margin-block: 12px; }
-.restaurant-closures small { display: block; color: var(--muted); }
+.restaurant-hours summary {
+  color: var(--accent);
+  cursor: pointer;
+  padding: 4px 0;
+}
+.restaurant-hours ul {
+  list-style: none;
+  padding: 0;
+  margin: 7px 0;
+}
+.restaurant-hours li {
+  padding: 4px 7px;
+  border-radius: 5px;
+}
+.restaurant-closures {
+  margin-block: 12px;
+}
+.restaurant-closures small {
+  display: block;
+  color: var(--muted);
+}
 .restaurant-hours-note {
   margin-top: 3px;
   padding-inline-start: 8px;

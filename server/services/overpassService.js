@@ -1,3 +1,4 @@
+import { walkingArea } from "../utils/walking/walkingArea.js";
 import { validateCoordinates } from "../utils/validateCoordinates.js";
 import { stationPlazaQuery, withStationApproach } from "../data/seoulStationWalkway.js";
 
@@ -6,8 +7,7 @@ const globalEndpoints = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
 ];
-const defaultPadding = 0.003;
-const expandedPadding = 0.008;
+
 const cacheLifetimeMs = 15 * 60 * 1000;
 const cachedAreas = new Map();
 const pendingAreas = new Map();
@@ -25,15 +25,7 @@ export function getWalkwaysBetween(start, end, { expanded = false, entrances = [
         if (error) throw new Error(error);
     }
 
-    const padding = expanded ? expandedPadding : defaultPadding;
-    const points = [start, end, ...entrances];
-    const latitudes = points.map(point => point.latitude);
-    const longitudes = points.map(point => point.longitude);
-    const south = Math.max(-90, Math.min(...latitudes) - padding);
-    const west = Math.max(-180, Math.min(...longitudes) - padding);
-    const north = Math.min(90, Math.max(...latitudes) + padding);
-    const east = Math.min(180, Math.max(...longitudes) + padding);
-    const bounds = [south, west, north, east].join(",");
+    const { bounds: [south, west, north, east], filter: bounds, long } = walkingArea(start, end, entrances, expanded);
 
     const cached = cachedAreas.get(bounds);
     if (cached && cached.expires > Date.now()) return Promise.resolve(cached.ways);
@@ -41,7 +33,7 @@ export function getWalkwaysBetween(start, end, { expanded = false, entrances = [
 
     const endpoints = endpointsFor(south, west, north, east);
     const plaza = stationPlazaQuery(south, west, north, east);
-    const promise = fetchOverpassElements(walkwayQuery(bounds) + plaza, endpoints).then(elements => {
+    const promise = fetchOverpassElements(walkwayQuery(bounds, long) + plaza, endpoints, long ? 28000 : 16000).then(elements => {
         const ways = withStationApproach(elements);
         cachedAreas.delete(bounds);
         if (cachedAreas.size >= 8) cachedAreas.delete(cachedAreas.keys().next().value);
@@ -57,14 +49,14 @@ function endpointsFor(south, west, north = south, east = west) {
     return inKorea ? [asiaEndpoint, ...globalEndpoints] : globalEndpoints;
 }
 
-function walkwayQuery(bounds) {
+function walkwayQuery(bounds, long) {
     const restrictions = `
         ["area"!="yes"]["motorroad"!="yes"]
         ["access"!~"^(no|private|customers|delivery|permit|destination|agricultural|forestry)$"]
         ["foot"!~"^(no|private|use_sidepath|customers|permit|destination)$"]
         ["service"!~"^(driveway|parking_aisle|drive-through|emergency_access)$"]
         (${bounds})`;
-    return `[out:json][timeout:8];(
+    return `[out:json][timeout:${long ? 18 : 8}];(
         way["highway"~"^(footway|pedestrian|steps|residential|path|living_street|unclassified|service)$"]${restrictions};
         way["highway"="cycleway"]["foot"~"^(yes|designated|permissive)$"]${restrictions};
     );out body geom;`;
@@ -96,7 +88,7 @@ async function fetchOverpassElements(query, endpoints, timeout = 16000) {
                     Accept: "application/json",
                 },
                 body: new URLSearchParams({ data: query }),
-                signal: AbortSignal.any([deadline, AbortSignal.timeout(index === 0 ? 9000 : 4500)]),
+                signal: AbortSignal.any([deadline, AbortSignal.timeout(index === 0 ? (timeout > 16000 ? 19000 : 9000) : 4500)]),
             });
             if (!response.ok || response.headers.get("content-type")?.includes("text/html")) {
                 await response.body?.cancel();

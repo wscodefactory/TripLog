@@ -19,13 +19,15 @@ export default function RestaurantDeleteButton({
     async function handleDelete() {
         if (isDeleting) return;
 
-        const confirmed = window.confirm(`맛집 ‘${restaurant.name}’ 삭제할까요?\n등록된 메뉴도 함께 삭제돼요.`);
+        const confirmed = window.confirm(
+            `‘${restaurant.name}’ 맛집 정보를 삭제할까요?\n등록된 메뉴도 함께 삭제돼요.`,
+        );
         if (!confirmed) return;
 
         setIsDeleting(true);
         setError("");
 
-        try { 
+        try {
             const response = await fetch(`/api/restaurants/${restaurant.id}`, {
                 method: "DELETE",
                 headers: {

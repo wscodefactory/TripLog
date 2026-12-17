@@ -133,13 +133,13 @@
   margin: 22px 0 12px;
   gap: 22px;
   padding: 20px 24px;
-  background: #f1f4ea;
+  background: var(--soft-gradient);
   border-radius: 10px;
 }
 .review-score {
   display: grid;
   justify-items: center;
-  color: #486449;
+  color: var(--deep);
 }
 .review-score strong {
   font-size: 35px;
@@ -148,7 +148,7 @@
 }
 .review-score small,
 .review-summary p {
-  color: #636e60;
+  color: #354974;
   font-size: 11px;
 }
 .review-summary p {
@@ -212,8 +212,8 @@
 .review-thumbnail {
   display: grid;
   place-items: center;
-  background: #e8eddf;
-  color: #5e7356;
+  background: var(--tint);
+  color: var(--accent);
 }
 .review-avatar {
   width: 35px;
@@ -221,8 +221,8 @@
   border-radius: 50%;
 }
 .traveler-review:nth-child(even) .review-avatar {
-  background: #efe8de;
-  color: #836f55;
+  background: var(--aqua-tint);
+  color: var(--aqua);
 }
 .review-byline strong {
   font-size: 13px;
@@ -268,7 +268,7 @@
   color: var(--muted);
 }
 .review-empty svg {
-  color: #998ab7;
+  color: #7894cf;
 }
 .review-compose {
   width: 100%;
@@ -376,7 +376,7 @@
 .review-story textarea {
   width: 100%;
   resize: vertical;
-  background: #f8f7fc;
+  background: var(--canvas);
   padding: 14px;
   line-height: 1.7;
 }
@@ -393,7 +393,7 @@
 .review-login {
   padding: 18px;
   margin-top: 20px;
-  background: #f8f6fc;
+  background: var(--canvas);
   border-radius: 10px;
 }
 .review-login > p {

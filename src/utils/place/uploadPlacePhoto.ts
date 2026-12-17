@@ -5,11 +5,17 @@ export const placePhotoAccept = ".jpg,.png";
 async function uploadPlacePhoto(file: File) {
     const name = file.name.toLowerCase();
     const header = new Uint8Array(await file.slice(0, 8).arrayBuffer());
-    const isJpg = name.endsWith(".jpg") && file.type === "image/jpeg"
-        && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
+    const isJpg =
+        name.endsWith(".jpg") &&
+        file.type === "image/jpeg" &&
+        header[0] === 0xff &&
+        header[1] === 0xd8 &&
+        header[2] === 0xff;
     const pngHeader = [137, 80, 78, 71, 13, 10, 26, 10];
-    const isPng = name.endsWith(".png") && file.type === "image/png"
-        && pngHeader.every((byte, index) => header[index] === byte);
+    const isPng =
+        name.endsWith(".png") &&
+        file.type === "image/png" &&
+        pngHeader.every((byte, index) => header[index] === byte);
 
     if (!isJpg && !isPng) {
         throw new Error("JPG 또는 PNG 사진만 올릴 수 있어요.");
@@ -25,29 +31,29 @@ async function uploadPlacePhoto(file: File) {
     return { path, url: bucket.getPublicUrl(path).data.publicUrl };
 }
 
-    export async function uploadPlacePhotos(files: File[]) {
-        const uploaded: { path: string; url: string }[] = [];
+export async function uploadPlacePhotos(files: File[]) {
+    const uploaded: { path: string; url: string }[] = [];
 
-        try {
-            for (const file of files) {
-                const photo = await uploadPlacePhoto(file);
-                uploaded.push(photo);
-            }
-
-            return uploaded;
-        } catch (error) {
-            if (uploaded.length > 0) {
-                const paths = uploaded.map(photo => photo.path);
-                const bucket = auth.storage.from("place-photos");
-                const removed = await bucket.remove(paths).catch(() => null);
-
-                if (removed?.error || removed?.data?.length !== paths.length) {
-                    throw new Error("사진 업로드에 실패했고, 먼저 올릴 파일의 정리를 확인하지 못했습니다.");
-                }
-            }
-            throw error;
+    try {
+        for (const file of files) {
+            const photo = await uploadPlacePhoto(file);
+            uploaded.push(photo);
         }
+
+        return uploaded;
+    } catch (error) {
+        if (uploaded.length > 0) {
+            const paths = uploaded.map(photo => photo.path);
+            const bucket = auth.storage.from("place-photos");
+            const removed = await bucket.remove(paths).catch(() => null);
+
+            if (removed?.error || removed?.data?.length !== paths.length) {
+                throw new Error("사진 업로드에 실패했고, 먼저 올릴 파일의 정리를 확인하지 못했습니다.");
+            }
+        }
+        throw error;
     }
+}
 
 // export async function savePlaceWithPhoto(
 //     endpoint: string,
@@ -102,9 +108,11 @@ export async function savePlaceWithPhoto(
     method: "POST" | "PUT",
     token: string,
     place: { image_url: string | null; previous_image_urls?: string[] },
-    formData: FormData
+    formData: FormData,
 ) {
-    const files = formData.getAll("photo").filter((value): value is File => value instanceof File && value.name !== "");
+    const files = formData
+        .getAll("photo")
+        .filter((value): value is File => value instanceof File && value.name !== "");
 
     const editing = method === "PUT";
     const removeAll = editing && formData.has("remove_photo");
@@ -113,7 +121,7 @@ export async function savePlaceWithPhoto(
     const previousUrls = place.previous_image_urls;
 
     if (editing && photosChanged && !Array.isArray(previousUrls)) {
-        throw new Error("기존 사진 목록을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.")
+        throw new Error("기존 사진 목록을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.");
     }
 
     const existingUrls = previousUrls?.length ? previousUrls : place.image_url ? [place.image_url] : [];

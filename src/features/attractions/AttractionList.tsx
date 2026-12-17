@@ -1,5 +1,5 @@
 // 배열을 장소 항목으로 바꿈
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Attraction } from "./Attraction";
 import AttractionListItem from "./AttractionListItem";
 import PlaceSearchInput from "../../components/place/PlaceSearchInput";
@@ -8,7 +8,6 @@ import PlaceRegionFilter from "../../components/place/PlaceRegionFilter";
 import { getFilterOptions } from "../../utils/place/getFilterOptions";
 import { attractionCategories } from "../../../shared/attractionCategories.js";
 import { matchesPlaceSearch } from "../../utils/place/matchesPlaceSearch";
-import type { ReactNode } from "react";
 import FavoritesOnlyCheckbox from "../../components/place/FavoritesOnlyCheckbox";
 
 type AttractionListProps = {
@@ -18,11 +17,13 @@ type AttractionListProps = {
     renderFavoriteButton: (attractionId: number) => ReactNode;
 };
 
-export default function AttractionList({ 
-    attractions, isLoggedIn, favoriteIds, renderFavoriteButton 
+export default function AttractionList({
+    attractions,
+    isLoggedIn,
+    favoriteIds,
+    renderFavoriteButton,
 }: AttractionListProps) {
-
-    const [keyword, setKeyword] = useState('');
+    const [keyword, setKeyword] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("");
     const [selectedRegion, setSelectedRegion] = useState("");
     const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -38,13 +39,13 @@ export default function AttractionList({
         // return attraction.name.toLowerCase().includes(searchText);
         // const name = attraction.name.toLowerCase();
         // const address = (attraction.address ?? "").toLowerCase();
-        
+
         // return name.includes(searchText) || address.includes(searchText);3
 
         if (activeRegion && attraction.region !== activeRegion) {
             return false;
         }
-        
+
         if (selectedCategory && attraction.category !== selectedCategory) {
             return false;
         }
@@ -52,14 +53,14 @@ export default function AttractionList({
         if (showFavoritesOnly && !favoriteIds?.has(attraction.id)) {
             return false;
         }
-        
+
         return matchesPlaceSearch(attraction, words);
     });
-    
+
     if (attractions.length === 0) {
-        return <p>아직 등록된 관광지가 없어요.</p>
+        return <p>아직 등록된 관광지가 없어요.</p>;
     }
-    
+
     return (
         <section aria-label="관광지 검색과 목록">
             {/* <label>
@@ -86,7 +87,10 @@ export default function AttractionList({
 
                 <label>
                     관광지 종류
-                    <select value={selectedCategory} onChange={(event) => setSelectedCategory(event.target.value)}>
+                    <select
+                        value={selectedCategory}
+                        onChange={(event) => setSelectedCategory(event.target.value)}
+                    >
                         <option value="">전체</option>
                         {attractionCategories.map((category) => (
                             <option key={category} value={category}>
@@ -96,11 +100,7 @@ export default function AttractionList({
                     </select>
                 </label>
 
-                <PlaceRegionFilter
-                    regions={regions}
-                    value={activeRegion}
-                    onChange={setSelectedRegion}
-                />
+                <PlaceRegionFilter regions={regions} value={activeRegion} onChange={setSelectedRegion} />
 
                 {isLoggedIn && (
                     // <label>
@@ -111,16 +111,14 @@ export default function AttractionList({
                     //     />
                     //     즐겨찾기만 보기
                     // </label>
-                    <FavoritesOnlyCheckbox
-                        checked={favoritesOnly}
-                        onChange={setFavoritesOnly}
-                    />
+                    <FavoritesOnlyCheckbox checked={favoritesOnly} onChange={setFavoritesOnly} />
                 )}
             </div>
 
-            {(searchText || activeRegion || selectedCategory || showFavoritesOnly) && filteredAttractions.length > 0 && (
-                <p>관광지 {filteredAttractions.length}곳을 찾았어요.</p>
-            )}
+            {(searchText || activeRegion || selectedCategory || showFavoritesOnly) &&
+                filteredAttractions.length > 0 && (
+                    <p>관광지 {filteredAttractions.length}곳을 찾았어요.</p>
+                )}
 
             {filteredAttractions.length === 0 ? (
                 // <p>검색 결과가 없습니다.</p>

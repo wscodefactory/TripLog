@@ -23,6 +23,7 @@ for (const [index, scenario] of cases.entries()) {
         const areas = { connected: [left, bridge, right], isolated: [left, right], startOnly: [left], endOnly: [right] };
         const bounds = [];
         t.mock.method(globalThis, "fetch", async (_url, { body }) => {
+            if (_url.includes("/route/v1/foot/")) return Response.json({ code: "NoRoute" });
             const box = body.get("data").match(/\(([\d.,-]+)\);/)[1].split(",").map(Number);
             bounds.push(box);
             return Response.json({ elements: areas[bounds.length === 1 ? scenario.first : scenario.second] });

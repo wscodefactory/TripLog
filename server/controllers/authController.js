@@ -1,8 +1,8 @@
-import { supabase, createLoginClient } from '../config/dbConnect.js';
-import { supabaseAdmin } from '../config/supabaseAdmin.js';
-import { authDb } from '../config/authDb.js';
-import { findLoginPasswordHash } from '../models/authModel.js';
-import { hashPassword, comparePassword } from '../services/passwordService.js';
+import { supabase, createLoginClient } from "../config/dbConnect.js";
+import { supabaseAdmin } from "../config/supabaseAdmin.js";
+import { authDb } from "../config/authDb.js";
+import { findLoginPasswordHash } from "../models/authModel.js";
+import { hashPassword, comparePassword } from "../services/passwordService.js";
 
 export async function signUp(req, res) {
     const { email, password, nickname } = req.body ?? {};
@@ -15,8 +15,12 @@ export async function signUp(req, res) {
         return res.status(400).json({ code: "nickname_required" });
     }
 
-    if ( typeof password !== "string" || Array.from(password).length < 8 || Buffer.byteLength(password, "utf8") > 72 ) {
-        return res.status(400).json({ code: "weak_password"});
+    if (
+        typeof password !== "string" ||
+        Array.from(password).length < 8 ||
+        Buffer.byteLength(password, "utf8") > 72
+    ) {
+        return res.status(400).json({ code: "weak_password" });
     }
 
     const cleanEmail = email.trim();
@@ -31,11 +35,12 @@ export async function signUp(req, res) {
             user_metadata: { nickname: nickname.trim() },
         });
 
-        const duplicateEmail = createError?.code === "email_exists" || createError?.code === "user_already_exists";
+        const duplicateEmail =
+            createError?.code === "email_exists" || createError?.code === "user_already_exists";
 
         if (createError && !duplicateEmail) {
             if (createError.code === "email_address_invalid") {
-                return res.status(400).json({ code: "email_address_invalid"});
+                return res.status(400).json({ code: "email_address_invalid" });
             }
             return res.status(502).json({ code: "signup_failed" });
         }
@@ -55,7 +60,7 @@ export async function signUp(req, res) {
         return res.status(202).json({ confirmationRequired: true });
     } catch {
         return res.status(500).json({ code: "signup_failed" });
-    }   
+    }
 }
 
 export async function signIn(req, res) {
@@ -76,10 +81,12 @@ export async function signIn(req, res) {
 
         if (error) {
             const status = error.code === "invalid_credentials" ? 401 : error.status;
-            return res.status(status >= 400 && status <= 599 ? status : 502).json({ code: error.code ?? "signin_failed" });
+            return res
+                .status(status >= 400 && status <= 599 ? status : 502)
+                .json({ code: error.code ?? "signin_failed" });
         }
 
-        const {session, user} = data;
+        const { session, user } = data;
         if (!session) {
             return res.status(502).json({ code: "signin_failed" });
         }
@@ -92,7 +99,7 @@ export async function signIn(req, res) {
             return res.status(502).json({ code: "signin_failed" });
         }
 
-        const storedHash = await findLoginPasswordHash( authDb, claims.sub, claims.session_id );
+        const storedHash = await findLoginPasswordHash(authDb, claims.sub, claims.session_id);
 
         if (!storedHash || !(await comparePassword(password, storedHash))) {
             return res.status(401).json({ code: "invalid_credentials" });
@@ -105,7 +112,7 @@ export async function signIn(req, res) {
         return res.status(500).json({ code: "signin_failed" });
     } finally {
         if (discardSession) {
-            await client.auth.signOut({ scope: "local"}).catch(() => {});
+            await client.auth.signOut({ scope: "local" }).catch(() => {});
         }
     }
 }

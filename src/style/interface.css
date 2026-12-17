@@ -1,0 +1,591 @@
+/* 탐색 화면과 공통 인터랙션 */
+.mobile-tabs, .shortcuts .compact-label {
+  display: none;
+}
+.hero-controls, .hero-pages, .hero-pages button {
+  display: flex;
+  align-items: center;
+}
+.hero-controls {
+  margin-top: 24px;
+  gap: 8px;
+  justify-content: space-between;
+}
+.hero-link span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.hero-pages {
+  background: #2937b5a6;
+  border-radius: 24px;
+  padding: 0 5px;
+}
+.hero-pages button {
+  justify-content: center;
+  padding: 0;
+  height: 36px;
+  width: 27px;
+  background: transparent;
+  border: 0;
+}
+.hero-pages button[aria-pressed]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 8px;
+  background: #ffffff8c;
+}
+.hero-pages button[aria-pressed="true"]::before {
+  width: 19px;
+  background: var(--highlight);
+}
+.placeholders > div {
+  aspect-ratio: .86;
+  border-radius: 16px;
+  background: linear-gradient(110deg, var(--tint) 32%, var(--canvas) 46%, var(--tint) 60%);
+  background-size: 250% 100%;
+}
+@keyframes loading {
+  to { background-position: 180% 0; }
+}
+.sidebar-foot > a,
+.shortcuts small,
+.place-copy small {
+  font-size: 12px;
+}
+.sidebar-foot > a:not([aria-current]):hover {
+  color: var(--accent);
+}
+.shortcuts strong {
+  font-size: 16px;
+}
+.shortcuts a,
+.place-card,
+.panel,
+.empty,
+.auth-layout {
+  box-shadow: 0 4px 14px #2937b509;
+}
+.place-copy {
+  padding: 17px;
+}
+.place-copy p {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.place-copy small:has(strong) svg {
+  color: #d18a20;
+  fill: currentColor;
+}
+.place-copy h3 {
+  font-size: 18px;
+}
+.place-copy > span {
+  font-size: 11px;
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+.type-badge {
+  font-size: 11px;
+  box-shadow: 0 2px 6px #16255612;
+}
+.card-save .heart-button {
+  box-shadow: 0 2px 8px #1625561a;
+  border: none;
+}
+.heart-button[aria-pressed="true"] {
+  color: #cd315d;
+}
+.preview-actions,
+.preview-actions a,
+.page-links,
+.page-links span,
+.reset-link,
+.save-feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.preview-actions button,
+.page-links a {
+  display: grid;
+  place-items: center;
+  background: white;
+  border: 1px solid var(--line);
+  height: 38px;
+  min-width: 38px;
+  border-radius: 50%;
+  padding: 0;
+}
+.preview-actions a,
+.reset-link {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 650;
+  white-space: nowrap;
+  padding: 8px;
+}
+.page-links {
+  margin-top: 28px;
+  justify-content: center;
+}
+.page-links a[aria-current] {
+  color: white;
+  background: var(--action-gradient);
+  border-color: transparent;
+}
+.chips button,
+.category-tabs a,
+.filters select {
+  font-size: 13px;
+  background-color: white;
+  min-height: 39px;
+}
+.chips button {
+  padding: 8px 15px;
+}
+.category-tabs a {
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  min-height: 46px;
+}
+.category-tabs a[aria-current] {
+  border-width: 3px;
+}
+.filters b {
+  font-size: 17px;
+}
+.save-feedback {
+  position: fixed;
+  z-index: 4;
+  bottom: 26px;
+  left: calc((100% + var(--rail)) / 2);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(90vw, 520px);
+  padding: 14px 20px;
+  color: white;
+  background: var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 6px 24px #16255638;
+}
+.save-feedback span {
+  overflow-wrap: anywhere;
+}
+.save-feedback a {
+  white-space: nowrap;
+  color: var(--highlight);
+  margin-left: 10px;
+}
+/* 여행 도구 */
+.journal-heading, .route-title, .journal-tools, .translator-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.journal-heading > div {
+  flex: 1 1 240px;
+}
+.journal-tools, .guide-section {
+  border-radius: 16px;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 12px 18px;
+}
+.journal-tools label, .journal-entry small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+}
+.journal-tools label {
+  flex: 1 1 230px;
+}
+.journal-tools input {
+  border: 0;
+  min-width: 0;
+  flex: 1;
+  padding-inline: 2px;
+}
+.journal-tools > span, .translator-tools {
+  color: var(--muted);
+  font-size: 13px;
+}
+.journal-tools select {
+  background: var(--canvas);
+}
+.journal-entry small {
+  font-weight: 650;
+  margin-bottom: 10px;
+}
+.journal-entry small span {
+  background: var(--tint);
+  border-radius: 8px;
+  padding: 3px 8px;
+}
+.journal-entry:has([aria-expanded="true"]) {
+  box-shadow: 0 8px 24px #1625560e;
+}
+.journal-card-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.journal-card-select svg {
+  color: var(--accent);
+}
+.journal-card-select[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.journal-entry > p, .translation-result p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.8;
+}
+.journal-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.journal-card-actions button:last-child {
+  color: #ad3e50;
+}
+.map-unavailable {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--soft-gradient);
+  color: var(--accent);
+  text-align: center;
+  padding: 10px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.map-unavailable p:not(:empty) {
+  margin: 0;
+  color: var(--ink);
+}
+.route-title h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.route-title .reset-link, .translator-tools .reset-link {
+  border: none;
+  background: transparent;
+}
+.route-inputs form label {
+  color: var(--accent);
+  font-weight: 650;
+}
+.route-inputs input, .journal-form input, .journal-form textarea, .auth-content input {
+  font-weight: 400;
+  color: var(--ink);
+  font-size: 15px;
+}
+.route-inputs form button[type="submit"] {
+  min-height: 42px;
+}
+.route-place-results button {
+  border-radius: 12px;
+  background: var(--canvas);
+}
+.route-swap:not(:disabled) {
+  color: white;
+  background: var(--action-gradient);
+}
+.translator-form, .translation-result {
+  max-width: 920px;
+}
+.translator-form textarea {
+  padding: 18px;
+  resize: vertical;
+  min-height: 170px;
+  line-height: 1.7;
+}
+.translator-tools {
+  margin: -10px 0 18px;
+}
+.translator-form select {
+  min-height: 44px;
+}
+.translation-result {
+  border-color: #b5c6f5;
+}
+.translation-result p {
+  font-size: 18px;
+}
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  counter-reset: topic;
+}
+.guide-grid .guide-section {
+  counter-increment: topic;
+  margin: 0;
+  max-width: none;
+  padding: clamp(20px, 3vw, 36px);
+}
+.guide-section::before {
+  content: counter(topic, decimal-leading-zero);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--action-gradient);
+  font-size: 17px;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 16px;
+}
+.guide-section p {
+  line-height: 1.8;
+  color: var(--muted);
+  margin: 12px 0;
+}
+.guide-section a {
+  color: var(--accent);
+  font-weight: 700;
+}
+.auth-layout {
+  max-width: 1100px;
+  margin-inline: auto;
+}
+.auth-content input:focus, .journal-form :is(input, textarea):focus, .route-inputs input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+@media (hover: hover) {
+  .shortcuts a:hover,
+  .place-card:hover,
+  .feature-grid a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px #2937b515;
+  }
+  .place-card:hover img {
+    transform: scale(1.055);
+  }
+  .chips button[aria-pressed="false"]:hover,
+  .preview-actions button:hover,
+  .page-links a:not([aria-current]):hover,
+  .category-tabs a:hover {
+    color: var(--accent);
+    background-color: var(--tint);
+  }
+  .primary:not(:disabled):hover {
+    box-shadow: 0 4px 14px #3952d834;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar a, .place-card, .feature-grid a, .shortcuts a, .pill, button, .category-tabs a {
+    transition: color .18s, background-color .18s, border-color .18s, transform .18s, box-shadow .18s;
+  }
+  .place-photo img {
+    transition: transform .42s ease;
+  }
+  button:not(:disabled):active {
+    transform: scale(.97);
+  }
+  .placeholders > div {
+    animation: loading 1.5s linear infinite;
+  }
+  .hero-photo img {
+    animation: panorama 1.1s ease-out, appear .42s;
+  }
+  .page-heading, .suggestions, .journal-entry, .journal-form, .place-grid, .auth-layout, .route-place-results,
+  .guide-section, .translation-result, .journal-route-detail:not([hidden]), .attraction-detail, .route-modes {
+    animation: arrive .28s ease-out;
+  }
+  .heart-button[aria-pressed="true"] svg {
+    animation: pop .32s ease-out;
+  }
+  .save-feedback {
+    animation: appear .2s ease-out;
+  }
+}
+@keyframes panorama {
+  from { transform: scale(1.05); }
+}
+@keyframes arrive {
+  from { transform: translateY(7px); opacity: 0; }
+}
+@keyframes appear {
+  from { opacity: 0; }
+}
+@keyframes pop {
+  50% { transform: scale(1.3); }
+}
+@media (max-width: 1180px) {
+  .shortcuts .compact-label {
+    display: block;
+  }
+  .shortcuts .wide-label, .shortcuts small, .shortcuts a > svg {
+    display: none;
+  }
+  .shortcuts strong {
+    font-size: 14px;
+  }
+  .shortcuts i {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (max-width: 800px) {
+  .workspace:not(.directions-page) {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+  .mobile-tabs {
+    display: grid;
+    position: fixed;
+    z-index: 3;
+    inset: auto 0 0;
+    background: white;
+    border-top: 1px solid var(--line);
+    padding: 6px 3px calc(6px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    box-shadow: 0 -4px 18px #16255609;
+  }
+  .mobile-tabs a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 0;
+    color: var(--muted);
+    font-size: 11px;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  .mobile-tabs a[aria-current] {
+    color: white;
+    background: var(--nav-gradient);
+    font-weight: 700;
+  }
+  .directions-page .mobile-tabs {
+    display: none;
+  }
+  .save-feedback {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  .shortcuts a {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+@media (max-width: 600px) {
+  #content {
+    padding-inline: 15px;
+  }
+  .guide-grid {
+    grid-template-columns: 1fr;
+  }
+  .journal-tools label {
+    flex-basis: 100%;
+  }
+  .journal-form input, .journal-form textarea, .route-inputs input, .auth-content input {
+    font-size: 16px;
+  }
+  .journal-heading .primary {
+    width: 100%;
+  }
+  .directions-page .page-heading p, .directions-page footer {
+    display: none;
+  }
+  .route-title {
+    gap: 4px;
+  }
+  .route-title .reset-link {
+    font-size: 12px;
+  }
+  .shortcuts strong {
+    font-size: 12px;
+  }
+  .shortcuts a {
+    overflow-wrap: anywhere;
+    padding: 10px 3px;
+  }
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding: 4px;
+    margin: -4px;
+  }
+  .chips button {
+    white-space: nowrap;
+  }
+  .catalog .kicker {
+    display: none;
+  }
+  .catalog h2 {
+    font-size: 18px;
+  }
+  .preview-actions {
+    gap: 4px;
+  }
+  .preview-actions a {
+    padding: 4px;
+    font-size: 12px;
+  }
+  .preview-actions a svg {
+    display: none;
+  }
+  .preview-actions button, .page-links a {
+    min-width: 32px;
+    height: 32px;
+  }
+  .page-links, .page-links span {
+    gap: 4px;
+  }
+  .category-tabs {
+    gap: 0;
+    justify-content: space-around;
+  }
+  .category-tabs a {
+    gap: 4px;
+    padding: 8px;
+    font-size: 12px;
+  }
+  .filters select {
+    flex: 1 1 30%;
+    min-width: 0;
+    font-size: 12px;
+    padding: 7px 3px;
+  }
+  .place-copy {
+    padding: 11px;
+  }
+  .place-copy h3 {
+    font-size: 15px;
+  }
+  .place-copy p {
+    font-size: 12px;
+  }
+  .type-badge {
+    font-size: 10px;
+    padding: 4px 7px;
+    top: 7px;
+    left: 7px;
+  }
+  .card-save {
+    top: 5px;
+    right: 5px;
+  }
+  .place-photo {
+    aspect-ratio: 1.25;
+  }
+}

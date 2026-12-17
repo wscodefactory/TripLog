@@ -14,7 +14,7 @@
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #f1eef4;
+  background: var(--tint);
 }
 .management-switch legend {
   position: absolute;
@@ -45,9 +45,9 @@
   cursor: pointer;
 }
 .management-switch label:has(:checked) {
-  color: var(--accent);
-  background: white;
-  box-shadow: 0 1px 4px #29203320;
+  color: white;
+  background: var(--action-gradient);
+  box-shadow: 0 1px 4px #16255620;
 }
 .management-switch label:has(:focus-visible) {
   outline: 2px solid var(--accent);
@@ -125,7 +125,8 @@
 .place-editor-form textarea {
   resize: vertical;
 }
-.closure-editor, .closure-rule {
+.closure-editor,
+.closure-rule {
   display: grid;
   gap: 12px;
   min-width: 0;
@@ -134,9 +135,16 @@
   border: 1px solid var(--line);
   border-radius: 8px;
 }
-.closure-editor button { justify-self: start; }
-.closure-weeks { display: flex; flex-wrap: wrap; gap: 10px; }
-.place-editor-form .closure-weeks label, .place-editor-form label.closure-check {
+.closure-editor button {
+  justify-self: start;
+}
+.closure-weeks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.place-editor-form .closure-weeks label,
+.place-editor-form label.closure-check {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -165,7 +173,9 @@
   list-style: none;
   cursor: pointer;
 }
-.hours-editor-mobile summary::-webkit-details-marker { display: none; }
+.hours-editor-mobile summary::-webkit-details-marker {
+  display: none;
+}
 .hours-editor-mobile summary span {
   margin-inline-start: auto;
   color: var(--muted);
@@ -180,9 +190,16 @@
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
 }
-.hours-editor-mobile [open] > summary::after { transform: rotate(225deg); }
-.hours-editor-mobile .hours-editor-day > label { margin: 0 0 12px; }
-.hours-editor-mobile select { min-height: 44px; width: 100%; }
+.hours-editor-mobile [open] > summary::after {
+  transform: rotate(225deg);
+}
+.hours-editor-mobile .hours-editor-day > label {
+  margin: 0 0 12px;
+}
+.hours-editor-mobile select {
+  min-height: 44px;
+  width: 100%;
+}
 .hours-editor-mobile .hours-editor-day > fieldset:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -202,8 +219,12 @@
   min-height: 44px;
   padding-inline: 5px;
 }
-.hours-editor-mobile .hours-editor-day fieldset > label:last-child { grid-column: 1 / -1; }
-.hours-copy { margin: 0 0 12px; }
+.hours-editor-mobile .hours-editor-day fieldset > label:last-child {
+  grid-column: 1 / -1;
+}
+.hours-copy {
+  margin: 0 0 12px;
+}
 .hours-copy-toggle {
   min-height: 44px;
   padding: 0 12px;
@@ -218,8 +239,12 @@
   border: 1px solid var(--line);
   border-radius: 10px;
 }
-.hours-copy-panel legend { font-size: 13px; font-weight: 650; }
-.hours-copy-panel p, .hours-copy-feedback {
+.hours-copy-panel legend {
+  font-size: 13px;
+  font-weight: 650;
+}
+.hours-copy-panel p,
+.hours-copy-feedback {
   margin: 0 0 9px;
   color: var(--muted);
   font-size: 13px;
@@ -245,15 +270,20 @@
   background: var(--tint);
   border-color: var(--accent);
 }
-.hours-copy-days input { margin: 0; }
-.hours-copy-panel button { width: 100%; min-height: 44px; }
+.hours-copy-days input {
+  margin: 0;
+}
+.hours-copy-panel button {
+  width: 100%;
+  min-height: 44px;
+}
 .hours-copy-presets {
   display: flex;
   gap: 4px;
   margin-bottom: 10px;
   padding: 3px;
   border-radius: 10px;
-  background: #f3f1f6;
+  background: var(--canvas);
 }
 .hours-copy-presets button {
   flex: 1;
@@ -262,14 +292,17 @@
   font-size: 13px;
 }
 .hours-copy-presets button[aria-pressed="true"] {
-  color: var(--accent);
-  background: white;
+  color: white;
+  background: var(--action-gradient);
   border-color: var(--line);
   font-weight: 650;
 }
-.hours-copy-feedback:not(:empty) { display: block; margin: 6px 0 0; }
+.hours-copy-feedback:not(:empty) {
+  display: block;
+  margin: 6px 0 0;
+}
 .place-editor-photo input[type="file"] {
-  background: #faf9fc;
+  background: var(--canvas);
 }
 .place-photo-files {
   margin: 8px 0;
@@ -323,7 +356,7 @@
   border-radius: 12px;
 }
 .place-photo-dialog::backdrop {
-  background: #15151bbd;
+  background: #081432bd;
 }
 .place-photo-dialog header {
   display: flex;
@@ -371,7 +404,7 @@
 }
 .management-list .place-filters {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  background: #faf9fc;
+  background: var(--canvas);
 }
 .management-list .place-filters__search {
   grid-column: 1 / -1;

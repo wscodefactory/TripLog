@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "../../components/ui/Icons";
 import { catalogLink, placeKey, useCollection, type CatalogPlace, type Place } from "./catalog";
 import { useLanguage } from "../../i18n/useLanguage";
@@ -6,6 +6,8 @@ import { useCatalogText } from "../../i18n/useCatalogText";
 import { filterOptionLabel } from "../../i18n/filterOptionLabels";
 import { getFilterOptions } from "../../utils/place/getFilterOptions";
 import { shortRegionName } from "../../../shared/regions.js";
+import { coverPhoto } from "../../utils/place/placePhoto";
+import "../../style/explore.css";
 import { matchesPlaceSearch } from "../../utils/place/matchesPlaceSearch";
 import { usePlaceFavorites } from "../../components/place/usePlaceFavorites";
 import PlaceFavoriteButton from "../../components/place/PlaceFavoriteButton";
@@ -25,34 +27,71 @@ type DiscoveryProps = {
 
 const catalogTabs = [
     { kind: "", label: "allPlacesTab", title: "catalogTitle", icon: "compass", categories: undefined },
-    { kind: "attractions", label: "attractions", title: "attractionsTitle", icon: "pin", categories: attractionCategories },
-    { kind: "restaurants", label: "restaurants", title: "restaurantsTitle", icon: "food", categories: restaurantCategories },
+    {
+        kind: "attractions",
+        label: "attractions",
+        title: "attractionsTitle",
+        icon: "pin",
+        categories: attractionCategories,
+    },
+    {
+        kind: "restaurants",
+        label: "restaurants",
+        title: "restaurantsTitle",
+        icon: "food",
+        categories: restaurantCategories,
+    },
 ] as const;
+
+const pageSize = 24;
+
+function homePreview(places: CatalogPlace[]) {
+    const attractions = places.filter(p => p.kind === "attractions");
+    const restaurants = places.filter(p => p.kind === "restaurants");
+    const preview = [];
+    for (let index = 0; index < Math.max(attractions.length, restaurants.length); index++) {
+        if (attractions[index]) preview.push(attractions[index]);
+        if (restaurants[index]) preview.push(restaurants[index]);
+    }
+    return preview;
+}
 
 export default function Discovery({ page, params, detailKey, token }: DiscoveryProps) {
     const { language, t } = useLanguage();
-    const kind = params.get("kind") || "";
-    const query = params.get("q") || "";
-    const catalogTab = catalogTabs.find(tab => tab.kind === kind) ?? catalogTabs[0];
-    const categoryOptions = page === "places" ? catalogTab.categories : undefined;
-    const [region, setRegion] = useState(shortRegionName(params.get("region")?.trim() || ""));
-    const [subcategory, setSubcategory] = useState(() => {
-        const category = params.get("category") || "";
-        return categoryOptions && !categoryOptions.includes(category) ? "" : category;
-    });
-    const [sort, setSort] = useState("");
-
     const isHomePage = page === "home";
     const isSavedPage = page === "saved";
     const isCatalog = page === "places";
-    function changeFilters(nextRegion: string, nextCategory: string) {
-        if (isCatalog) {
-            window.location.assign(catalogLink(kind, query, nextRegion, nextCategory));
-            return;
-        }
+    const catalogTab = catalogTabs.find(tab => tab.kind === params.get("kind")) ?? catalogTabs[0];
+    const kind = catalogTab.kind;
+    const query = params.get("q") || "";
+    const categoryOptions = page === "places" ? catalogTab.categories : undefined;
+    const [homeRegion, setHomeRegion] = useState("");
+    const region = isHomePage ? homeRegion : shortRegionName(params.get("region")?.trim() || "");
+    const category = params.get("category") || "";
+    const subcategory = categoryOptions && !categoryOptions.includes(category) ? "" : category;
+    const [previewIndex, setPreviewIndex] = useState(0);
+    const sort = params.get("sort") || "";
+    const [feedback, setFeedback] = useState<{ place: string; removed: boolean } | null>(null);
+    useEffect(() => {
+        if (!feedback) return;
+        const timeout = window.setTimeout(() => setFeedback(null), 2800);
+        return () => window.clearTimeout(timeout);
+    }, [feedback]);
 
-        setRegion(nextRegion);
-        setSubcategory(nextCategory);
+    const rated = (isCatalog || isSavedPage) && params.get("rating") === "4";
+    const photos = (isCatalog || isSavedPage) && params.get("photos") === "1";
+    const options = { saved: isSavedPage, sort, rated, photos };
+    const resetLink = catalogLink(kind, "", "", "", { saved: isSavedPage });
+    const hasFilters = Boolean(region || subcategory || query || sort || rated || photos);
+    const applied = [
+        { label: query, href: catalogLink(kind, "", region, subcategory, options) },
+        { label: region && filterOptionLabel(region, language), href: catalogLink(kind, query, "", subcategory, options) },
+        { label: subcategory && filterOptionLabel(subcategory, language), href: catalogLink(kind, query, region, "", options) },
+    ].filter(item => item.label);
+    const from = params.get("from") ?? "";
+    const listLink = /^#(places|saved)(\?|$)/.test(from) ? from : undefined;
+    function changeFilters(nextRegion: string, nextCategory: string) {
+        window.location.assign(catalogLink(kind, query, nextRegion, nextCategory, options));
     }
 
     const searchParams = new URLSearchParams();
@@ -74,18 +113,19 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
     const foundAttractions = useCollection("attractions", search, showAttractions && !!search);
     const foundRestaurants = useCollection("restaurants", search, showRestaurants && !!search);
 
-    const attractionFavorites = usePlaceFavorites<{ attraction_id: number }>(
+    const attractionFavorites = usePlaceFavorites<{ attraction_id: number; created_at: string }>(
         token,
-        "/api/places/favorites"
+        "/api/places/favorites",
     );
-    const restaurantFavorites = usePlaceFavorites<{ restaurant_id: number }>(
+    const restaurantFavorites = usePlaceFavorites<{ restaurant_id: number; created_at: string }>(
         token,
-        "/api/restaurants/favorites"
+        "/api/restaurants/favorites",
     );
-    const saved = new Set([
-        ...(attractionFavorites.favorites?.map(row => "attractions/" + row.attraction_id) ?? []),
-        ...(restaurantFavorites.favorites?.map(row => "restaurants/" + row.restaurant_id) ?? []),
-    ]);
+    const saved = new Map<string, number>();
+    for (const row of attractionFavorites.favorites ?? [])
+        saved.set("attractions/" + row.attraction_id, Date.parse(row.created_at) || 0);
+    for (const row of restaurantFavorites.favorites ?? [])
+        saved.set("restaurants/" + row.restaurant_id, Date.parse(row.created_at) || 0);
 
     const groups = [
         ...(showAttractions
@@ -109,31 +149,64 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
 
     const regions = getFilterOptions([...optionPlaces.map(place => place.region), region]);
 
-    const categories = categoryOptions ?? getFilterOptions([...optionPlaces.map(place => place.category), subcategory]);
+    const categories =
+        categoryOptions ?? getFilterOptions([...optionPlaces.map(place => place.category), subcategory]);
 
     const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const candidates = isCatalog
+    const matches = isCatalog
         ? places
         : places.filter(
               place =>
                   (!region || region === place.region) &&
                   (!subcategory || subcategory === place.category) &&
-                  (page !== "detail" || placeKey(place) === detailKey)
+                  (page !== "detail" || placeKey(place) === detailKey),
           );
 
-    const visible = isHomePage ? candidates.slice(0, 4) : candidates;
+    const candidates = matches.filter(place =>
+        (!rated || (place.average_rating ?? 0) >= 4) && (!photos || !!coverPhoto(place))
+    );
+    if (isSavedPage && !sort) {
+        candidates.sort((a, b) => (saved.get(placeKey(b)) ?? 0) - (saved.get(placeKey(a)) ?? 0));
+    }
+    const byName = (a: Place, b: Place) => a.name.localeCompare(b.name, language);
+    const byReviews = (a: CatalogPlace, b: CatalogPlace) => b.review_count - a.review_count;
+    const byRating = (a: CatalogPlace, b: CatalogPlace) =>
+        (b.average_rating ?? -1) - (a.average_rating ?? -1);
+    // 이름순은 번역을 적용한 뒤 정렬해요.
+    if (sort === "reviews") candidates.sort((a, b) => byReviews(a, b) || byRating(a, b) || byName(a, b));
+    if (sort === "rating") candidates.sort((a, b) => byRating(a, b) || byReviews(a, b) || byName(a, b));
+
+    const requestedPage = Number(params.get("page"));
+    function currentPage(total: number) {
+        return Number.isSafeInteger(requestedPage) && requestedPage > 0
+            ? Math.min(requestedPage, Math.max(1, Math.ceil(total / pageSize))) : 1;
+    }
+    function pageItems(items: CatalogPlace[]) {
+        const offset = (currentPage(items.length) - 1) * pageSize;
+        return items.slice(offset, offset + pageSize);
+    }
+    const preview = isHomePage ? homePreview(candidates) : [];
+    const previewPages = Math.ceil(preview.length / 4);
+    const previewPage = previewIndex % (previewPages || 1);
+    const translateAll = (isSavedPage && words.length > 0) || sort === "name";
+    const visible = isHomePage ? preview.slice(previewPage * 4, previewPage * 4 + 4)
+        : translateAll ? candidates : pageItems(candidates);
+    const selected = page === "detail" ? candidates[0] : undefined;
+    const related = selected?.region
+        ? places.filter(place => place.region === selected.region && place.id !== selected.id).slice(0, 3)
+        : [];
+    const translatedPlaces = [...visible, ...related];
     const attractionText = useCatalogText(
         "/api/places",
-        visible.filter(p => p.kind === "attractions"),
-        language
+        translatedPlaces.filter(p => p.kind === "attractions"),
+        language,
     );
     const restaurantText = useCatalogText(
         "/api/restaurants",
-        visible.filter(p => p.kind === "restaurants"),
-        language
+        translatedPlaces.filter(p => p.kind === "restaurants"),
+        language,
     );
-    const searchingTranslations =
-        words.length > 0 && (attractionText.loading || restaurantText.loading);
+    const searchingTranslations = words.length > 0 && (attractionText.loading || restaurantText.loading);
     function display(place: CatalogPlace) {
         return (place.kind === "attractions" ? attractionText : restaurantText).display(place);
     }
@@ -150,30 +223,17 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
             </button>
         </p>
     );
-    const filtered = isCatalog
-        ? candidates.map(display)
-        : candidates
-              .filter(
-                  place =>
-                      matchesPlaceSearch(place, words) || matchesPlaceSearch(display(place), words)
-              )
-              .map(display);
-
-    const [countPrefix, countSuffix] = t(
-        filtered.length === 1 ? "placeCountOne" : "placeCount"
-    ).split("{count}");
-    const byName = (a: Place, b: Place) => a.name.localeCompare(b.name, language);
-    const byReviews = (a: CatalogPlace, b: CatalogPlace) => b.review_count - a.review_count;
-    const byRating = (a: CatalogPlace, b: CatalogPlace) =>
-        (b.average_rating ?? -1) - (a.average_rating ?? -1);
-
-    if (sort === "name") {
-        filtered.sort(byName);
-    } else if (sort === "reviews") {
-        filtered.sort((a, b) => byReviews(a, b) || byRating(a, b) || byName(a, b));
-    } else if (sort === "rating") {
-        filtered.sort((a, b) => byRating(a, b) || byReviews(a, b) || byName(a, b));
-    }
+    const matching = isSavedPage && words.length
+        ? candidates.filter(place => matchesPlaceSearch(place, words) || matchesPlaceSearch(display(place), words))
+        : candidates;
+    const ordered = sort === "name" ? matching.map(display).sort(byName) : matching;
+    const total = ordered.length;
+    const totalPages = Math.ceil(total / pageSize);
+    const pageNumber = currentPage(total);
+    const filtered = isHomePage ? visible.map(display)
+        : sort === "name" ? pageItems(ordered) : pageItems(ordered).map(display);
+    const [countPrefix, countSuffix] = t(total === 1 ? "placeCountOne" : "placeCount").split("{count}");
+    const pageLink = (page: number) => catalogLink(kind, query, region, subcategory, { ...options, page });
     const ready = groups.every(group => group.status === "ready");
     const messages = groups.map(group =>
         group.status === "ready" ? null : (
@@ -183,7 +243,7 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
                         {t(
                             group.kind === "attractions"
                                 ? "attractionsLoadError"
-                                : "restaurantsLoadError"
+                                : "restaurantsLoadError",
                         )}{" "}
                         <button onClick={group.retry}>{t("retry")}</button>
                     </>
@@ -191,7 +251,7 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
                     t(group.kind === "attractions" ? "attractionsLoading" : "restaurantsLoading")
                 )}
             </div>
-        )
+        ),
     );
 
     const filterOptionErrors = [
@@ -209,6 +269,26 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
 
     const favoritesLoaded = Boolean(attractionFavorites.favorites && restaurantFavorites.favorites);
     const favoritesError = attractionFavorites.favoritesError || restaurantFavorites.favoritesError;
+
+    const favoriteNotice = (
+        <>
+            {token && favoritesError && (
+                <p role="alert" className="notice">{t("savedPlacesError")}{" "}
+                    <button type="button" onClick={() => {
+                        if (attractionFavorites.favoritesError) attractionFavorites.refreshFavorites();
+                        if (restaurantFavorites.favoritesError) restaurantFavorites.refreshFavorites();
+                    }}>{t("retry")}</button>
+                </p>
+            )}
+            {feedback && (
+                <div role="status" className="save-feedback">
+                    <Icon name="check" size={18} />
+                    <span>{t(feedback.removed ? "removedFeedback" : "savedFeedback", { place: feedback.place })}</span>
+                    {!isSavedPage && <a href="#saved">{t("savedPlaces")}</a>}
+                </div>
+            )}
+        </>
+    );
 
     function favorite(place: Place) {
         const state = place.kind === "attractions" ? attractionFavorites : restaurantFavorites;
@@ -233,7 +313,19 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
                 endpoint={`/api/${api}/${place.id}/favorites`}
                 token={token}
                 isFavorite={saved.has(placeKey(place))}
-                onChanged={state.refreshFavorites}
+                onChanged={(createdAt) => {
+                    const removed = saved.has(placeKey(place));
+                    if (place.kind === "attractions") {
+                        attractionFavorites.updateFavorites(rows => removed
+                            ? rows.filter(row => row.attraction_id !== place.id)
+                            : [...rows, { attraction_id: place.id, created_at: createdAt }]);
+                    } else {
+                        restaurantFavorites.updateFavorites(rows => removed
+                            ? rows.filter(row => row.restaurant_id !== place.id)
+                            : [...rows, { restaurant_id: place.id, created_at: createdAt }]);
+                    }
+                    setFeedback({ place: place.name, removed });
+                }}
             />
         );
     }
@@ -251,16 +343,17 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
             );
         const tab = params.get("tab");
         const initialTab =
-            tab === "reviews" ||
-            tab === "location" ||
-            (tab === "menu" && place.kind === "restaurants")
+            tab === "reviews" || tab === "location" || (tab === "menu" && place.kind === "restaurants")
                 ? tab
                 : "intro";
         const translated = display(place);
         return (
             <>
                 {translationNotice}
+                {favoriteNotice}
                 <PlaceDetail
+                    listLink={listLink}
+                    related={related.map(display)}
                     key={placeKey(place)}
                     place={translated}
                     sourceAddress={place.address}
@@ -290,14 +383,12 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
     return (
         <>
             {isHomePage ? (
-                <HomeHero />
+                <HomeHero places={places} />
             ) : (
                 <>
                     <div
                         className={
-                            kind === "restaurants"
-                                ? "page-heading restaurant-heading"
-                                : "page-heading"
+                            kind === "restaurants" ? "page-heading restaurant-heading" : "page-heading"
                         }
                     >
                         {kind === "restaurants" && (
@@ -311,14 +402,8 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
                         <h1>{t(isSavedPage ? "savedPlaces" : catalogTab.title)}</h1>
                         <p>{t(isSavedPage ? "savedListIntro" : "catalogIntro")}</p>
                     </div>
-                    {!isSavedPage && (
-                        <SearchBar
-                            kind={kind}
-                            query={query}
-                            region={region}
-                            category={subcategory}
-                        />
-                    )}
+                    <SearchBar key={params.toString()} kind={kind} query={query} region={region} category={subcategory}
+                        options={options} places={optionPlaces.map(display)} />
                 </>
             )}
             <section className="catalog">
@@ -328,48 +413,59 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
                             <small className="kicker">{t("placesKicker")}</small>
                             <h2>{t("placesHeading")}</h2>
                         </div>
-                        <a href={catalogLink("", "", region)}>{t("viewAll")}　→</a>
+                        <div className="preview-actions">
+                            {previewPages > 1 && (
+                                <>
+                                    <button aria-label={t("previousPlaces")} onClick={() => setPreviewIndex((previewPage + previewPages - 1) % previewPages)}>
+                                        <Icon name="back" size={16} />
+                                    </button>
+                                    <button aria-label={t("nextPlaces")} onClick={() => setPreviewIndex((previewPage + 1) % previewPages)}>
+                                        <Icon name="arrow" size={16} />
+                                    </button>
+                                </>
+                            )}
+                            <a href={catalogLink("", "", region)}>{t("viewAll")} <Icon name="arrow" size={14} /></a>
+                        </div>
                     </div>
                 ) : (
-                    !isSavedPage && (
-                        <nav className="category-tabs" aria-label={t("placeTypes")}>
-                            {catalogTabs.map(tab => (
-                                <a
-                                    href={catalogLink(
-                                        tab.kind,
-                                        query,
-                                        region,
-                                        tab.kind === kind ? subcategory : ""
-                                    )}
-                                    key={tab.kind}
-                                    aria-current={kind === tab.kind ? "page" : undefined}
-                                >
-                                    <Icon name={tab.icon} size={14} /> {t(tab.label)}
-                                </a>
-                            ))}
-                        </nav>
-                    )
+                    <nav className="category-tabs" aria-label={t("placeTypes")}>
+                        {catalogTabs.map(tab => (
+                            <a href={catalogLink(tab.kind, query, region, tab.kind === kind ? subcategory : "", options)}
+                                key={tab.kind} aria-current={kind === tab.kind ? "page" : undefined}>
+                                <Icon name={tab.icon} size={16} /> {t(tab.label)}
+                            </a>
+                        ))}
+                    </nav>
                 )}
-                <div className="filters">
+                <div className={isHomePage ? "filters" : "filters catalog-filters"}>
                     {isHomePage ? (
                         <div className="chips">
                             {["", ...regions].map(r => (
-                                <button
-                                    key={r}
-                                    aria-pressed={region === r}
-                                    onClick={() => setRegion(r)}
-                                >
+                                <button key={r} aria-pressed={region === r} onClick={() => {
+                                    setHomeRegion(r);
+                                    setPreviewIndex(0);
+                                }}>
                                     {r ? filterOptionLabel(r, language) : t("allRegionsChip")}
                                 </button>
                             ))}
                         </div>
                     ) : (
                         <>
-                            <span>
-                                {countPrefix}
-                                <b>{filtered.length}</b>
-                                {countSuffix}
+                            <span role="status">
+                                {ready && (!isSavedPage || favoritesLoaded)
+                                    ? <>{countPrefix}<b>{total}</b>{countSuffix}</>
+                                    : t("searchingPlaces")}
                             </span>
+                            <div className="quick-filters" role="group" aria-label={t("quickFilters")}>
+                                {(["rated", "photos"] as const).map(key => (
+                                    <button key={key} type="button" aria-pressed={options[key]}
+                                        onClick={() => window.location.assign(catalogLink(kind, query, region, subcategory,
+                                            { ...options, [key]: !options[key] }))}>
+                                        <Icon name={key === "rated" ? "star" : "camera"} size={16} />
+                                        {t(key === "rated" ? "ratedFour" : "withPhotos")}
+                                    </button>
+                                ))}
+                            </div>
                             <select
                                 aria-label={t("regionFilter")}
                                 value={region}
@@ -397,17 +493,33 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
                             <select
                                 aria-label={t("placeSort")}
                                 value={sort}
-                                onChange={e => setSort(e.target.value)}
+                                onChange={e => {
+                                    window.location.assign(catalogLink(kind, query, region, subcategory, { ...options, sort: e.target.value }));
+                                }}
                             >
-                                <option value="">{t("defaultOrder")}</option>
+                                <option value="">{t(isSavedPage ? "recentSavedOrder" : "defaultOrder")}</option>
                                 <option value="name">{t("nameOrder")}</option>
                                 <option value="reviews">{t("reviewCountOrder")}</option>
                                 <option value="rating">{t("ratingOrder")}</option>
                             </select>
+                            {hasFilters && <div className="applied-filters">
+                                {applied.map(({ label, href }) => <a key={href} href={href}
+                                    aria-label={t("removeCondition", { value: label })}>
+                                    <span>{label}</span><Icon name="close" size={14} />
+                                </a>)}
+                                <a className="reset-link" href={resetLink}>
+                                    <Icon name="close" size={15} /> {t("resetFilters")}
+                                </a>
+                            </div>}
                         </>
                     )}
                 </div>
                 {messages}
+                {!ready && groups.some(group => group.status === "loading") && !filtered.length && (
+                    <div className="place-grid placeholders" aria-hidden="true">
+                        {[0, 1, 2, 3].map(index => <div key={index} />)}
+                    </div>
+                )}
                 {filterOptionErrors.map(({ label, collection }) => (
                     <div className="notice" role="alert" key={label}>
                         {t("filterOptionsLoadError", { kind: label })}{" "}
@@ -417,16 +529,31 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
                     </div>
                 ))}
 
-                {isSavedPage && favoritesError && <p role="alert">{t("savedPlacesError")}</p>}
+                {favoriteNotice}
                 {isSavedPage && !favoritesLoaded && !favoritesError && (
                     <p role="status">{t("savedPlacesLoading")}</p>
                 )}
                 {translationNotice}
-                <div className="place-grid">
-                    {(isHomePage ? filtered.slice(0, 4) : filtered).map(place => (
-                        <PlaceCard key={placeKey(place)} place={place} favorite={favorite(place)} />
+                <div className="place-grid" key={[region, previewPage, sort, pageNumber].join("-")}>
+                    {filtered.map(place => (
+                        <PlaceCard key={placeKey(place)} place={place} favorite={favorite(place)}
+                            listLink={isHomePage ? undefined : pageLink(pageNumber)} />
                     ))}
                 </div>
+                {!isHomePage && totalPages > 1 && (
+                    <nav className="page-links" aria-label={t("pageNav")}>
+                        {pageNumber > 1 && <a href={pageLink(pageNumber - 1)} aria-label={t("previousPlaces")}><Icon name="back" size={16} /></a>}
+                        {Array.from({ length: totalPages }, (_, index) => index + 1)
+                            .filter(n => n === 1 || n === totalPages || Math.abs(n - pageNumber) <= 1)
+                            .map(n => (
+                                <span key={n}>
+                                    {((n === pageNumber - 1 && n > 2) || (n === totalPages && n > pageNumber + 2)) && "…"}
+                                    <a href={pageLink(n)} aria-current={n === pageNumber ? "page" : undefined}>{n}</a>
+                                </span>
+                            ))}
+                        {pageNumber < totalPages && <a href={pageLink(pageNumber + 1)} aria-label={t("nextPlaces")}><Icon name="arrow" size={16} /></a>}
+                    </nav>
+                )}
                 {ready && !filtered.length && (!isSavedPage || favoritesLoaded) && (
                     <div className="empty">
                         <Icon name="compass" size={28} />
@@ -436,9 +563,12 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
                                     ? "searchingPlaces"
                                     : isSavedPage && !saved.size
                                       ? "savedPlacesEmpty"
-                                      : "noPlacesFound"
+                                      : "noPlacesFound",
                             )}
                         </p>
+                        {!searchingTranslations && (hasFilters
+                            ? <a className="pill" href={resetLink}>{t("resetFilters")}</a>
+                            : <a className="pill" href={catalogLink()}>{t("catalogTitle")}</a>)}
                     </div>
                 )}
             </section>

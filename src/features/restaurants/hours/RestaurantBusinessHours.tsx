@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "../../../i18n/useLanguage";
 import { getBusinessInfo } from "./getBusinessStatus";
-import { is24HourDay, weekdays, type BusinessHours, type ClosureRule, type DayHours } from "../Restaurant";
+import {
+    is24HourDay,
+    weekdays,
+    type BusinessHours,
+    type ClosureRule,
+    type DayHours,
+} from "../Restaurant";
 
 export default function RestaurantBusinessHours({ hours }: { hours: BusinessHours | null }) {
     const { t } = useLanguage();
     const [now, setNow] = useState(() => new Date());
-    const hasSchedule = !!hours?.closures?.length || weekdays.some(({ key }) => hours?.[key] !== undefined);
+    const hasSchedule =
+        !!hours?.closures?.length || weekdays.some(({ key }) => hours?.[key] !== undefined);
 
     useEffect(() => {
         if (!hasSchedule) return;
@@ -17,7 +24,7 @@ export default function RestaurantBusinessHours({ hours }: { hours: BusinessHour
             if (document.visibilityState === "hidden") return;
             const time = new Date();
             setNow(time);
-            timer = window.setTimeout(refresh, 60_000 - time.getTime() % 60_000);
+            timer = window.setTimeout(refresh, 60_000 - (time.getTime() % 60_000));
         }
 
         refresh();
@@ -34,11 +41,15 @@ export default function RestaurantBusinessHours({ hours }: { hours: BusinessHour
         const day = t(`businessDay_${rule.weekday}`);
         switch (rule.type) {
             case "monthly": {
-                const weeks = rule.weeks.map(n => n === -1 ? t("businessLastWeek") : t("businessWeekNumber", { n })).join(", ");
+                const weeks = rule.weeks
+                    .map(n => (n === -1 ? t("businessLastWeek") : t("businessWeekNumber", { n })))
+                    .join(", ");
                 return t("businessMonthlyOff", { day, weeks });
             }
-            case "biweekly": return t("businessBiweeklyOff", { day, date: rule.anchor });
-            case "market": return t("businessMarketOnly", { day, dates: rule.open_days.join(", ") });
+            case "biweekly":
+                return t("businessBiweeklyOff", { day, date: rule.anchor });
+            case "market":
+                return t("businessMarketOnly", { day, dates: rule.open_days.join(", ") });
         }
     }
 
@@ -67,14 +78,28 @@ export default function RestaurantBusinessHours({ hours }: { hours: BusinessHour
                         <span>{t("businessToday", { day: t(`businessDay_${today}`) })}</span>
                         <strong>{dayHours(todayHours)}</strong>
                     </p>
-                    {!!hours?.closures?.length && <div className="restaurant-closures">
-                        <strong>{t("businessClosures")}</strong>
-                        <ul>{hours.closures.map((rule, index) => <li key={index}>
-                            {formatRule(rule)}
-                            {rule.type === "monthly" && rule.shift_holiday && <small>{t("businessShiftHoliday")}</small>}
-                            {!!rule.except_dates?.length && <small>{t("businessExceptDates", { dates: rule.except_dates.join(", ") })}</small>}
-                        </li>)}</ul>
-                    </div>}
+                    {!!hours?.closures?.length && (
+                        <div className="restaurant-closures">
+                            <strong>{t("businessClosures")}</strong>
+                            <ul>
+                                {hours.closures.map((rule, index) => (
+                                    <li key={index}>
+                                        {formatRule(rule)}
+                                        {rule.type === "monthly" && rule.shift_holiday && (
+                                            <small>{t("businessShiftHoliday")}</small>
+                                        )}
+                                        {!!rule.except_dates?.length && (
+                                            <small>
+                                                {t("businessExceptDates", {
+                                                    dates: rule.except_dates.join(", "),
+                                                })}
+                                            </small>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                     <details>
                         <summary>{t("businessWeekly")}</summary>
                         <ul>
@@ -89,7 +114,10 @@ export default function RestaurantBusinessHours({ hours }: { hours: BusinessHour
                                         {day && !day.closed && day.break_start && day.break_end && (
                                             <div className="restaurant-hours-row restaurant-hours-note">
                                                 <span>{t("businessBreakTime")}</span>
-                                                <span>{formatTime(day.break_start, day)}–{formatTime(day.break_end, day)}</span>
+                                                <span>
+                                                    {formatTime(day.break_start, day)}–
+                                                    {formatTime(day.break_end, day)}
+                                                </span>
                                             </div>
                                         )}
                                         {day && !day.closed && day.last_order && (

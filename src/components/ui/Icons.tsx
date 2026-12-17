@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-export type IconName =
+type IconName =
   | 'compass'
   | 'pin'
   | 'food'

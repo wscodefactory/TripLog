@@ -1,20 +1,16 @@
 // 장소 표시
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Attraction } from "./Attraction";
 import PlaceListSummary from "../../components/place/PlaceListSummary";
 import PlaceToggleButton from "../../components/place/PlaceToggleButton";
 import PlaceDetail from "../explore/PlaceDetail";
-import type { ReactNode } from "react";
 
 type AttractionListItemProps = {
     attraction: Attraction;
     favoriteButton: ReactNode;
 };
 
-export default function AttractionListItem({ 
-    attraction, 
-    favoriteButton 
-}: AttractionListItemProps) {
+export default function AttractionListItem({ attraction, favoriteButton }: AttractionListItemProps) {
     const { name, address, category } = attraction;
     const [isOpen, setIsOpen] = useState(false);
 
@@ -32,10 +28,10 @@ export default function AttractionListItem({
                 <PlaceToggleButton name={name} isOpen={isOpen} onToggle={handleToggle} />
                 {favoriteButton}
             </div>
-            
+
             {/* {category && <p>{category}</p>}
             {address && <p>{address}</p>} */}
-            <PlaceListSummary category={category} address={address} />    
+            <PlaceListSummary category={category} address={address} />
 
             {/* {isOpen && (
                 <>
@@ -58,5 +54,5 @@ export default function AttractionListItem({
                 </>
             )}
         </li>
-    )
+    );
 }

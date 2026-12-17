@@ -1,5 +1,6 @@
 import express from "express";
 import homeRoutes from "./routes/homeRoutes.js";
+import { searchRoutePoints } from "./controllers/routePointController.js";
 import attractionRoutes from "./routes/attractionRoutes.js";
 import restaurantRoutes from "./routes/restaurantRoutes.js";
 import walkingRoutes from "./routes/walkingRoutes.js";
@@ -12,9 +13,12 @@ import authRoutes from "./routes/authRoutes.js";
 // 로컬 서버와 Vercel 함수에서 같은 API 라우터를 사용해요.
 const app = express();
 
+// 장거리 도보의 GPS 좌표는 일반 메모보다 길 수 있어요.
+app.use("/api/journal", express.json({ limit: "2mb" }));
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/health", homeRoutes);
+app.get("/api/route-points", searchRoutePoints);
 app.use("/api/places", attractionRoutes);
 app.use("/api/restaurants", restaurantRoutes);
 app.use("/api/journal", journalRoutes);

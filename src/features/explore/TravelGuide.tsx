@@ -20,14 +20,16 @@ export default function TravelGuide() {
                 <small className="kicker">{t("guideKicker")}</small>
                 <h1>{t("guideTitle")}</h1>
             </div>
-            <div className="panel">
+            <div className="guide-grid">
                 <section className="guide-section">
                     <h2>{t("guidePlacesHeading")}</h2>
                     <p>{t("guidePlacesText")}</p>
+                    <a href="#places">{t("catalogTitle")} →</a>
                 </section>
                 <section className="guide-section">
                     <h2>{t("guideDirectionsHeading")}</h2>
                     <p>{t("guideDirectionsText", { directions: t("directionsHere") })}</p>
+                    <a href="#directions">{t("directions")} →</a>
                 </section>
                 <section className="guide-section">
                     <h2>{t("guideJournalHeading")}</h2>

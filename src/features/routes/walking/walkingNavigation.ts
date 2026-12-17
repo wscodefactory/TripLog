@@ -1,12 +1,15 @@
 import type { RoutePoint } from "../RoutePointSearch";
-import { findWalkingTurns, type WalkingTurn } from "./walkingTurns";
+import { findWalkingTurns, type WalkingTurn } from "./walkingTurns.ts";
 
+export type GuidanceState = "idle" | "waiting" | "offPath" | "tracking";
 export type WalkingMapPoint = { lat: number; lon: number; approximateNext?: boolean };
 export type WalkingProgress = {
     path: WalkingMapPoint[];
     // 정수는 경로 지점 번호, 소수 부분은 다음 지점까지 걸어간 비율이에요.
     position: number;
     remainingMeters: number;
+    distanceFromRoute: number;
+    destinationMeters?: number;
     turns: WalkingTurn[];
     nextTurnIndex: number;
 };
@@ -14,8 +17,10 @@ export type WalkingRoute = { distance: number; points: WalkingMapPoint[] };
 export type WalkingAccess = { startMeters: number; endMeters: number };
 export type WalkingResult = {
     count: number;
-    startId: string | null;
-    endId: string | null;
+    provider?: "osrm-foot";
+    disconnected?: boolean;
+    startId?: string | null;
+    endId?: string | null;
     route: WalkingRoute | null;
     alternatives?: WalkingRoute[];
     nearbyAccess?: WalkingAccess;
@@ -45,8 +50,22 @@ export function distanceBetweenPoints(a: WalkingMapPoint, b: WalkingMapPoint) {
     return Math.hypot((b.lon - a.lon) * longitudeScale, (b.lat - a.lat) * metersPerDegree);
 }
 
-export function walkingSeconds(meters: number) {
-    return meters * 3600 / 4000; // 시속 4km 기준
+export function estimateWalk(route: WalkingRoute, access?: WalkingAccess | null, progress?: WalkingProgress | null) {
+    const start = access?.startMeters ?? 0;
+    const end = access?.endMeters ?? 0;
+    const total = route.distance + start + end;
+    if (!progress || progress.path !== route.points) return { total, remaining: total, percent: null };
+    // 보행로 양끝에서만 실제 위치와 입구 사이의 거리를 보정해요.
+    const before = progress.position === 0 ? progress.distanceFromRoute : 0;
+    const atEnd = progress.position >= route.points.length - 1;
+    const after = atEnd ? (progress.destinationMeters ?? end) : end;
+    const remaining = atEnd ? after : before + progress.remainingMeters + after;
+    const percent = total > 0 ? Math.max(0, Math.min(100, Math.floor(100 * (1 - remaining / total)))) : 100;
+    return { total, remaining, percent };
+}
+
+export function walkingSeconds(meters: number, speed = 4) {
+    return meters * 3.6 / speed; // 기본 시속 4km 기준
 }
 
 export function formatWalkingDistance(meters: number) {

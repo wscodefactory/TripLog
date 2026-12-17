@@ -43,9 +43,10 @@ type Collection = { places: CatalogPlace[]; status: "loading" | "ready" | "error
 //     return { ...collection, retry: () => setRevision(value => value + 1) };
 // }
 export function useCollection(kind: Kind, search = "", enabled = true) {
-    const [collection, setCollection] = useState<Collection>({
+    const [collection, setCollection] = useState<Collection & { search: string }>({
         places: [],
-        status: "loading"
+        status: "loading",
+        search,
     });
     const [revision, setRevision] = useState(0);
 
@@ -57,7 +58,7 @@ export function useCollection(kind: Kind, search = "", enabled = true) {
         const url = search ? `${endpoint}?${search}` : endpoint;
 
         async function load() {
-            setCollection({ places: [], status: "loading" });
+            setCollection({ places: [], status: "loading", search });
 
             try {
                 const response = await fetch(url, { signal: controller.signal });
@@ -72,11 +73,11 @@ export function useCollection(kind: Kind, search = "", enabled = true) {
                 }));
 
                 if (!controller.signal.aborted) {
-                    setCollection({ places, status: "ready" });
+                    setCollection({ places, status: "ready", search });
                 }
             } catch {
                 if (!controller.signal.aborted) {
-                    setCollection({ places: [], status: "error" });
+                    setCollection({ places: [], status: "error", search });
                 }
             }
         }
@@ -84,7 +85,9 @@ export function useCollection(kind: Kind, search = "", enabled = true) {
         return () => controller.abort();
     }, [kind, search, enabled, revision]);
 
-    return { ...collection, retry: () => setRevision(value => value + 1) };
+    // 검색 조건을 바꾼 직후 이전 조건의 목록을 잠깐 보여 주지 않도록 해요.
+    const current: Collection = collection.search === search ? collection : { places: [], status: "loading" };
+    return { ...current, retry: () => setRevision(value => value + 1) };
 }
 
 // export function catalogLink(kind = "", query = "", region = "") {
@@ -94,7 +97,9 @@ export function useCollection(kind: Kind, search = "", enabled = true) {
 //     if (region) params.set("region", region);
 //     return "#places" + (params.size ? "?" + params.toString() : "");
 // }
-export function catalogLink(kind = "", query = "", region = "", category = "") {
+export type ListOptions = { sort?: string; saved?: boolean; page?: number; rated?: boolean; photos?: boolean };
+
+export function catalogLink(kind = "", query = "", region = "", category = "", options: ListOptions = {}) {
     const params = new URLSearchParams();
 
     if (kind) params.set("kind", kind);
@@ -102,5 +107,9 @@ export function catalogLink(kind = "", query = "", region = "", category = "") {
     if (region) params.set("region", region);
     if (category) params.set("category", category);
 
-    return "#places" + (params.size ? "?" + params.toString() : "");
+    if (options.rated) params.set("rating", "4");
+    if (options.photos) params.set("photos", "1");
+    if (options.sort) params.set("sort", options.sort);
+    if (options.page && options.page > 1) params.set("page", String(options.page));
+    return (options.saved ? "#saved" : "#places") + (params.size ? "?" + params.toString() : "");
 }

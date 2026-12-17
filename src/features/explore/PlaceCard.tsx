@@ -8,9 +8,11 @@ import { coverPhoto } from "../../utils/place/placePhoto";
 export default function PlaceCard({
     place,
     favorite,
+    listLink,
 }: {
     place: CatalogPlace;
     favorite: ReactNode;
+    listLink?: string;
 }) {
     const { language, t } = useLanguage();
     const [failed, setFailed] = useState(false);
@@ -18,7 +20,7 @@ export default function PlaceCard({
     return (
         <article className="place-card">
             <a
-                href={"#detail/" + placeKey(place)}
+                href={"#detail/" + placeKey(place) + (listLink ? "?from=" + encodeURIComponent(listLink) : "")}
                 aria-label={t("placeDetailsLabel", { place: place.name })}
             >
                 <div className={"place-photo " + place.kind}>

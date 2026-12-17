@@ -1,17 +1,10 @@
 import { useLanguage } from "./i18n/useLanguage";
-import {
-    Activity,
-    lazy,
-    Suspense,
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-} from "react";
+import { Activity, lazy, Suspense, useCallback, useEffect, useState } from "react";
 import {
     WalkingJournalContext,
     type WalkTrackPoint,
 } from "./features/routes/walking/WalkingJournalContext";
+import { SearchHistoryProvider } from "./features/history/SearchHistoryProvider";
 import TravelShell from "./components/layout/TravelShell";
 import TravelGuide from "./features/explore/TravelGuide";
 import Discovery from "./features/explore/Discovery";
@@ -27,16 +20,19 @@ import TravelTranslator from "./features/translate/TravelTranslator";
 const RouteSearchForm = lazy(() => import("./features/routes/RouteSearchForm"));
 const Management = lazy(() => import("./features/admin/Management"));
 
+const googleLoginDestinations = {
+    failed: "#account?google=failed",
+    chooseNickname: "#account",
+    signedIn: "#home",
+} as const;
+
 export default function App() {
     const { t } = useLanguage();
     const [hash, setHash] = useState(window.location.hash);
     const [returningFromGoogle, setReturningFromGoogle] = useState(hasGoogleLoginCallback);
-    const [openedDirections, setOpenedDirections] = useState(
-        hash === "#directions",
-    );
+    const [openedDirections, setOpenedDirections] = useState(hash === "#directions");
     const [destination, setDestination] = useState<RoutePoint | null>(null);
     const [revision, setRevision] = useState(0);
-    const heading = useRef<HTMLHeadingElement>(null);
     const { token, isAdmin, userId, sessionReady, requiresNickname } = useAdminSession();
 
     const [pendingWalk, setPendingWalk] = useState<{
@@ -44,12 +40,22 @@ export default function App() {
         track: WalkTrackPoint[];
     } | null>(null);
 
+    // 길찾기 입력란은 계정별로 다시 마운트되지만 외부에서 지정한 도착지는 App에 있어요.
+    // 로그인 주체가 바뀐 렌더에서 이전 좌표와 저장 전 GPS 기록을 함께 버려요.
+    const [routeOwner, setRouteOwner] = useState(userId);
+    if (sessionReady && routeOwner !== userId) {
+        setRouteOwner(userId);
+        setDestination(null);
+        setRevision(0);
+        setPendingWalk(null);
+    }
+
     const openWalkingJournal = useCallback(
         (track: WalkTrackPoint[]) => {
-        if (track.length === 0) return;
+            if (track.length === 0) return;
 
-        setPendingWalk({ ownerId: userId, track });
-        window.location.hash = "journal?from=walk";
+            setPendingWalk({ ownerId: userId, track });
+            window.location.hash = "journal?from=walk";
         },
         [userId],
     );
@@ -63,41 +69,41 @@ export default function App() {
         let active = true;
 
         async function checkExpiry() {
-        window.clearTimeout(timer);
-        if (!active || signingOut) return;
+            window.clearTimeout(timer);
+            if (!active || signingOut) return;
 
-        const remaining = expireAt - Date.now();
+            const remaining = expireAt - Date.now();
 
-        if (remaining > 0) {
-            timer = window.setTimeout(checkExpiry, remaining);
-            return;
-        }
+            if (remaining > 0) {
+                timer = window.setTimeout(checkExpiry, remaining);
+                return;
+            }
 
-        signingOut = true;
-        const { error } = await auth.auth.signOut({ scope: "local" });
+            signingOut = true;
+            const { error } = await auth.auth.signOut({ scope: "local" });
 
-        if (error && active) {
-            signingOut = false;
-            timer = window.setTimeout(checkExpiry, 5000);
-        }
+            if (error && active) {
+                signingOut = false;
+                timer = window.setTimeout(checkExpiry, 5000);
+            }
         }
 
         void checkExpiry();
         window.addEventListener("focus", checkExpiry);
 
         return () => {
-        active = false;
-        window.clearTimeout(timer);
-        window.removeEventListener("focus", checkExpiry);
+            active = false;
+            window.clearTimeout(timer);
+            window.removeEventListener("focus", checkExpiry);
         };
     }, [sessionReady, userId]);
 
     useEffect(() => {
         function navigate() {
-        const next = window.location.hash;
-        setHash(next);
-        if (next === "#directions") setOpenedDirections(true);
-        window.scrollTo(0, 0);
+            const next = window.location.hash;
+            setHash(next);
+            if (next === "#directions") setOpenedDirections(true);
+            window.scrollTo(0, 0);
         }
         window.addEventListener("hashchange", navigate);
         return () => window.removeEventListener("hashchange", navigate);
@@ -110,16 +116,16 @@ export default function App() {
         void finishGoogleLogin().then((result) => {
             if (!active) return;
 
-            const nextHash = result === "failed"
-                ? "#account?google=failed"
-                : result === "chooseNickname" ? "#account" : "#home";
+            const nextHash = googleLoginDestinations[result];
 
             window.history.replaceState(window.history.state, "", window.location.pathname + nextHash);
             setHash(nextHash);
             setReturningFromGoogle(false);
         });
 
-        return () => { active = false; };
+        return () => {
+            active = false;
+        };
     }, [returningFromGoogle]);
 
     useEffect(() => {
@@ -133,7 +139,7 @@ export default function App() {
     const params = new URLSearchParams(search);
     const kind = params.get("kind");
     let active = "#" + page;
-    if (page === "places") active = kind ? catalogLink(kind) : "#home";
+    if (page === "places") active = catalogLink(kind ?? "");
     if (page === "detail") active = catalogLink(detail[0]);
 
     function chooseDestination(place: RoutePoint) {
@@ -144,54 +150,58 @@ export default function App() {
 
     function renderPage() {
         switch (page) {
-        case "directions":
-            return null;
-        case "account":
-            return <AdminAccount googleResult={params.get("google")} />;
-        case "manage":
-            if (!sessionReady) return <p role="status">{t("journalCheckingSession")}</p>;
-            if (!isAdmin) {
-                return (
-                    <div className="empty">
-                        <p role="alert">{t("adminAccessDenied")}</p>
-                        {!token && <a className="pill" href="#account">{t("signInOrSignUp")}</a>}
-                    </div>
-                );
-            }
-            return <Management />;
-        case "journal":
-            return sessionReady ? (
-            <Journal
-                key={userId ?? "device"}
-                token={token}
-                incomingTrack={
-                params.get("from") === "walk" && pendingWalk?.ownerId === userId
-                    ? pendingWalk.track
-                    : undefined
-                }
-                onTrackSaved={savedTrack => {
-                    setPendingWalk(current => 
-                        current?.track === savedTrack ? null : current
+            case "directions":
+                return null;
+            case "account":
+                return <AdminAccount googleResult={params.get("google")} />;
+            case "manage":
+                if (!sessionReady) return <p role="status">{t("journalCheckingSession")}</p>;
+                if (!isAdmin) {
+                    return (
+                        <div className="empty">
+                            <p role="alert">{t("adminAccessDenied")}</p>
+                            {!token && (
+                                <a className="pill" href="#account">
+                                    {t("signInOrSignUp")}
+                                </a>
+                            )}
+                        </div>
                     );
-                }}
-            />
-            ) : (
-            <p role="status">{t("journalCheckingSession")}</p>
-            );
-        case "translate":
-            return <TravelTranslator />;
-        case "help":
-            return <TravelGuide />;
-        default:
-            return (
-            <Discovery
-                key={hash}
-                page={["places", "detail", "saved"].includes(page) ? page : "home"}
-                params={params}
-                detailKey={detail.join("/")}
-                token={token}
-            />
-            );
+                }
+                return <Management />;
+            case "journal":
+                return sessionReady ? (
+                    <Journal
+                        key={userId ?? "device"}
+                        token={token}
+                        incomingTrack={
+                            params.get("from") === "walk" && pendingWalk?.ownerId === userId
+                                ? pendingWalk.track
+                                : undefined
+                        }
+                        onTrackSaved={(savedTrack) => {
+                            setPendingWalk((current) =>
+                                current?.track === savedTrack ? null : current,
+                            );
+                        }}
+                    />
+                ) : (
+                    <p role="status">{t("journalCheckingSession")}</p>
+                );
+            case "translate":
+                return <TravelTranslator />;
+            case "help":
+                return <TravelGuide />;
+            default:
+                return (
+                    <Discovery
+                        key={page === "detail" ? hash : page + "/" + (kind ?? "")}
+                        page={["places", "detail", "saved"].includes(page) ? page : "home"}
+                        params={params}
+                        detailKey={detail.join("/")}
+                        token={token}
+                    />
+                );
         }
     }
 
@@ -212,34 +222,53 @@ export default function App() {
     }
 
     return (
-        <TravelShell active={active} loggedIn={Boolean(token)}>
-        <WalkingJournalContext.Provider value={openWalkingJournal}>
-            <RouteDestinationContext.Provider value={chooseDestination}>
-            <Suspense fallback={<p role="status">{t("pageLoading")}</p>}>
-                {openedDirections && (
-                <Activity
-                    key={"directions-" + (userId ?? "device")}
-                    mode={page === "directions" ? "visible" : "hidden"}
-                >
-                    <div className="page-heading">
-                    <small className="kicker">{t("routeKicker")}</small>
-                    <h1>{t("routeHeading")}</h1>
-                    <p>{t("routeIntro")}</p>
-                    </div>
-                    <div className="panel route-panel">
-                    <RouteSearchForm
-                        headingRef={heading}
-                        end={destination}
-                        onEndChange={setDestination}
-                        destinationRevision={revision}
-                    />
-                    </div>
-                </Activity>
-                )}
-                {renderPage()}
-            </Suspense>
-            </RouteDestinationContext.Provider>
-        </WalkingJournalContext.Provider>
+        <TravelShell active={active} loggedIn={Boolean(token)} isAdmin={isAdmin}>
+            <SearchHistoryProvider key={userId ?? "guest"} userId={userId}>
+            <WalkingJournalContext.Provider value={openWalkingJournal}>
+                <RouteDestinationContext.Provider value={chooseDestination}>
+                    <Suspense fallback={<p role="status">{t("pageLoading")}</p>}>
+                        {openedDirections && (
+                            <Activity
+                                key={"directions-" + (userId ?? "device")}
+                                mode={page === "directions" ? "visible" : "hidden"}
+                            >
+                                <div className="page-heading route-heading">
+                                    <div>
+                                        <small className="kicker">{t("routeKicker")}</small>
+                                        <h1>{t("routeHeading")}</h1>
+                                    </div>
+                                    <p>{t("routeIntro")}</p>
+                                    <svg viewBox="0 0 400 112" aria-hidden="true">
+                                        <g fill="none" stroke="var(--highlight)" strokeOpacity=".22" strokeWidth="2">
+                                            <path d="M95 120 211-8M134 124 254-8M180 130 309-8M320 128 197-7M375 128 253-5M410 72 320-8M223 130 354-9M291 130 405 8M99 15l105 104" />
+                                            <path d="M6 115Q97 35 175 78T341 45L390-12" strokeWidth="15" />
+                                        </g>
+                                        <path className="route-sketch" d="M86 80h57q8 0 14-7l31-34q5-6 13-6h33q7 0 12 6l31 33q6 8 16 8h24"
+                                            fill="none" stroke="var(--highlight)" strokeWidth="4" strokeLinecap="round" />
+                                        <g stroke="white" strokeWidth="4" fill="var(--deep)">
+                                            <circle cx="86" cy="80" r="7" />
+                                            <circle cx="217" cy="33" r="6" />
+                                        </g>
+                                        <g className="route-flag">
+                                            <path d="M317 80c-9-12-22-25-22-38a22 22 0 1 1 44 0c0 13-13 26-22 38" fill="white" />
+                                            <circle cx="317" cy="42" r="9" fill="var(--accent)" />
+                                        </g>
+                                    </svg>
+                                </div>
+                                <div className="panel route-panel">
+                                    <RouteSearchForm
+                                        end={destination}
+                                        onEndChange={setDestination}
+                                        destinationRevision={revision}
+                                    />
+                                </div>
+                            </Activity>
+                        )}
+                        {renderPage()}
+                    </Suspense>
+                </RouteDestinationContext.Provider>
+            </WalkingJournalContext.Provider>
+            </SearchHistoryProvider>
         </TravelShell>
     );
-    }
+}

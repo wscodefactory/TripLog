@@ -6,7 +6,9 @@ import { authErrorMessage, validateAccountForm, type AccountMessage } from "./ac
 
 export default function AdminLoginForm({ googleLoginFailed = false }: { googleLoginFailed?: boolean }) {
     const { t } = useLanguage();
-    const [message, setMessage] = useState<AccountMessage | null>(googleLoginFailed ? "authGoogleSignInFailed" : null);
+    const [message, setMessage] = useState<AccountMessage | null>(
+        googleLoginFailed ? "authGoogleSignInFailed" : null,
+    );
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false);
 
@@ -62,7 +64,9 @@ export default function AdminLoginForm({ googleLoginFailed = false }: { googleLo
             } = await response.json();
 
             if (!response.ok) {
-                setMessage(authErrorMessage({ code: result.code, status: response.status }, "authSignInFailed"));
+                setMessage(
+                    authErrorMessage({ code: result.code, status: response.status }, "authSignInFailed"),
+                );
                 return;
             }
 
@@ -91,7 +95,6 @@ export default function AdminLoginForm({ googleLoginFailed = false }: { googleLo
         }
     }
 
-
     return (
         <form noValidate onSubmit={handleLogin}>
             {/* <h2>관리자 로그인</h2> */}
@@ -104,10 +107,13 @@ export default function AdminLoginForm({ googleLoginFailed = false }: { googleLo
             </p>
             <p>
                 <label>
-                    {t("password")} <input name="password" type="password" autoComplete="current-password" required />
+                    {t("password")}{" "}
+                    <input name="password" type="password" autoComplete="current-password" required />
                 </label>
             </p>
-            <button type="submit" disabled={isSubmitting || isGoogleSigningIn}>{t(isSubmitting ? "signingIn" : "signIn")}</button>
+            <button type="submit" disabled={isSubmitting || isGoogleSigningIn}>
+                {t(isSubmitting ? "signingIn" : "signIn")}
+            </button>
             <button
                 className="google-login-button"
                 type="button"

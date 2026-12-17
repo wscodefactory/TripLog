@@ -1,5 +1,6 @@
 import { useLanguage } from "../../i18n/useLanguage";
-import { Activity, useState } from "react";
+import { Activity, useEffect, useRef, useState } from "react";
+import { formatDuration } from "./formatDuration";
 import { Icon } from "../../components/ui/Icons";
 import type { RoutePoint } from "./RoutePointSearch";
 import WalkingRouteLookup from "./walking/WalkingRouteLookup";
@@ -22,12 +23,44 @@ export type RouteLookupProps = {
 };
 
 type RouteResultsProps = {
-    mapPanel: HTMLDivElement;
+    mapPanel: HTMLDivElement | null;
     start: RoutePoint;
     end: RoutePoint;
     travelMode: TravelMode;
     onModeChange: (mode: TravelMode) => void;
 };
+
+export function ModePicker({ travelMode, onModeChange, minutesByMode }: {
+    travelMode: TravelMode;
+    onModeChange: (mode: TravelMode) => void;
+    minutesByMode?: Partial<Record<TravelMode, number>>;
+}) {
+    const { t } = useLanguage();
+    const modes = useRef<HTMLFieldSetElement>(null);
+    const comparing = minutesByMode !== undefined;
+    useEffect(() => {
+        // 작은 화면에서도 검색 직후 이동 수단을 바로 고를 수 있게 해요.
+        if (comparing) modes.current?.scrollIntoView({ block: "nearest" });
+    }, [comparing]);
+    return (
+        <fieldset ref={modes} className="route-modes travel-modes">
+            <legend>{t("travelModes")}</legend>
+            <div className="route-mode-options">
+                {travelModes.map(({ id, icon }) => (
+                    <label key={id}>
+                        <input type="radio" name="travel-mode" checked={travelMode === id}
+                            onChange={() => onModeChange(id)} />
+                        <Icon name={icon} size={20} />
+                        {t(id)}
+                        {minutesByMode?.[id] !== undefined && (
+                            <small>{formatDuration(t, minutesByMode[id])}</small>
+                        )}
+                    </label>
+                ))}
+            </div>
+        </fieldset>
+    );
+}
 
 export default function RouteResults({
     start,
@@ -47,34 +80,19 @@ export default function RouteResults({
 
     return (
         <>
-            <p>
+            <p className="selected-route">
+                <Icon name="route" size={17} />
                 {t("selectedRoute", {
                     start: start.isCurrentLocation ? t("currentLocation") : start.name,
                     end: end.isCurrentLocation ? t("currentLocation") : end.name,
                 })}
             </p>
-            <fieldset className="route-modes">
-                <legend>{t("travelModes")}</legend>
-                <div className="route-mode-options">
-                    {travelModes.map(({ id, icon }) => (
-                        <label key={id}>
-                            <input
-                                type="radio"
-                                name="travel-mode"
-                                checked={travelMode === id}
-                                onChange={() => onModeChange(id)}
-                            />
-                            <Icon name={icon} size={20} />
-                            {t(id)}
-                        </label>
-                    ))}
-                </div>
-            </fieldset>
+            <ModePicker travelMode={travelMode} onModeChange={onModeChange} minutesByMode={minutesByMode} />
             {comparisons.length >= 2 && (
-                <p>
+                <p className="route-comparison">
                     {t("fastestComparison")} ·{" "}
                     {comparisons
-                        .map(({ id, minutes }) => `${t(id)} ${t("minutes", { n: minutes })}`)
+                        .map(({ id, minutes }) => `${t(id)} ${formatDuration(t, minutes)}`)
                         .join(" · ")}
                 </p>
             )}

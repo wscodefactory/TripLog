@@ -1,16 +1,16 @@
 import { getBearerToken, isValidId } from "../utils/requestParams.js";
 import { supabase } from "../config/dbConnect.js";
-import { 
-    findMyAttractionFavorites, 
+import {
+    findMyAttractionFavorites,
     findMyRestaurantFavorites,
-    insertAttractionFavorite, 
+    insertAttractionFavorite,
     insertRestaurantFavorite,
     deleteAttractionFavorite,
-    deleteRestaurantFavorite
+    deleteRestaurantFavorite,
 } from "../models/favoriteModel.js";
 
 // export async function getMyAttractionFavorites(req, res) {
-export async function getMyFavorites(req, res, findFavorites) {
+async function getMyFavorites(req, res, findFavorites) {
     const token = getBearerToken(req);
 
     if (!token) {
@@ -54,7 +54,7 @@ export function getMyRestaurantFavorites(req, res) {
 }
 
 // export async function createAttractionFavorite(req, res) {
-async function createFavorite(req, res, insertFavorite, placeName) {   
+async function createFavorite(req, res, insertFavorite, placeName) {
     const token = getBearerToken(req);
 
     if (!token) {

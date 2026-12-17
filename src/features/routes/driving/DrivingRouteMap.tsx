@@ -1,12 +1,16 @@
 import { useLanguage } from "../../../i18n/useLanguage";
-import { useEffect, useMemo, useRef } from "react";
+import { RouteMapContext } from "../map/useMapPin";
+import { useContext, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { observeRouteMapSize } from "../map/observeRouteMapSize";
+import RouteLegend from "../map/RouteLegend";
+import { routeColors, routeLines, routePin } from "../map/routeLines";
 import RouteOverview from "../RouteOverview";
 import type { RoutePoint } from "../RoutePointSearch";
 
 export type DrivingSection = {
     roads?: { vertexes?: number[] }[];
+    guides?: { guidance?: string; distance?: number }[];
 };
 
 type Point = [longitude: number, latitude: number];
@@ -47,6 +51,7 @@ export default function DrivingRouteMap({ sections, destination, mapPanel }: Dri
     const { t } = useLanguage();
     const startTitle = t("startMarker");
     const endTitle = t("endMarker");
+    const bindMap = useContext(RouteMapContext);
     const mapRef = useRef<HTMLDivElement>(null);
     const paths = useMemo(() => getRoadPaths(sections ?? []), [sections]);
 
@@ -65,28 +70,31 @@ export default function DrivingRouteMap({ sections, destination, mapPanel }: Dri
         const destination = lastLine[lastLine.length - 1];
         const map = new kakao.maps.Map(container, { center: origin, level: 4 });
         const overlays = [
-            ...lines.map(path => new kakao.maps.Polyline({
-                map, path, strokeColor: "#2563eb", strokeWeight: 6, strokeOpacity: 0.9,
-            })),
-            new kakao.maps.Marker({ map, position: origin, title: startTitle }),
-            new kakao.maps.Marker({ map, position: destination, title: endTitle }),
+            ...lines.flatMap(path => routeLines(map, path, routeColors.driving)),
+            routePin(map, origin, startTitle),
+            routePin(map, destination, endTitle, true),
         ];
         map.setBounds(bounds);
+        const unbind = bindMap?.(map);
         const stopObserving = observeRouteMapSize(container, map, () => map.setBounds(bounds));
 
         return () => {
+            unbind?.();
             stopObserving();
             overlays.forEach(overlay => overlay.setMap(null));
             container.replaceChildren();
         };
-    }, [paths, mapPanel, startTitle, endTitle]);
+    }, [paths, mapPanel, startTitle, endTitle, bindMap]);
 
     if (!paths.length) return <>
         <p>{t("noDrivePath")}</p>
         {createPortal(<RouteOverview point={destination} />, mapPanel)}
     </>;
     return createPortal(
-        <div ref={mapRef} aria-label={t("driveMap")} className="route-map-canvas" />,
+        <figure className="route-map-figure">
+            <div ref={mapRef} aria-label={t("driveMap")} className="route-map-canvas" />
+            <figcaption><RouteLegend modes={["driving"]} /></figcaption>
+        </figure>,
         mapPanel
     );
 }

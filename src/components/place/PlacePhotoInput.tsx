@@ -13,7 +13,12 @@ function savedFileName(url: string) {
     }
 }
 
-function PhotoRow({ photo, isSaving, onOpen, onRemove }: {
+function PhotoRow({
+    photo,
+    isSaving,
+    onOpen,
+    onRemove,
+}: {
     photo: string | File;
     isSaving: boolean;
     onOpen: (preview: Preview) => void;
@@ -36,21 +41,36 @@ function PhotoRow({ photo, isSaving, onOpen, onRemove }: {
         ? `‘${name}’ 사진을 삭제할까요? 장소 수정을 저장하면 반영돼요.`
         : `‘${name}’ 사진을 업로드 목록에서 뺄까요?`;
 
-    return <li className="place-photo-row">
-        <button type="button" className="place-photo-open" aria-label={`${name} 크게 보기`}
-            disabled={isSaving || (saved && !photo)}
-            onClick={() => {
-                const url = saved ? photo : thumbnail.current?.src;
-                if (url) onOpen({ url, name });
-            }}>
-            {(!saved || photo) && (
-                <img ref={thumbnail} src={saved ? photo : undefined} alt="" width="48" height="48" />
-            )}
-            <span>{name}</span>
-        </button>
-        <button type="button" className="place-photo-remove" aria-label={`${name} 삭제`}
-            disabled={isSaving} onClick={() => { if (window.confirm(prompt)) onRemove(); }}>×</button>
-    </li>;
+    return (
+        <li className="place-photo-row">
+            <button
+                type="button"
+                className="place-photo-open"
+                aria-label={`${name} 크게 보기`}
+                disabled={isSaving || (saved && !photo)}
+                onClick={() => {
+                    const url = saved ? photo : thumbnail.current?.src;
+                    if (url) onOpen({ url, name });
+                }}
+            >
+                {(!saved || photo) && (
+                    <img ref={thumbnail} src={saved ? photo : undefined} alt="" width="48" height="48" />
+                )}
+                <span>{name}</span>
+            </button>
+            <button
+                type="button"
+                className="place-photo-remove"
+                aria-label={`${name} 삭제`}
+                disabled={isSaving}
+                onClick={() => {
+                    if (window.confirm(prompt)) onRemove();
+                }}
+            >
+                ×
+            </button>
+        </li>
+    );
 }
 
 export default function PlacePhotoInput({ photos, isSaving }: { photos: string[]; isSaving: boolean }) {
@@ -74,37 +94,88 @@ export default function PlacePhotoInput({ photos, isSaving }: { photos: string[]
         setSelected(remainingFiles);
     }
 
-    return <>
-        <p><label>
-            장소 사진 (JPG 또는 PNG)
-            <input ref={input} type="file" name="photo" accept={placePhotoAccept} multiple disabled={isSaving}
-                onChange={event => setSelected(Array.from(event.target.files ?? [], file => ({ id: crypto.randomUUID(), file })))} />
-        </label></p>
-        {remaining.length > 0 && <div className="place-photo-files">
-            <p>저장된 사진 ({remaining.length}장)</p>
-            <ul>{remaining.map(url =>
-                <PhotoRow key={url} photo={url} isSaving={isSaving} onOpen={openPreview}
-                    onRemove={() => setRemovedUrls(current => [...current, url])} />
-            )}</ul>
-        </div>}
-        {removedUrls.map(url => <input key={url} type="hidden" name="remove_photo_url" value={url} />)}
-        {removedUrls.length > 0 && <p role="status">수정을 저장하면 사진 {removedUrls.length}장이 삭제돼요.</p>}
-        {selected.length > 0 && <div className="place-photo-files">
-            <p>새로 선택한 사진 ({selected.length}장)</p>
-            <ul>{selected.map(({ id, file }) =>
-                <PhotoRow key={id} photo={file} isSaving={isSaving} onOpen={openPreview}
-                    onRemove={() => removeSelected(id)} />
-            )}</ul>
-        </div>}
-        <dialog ref={dialog} className="place-photo-dialog" aria-label="사진 미리보기"
-            onClose={() => setPreview(null)}
-            onClick={event => { if (event.target === dialog.current) dialog.current?.close(); }}>
-            {preview && <div>
-                <header><span>{preview.name}</span>
-                    <button type="button" onClick={() => dialog.current?.close()}>닫기</button>
-                </header>
-                <img src={preview.url} alt={preview.name} />
-            </div>}
-        </dialog>
-    </>;
+    return (
+        <>
+            <p>
+                <label>
+                    장소 사진 (JPG 또는 PNG)
+                    <input
+                        ref={input}
+                        type="file"
+                        name="photo"
+                        accept={placePhotoAccept}
+                        multiple
+                        disabled={isSaving}
+                        onChange={event =>
+                            setSelected(
+                                Array.from(event.target.files ?? [], file => ({
+                                    id: crypto.randomUUID(),
+                                    file,
+                                })),
+                            )
+                        }
+                    />
+                </label>
+            </p>
+            {remaining.length > 0 && (
+                <div className="place-photo-files">
+                    <p>저장된 사진 ({remaining.length}장)</p>
+                    <ul>
+                        {remaining.map(url => (
+                            <PhotoRow
+                                key={url}
+                                photo={url}
+                                isSaving={isSaving}
+                                onOpen={openPreview}
+                                onRemove={() => setRemovedUrls(current => [...current, url])}
+                            />
+                        ))}
+                    </ul>
+                </div>
+            )}
+            {removedUrls.map(url => (
+                <input key={url} type="hidden" name="remove_photo_url" value={url} />
+            ))}
+            {removedUrls.length > 0 && (
+                <p role="status">수정을 저장하면 사진 {removedUrls.length}장이 삭제돼요.</p>
+            )}
+            {selected.length > 0 && (
+                <div className="place-photo-files">
+                    <p>새로 선택한 사진 ({selected.length}장)</p>
+                    <ul>
+                        {selected.map(({ id, file }) => (
+                            <PhotoRow
+                                key={id}
+                                photo={file}
+                                isSaving={isSaving}
+                                onOpen={openPreview}
+                                onRemove={() => removeSelected(id)}
+                            />
+                        ))}
+                    </ul>
+                </div>
+            )}
+            <dialog
+                ref={dialog}
+                className="place-photo-dialog"
+                aria-label="사진 미리보기"
+                onClose={() => setPreview(null)}
+                onClick={event => {
+                    if (event.target === dialog.current) dialog.current?.close();
+                }}
+            >
+                {preview && (
+                    <div>
+                        <header>
+                            <span>{preview.name}</span>
+                            <button type="button" onClick={() => dialog.current?.close()}>
+                                닫기
+                            </button>
+                        </header>
+                        <img src={preview.url} alt={preview.name} />
+                    </div>
+                )}
+            </dialog>
+        </>
+    );
 }

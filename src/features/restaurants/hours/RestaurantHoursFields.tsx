@@ -13,7 +13,7 @@ function draftFromDay(day: DayHours | undefined) {
     return {
         status: is24HourDay(day) ? "allDay" : day ? (day.closed ? "closed" : "open") : "unregistered",
         open: times?.open ?? "",
-        close: is24HourDay(day) ? "" : times?.close ?? "",
+        close: is24HourDay(day) ? "" : (times?.close ?? ""),
         break_start: times?.break_start ?? "",
         break_end: times?.break_end ?? "",
         last_order: times?.last_order ?? "",
@@ -71,7 +71,9 @@ function DayHoursRow({ weekday, label, draft, compact, onChange, onCopy }: DayHo
         <details
             className="hours-editor-day"
             open={compact ? undefined : true}
-            onInvalidCapture={(event) => { event.currentTarget.open = true; }}
+            onInvalidCapture={(event) => {
+                event.currentTarget.open = true;
+            }}
         >
             <summary hidden={!compact}>
                 <strong>{label}</strong>
@@ -112,7 +114,9 @@ function DayHoursRow({ weekday, label, draft, compact, onChange, onCopy }: DayHo
                         type="time"
                         name={`hours_${weekday}_close`}
                         value={end}
-                        ref={input => { input?.setCustomValidity(hoursRangeError(draft)); }}
+                        ref={(input) => {
+                            input?.setCustomValidity(hoursRangeError(draft));
+                        }}
                         onChange={(event) => onChange({ ...draft, close: event.currentTarget.value })}
                         disabled={allDay}
                         required={!allDay}
@@ -124,7 +128,9 @@ function DayHoursRow({ weekday, label, draft, compact, onChange, onCopy }: DayHo
                         type="time"
                         name={`hours_${weekday}_break_start`}
                         value={draft.break_start}
-                        onChange={(event) => onChange({ ...draft, break_start: event.currentTarget.value })}
+                        onChange={(event) =>
+                            onChange({ ...draft, break_start: event.currentTarget.value })
+                        }
                     />
                 </label>
 
@@ -134,7 +140,9 @@ function DayHoursRow({ weekday, label, draft, compact, onChange, onCopy }: DayHo
                         type="time"
                         name={`hours_${weekday}_break_end`}
                         value={draft.break_end}
-                        onChange={(event) => onChange({ ...draft, break_end: event.currentTarget.value })}
+                        onChange={(event) =>
+                            onChange({ ...draft, break_end: event.currentTarget.value })
+                        }
                     />
                 </label>
 
@@ -144,13 +152,13 @@ function DayHoursRow({ weekday, label, draft, compact, onChange, onCopy }: DayHo
                         type="time"
                         name={`hours_${weekday}_last_order`}
                         value={draft.last_order}
-                        onChange={(event) => onChange({ ...draft, last_order: event.currentTarget.value })}
+                        onChange={(event) =>
+                            onChange({ ...draft, last_order: event.currentTarget.value })
+                        }
                     />
                 </label>
             </fieldset>
-            {isOpen && (
-                <CopyDayHours source={weekday} onApply={onCopy} inputHint={copyHint(draft)} />
-            )}
+            {isOpen && <CopyDayHours source={weekday} onApply={onCopy} inputHint={copyHint(draft)} />}
         </details>
     );
 }
@@ -160,7 +168,7 @@ export default function RestaurantHoursFields({ hours, disabled }: Props) {
     const [edits, setEdits] = useState<Partial<Record<Weekday, DayDraft>>>({});
 
     function copyDay(source: Weekday, targets: Weekday[]) {
-        setEdits(previous => {
+        setEdits((previous) => {
             const draft = previous[source] ?? draftFromDay(hours?.[source]);
             const next = { ...previous };
             for (const target of targets) next[target] = { ...draft };
@@ -168,7 +176,10 @@ export default function RestaurantHoursFields({ hours, disabled }: Props) {
         });
     }
     return (
-        <fieldset className={compact ? "full-field hours-editor-mobile" : "full-field"} disabled={disabled}>
+        <fieldset
+            className={compact ? "full-field hours-editor-mobile" : "full-field"}
+            disabled={disabled}
+        >
             <legend>요일별 영업시간</legend>
 
             {/* {weekdays.map(({ key, label }) => (
@@ -191,8 +202,8 @@ export default function RestaurantHoursFields({ hours, disabled }: Props) {
                     label={label}
                     draft={edits[key] ?? draftFromDay(hours?.[key])}
                     compact={compact}
-                    onChange={draft => setEdits(previous => ({ ...previous, [key]: draft }))}
-                    onCopy={targets => copyDay(key, targets)}
+                    onChange={(draft) => setEdits((previous) => ({ ...previous, [key]: draft }))}
+                    onCopy={(targets) => copyDay(key, targets)}
                 />
             ))}
             <ClosureRuleFields rules={hours?.closures} />

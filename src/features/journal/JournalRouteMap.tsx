@@ -1,8 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { observeRouteMapSize } from "../routes/map/observeRouteMapSize";
+import { continuousStep } from "../routes/walking/walkingGps";
 import { useLanguage } from "../../i18n/useLanguage";
 
-export type VisitStop = { lat: number; lng: number; name?: string; address?: string; customName?: boolean; memo?: string };
+export type VisitStop = {
+    lat: number;
+    lng: number;
+    name?: string;
+    timestamp?: number;
+    address?: string;
+    customName?: boolean;
+    memo?: string;
+};
 
 type Props = {
     stops: VisitStop[];
@@ -11,12 +20,7 @@ type Props = {
     isGpsTrack?: boolean;
 };
 
-export default function JournalRouteMap({ 
-    stops, 
-    focusStop, 
-    onAdd, 
-    isGpsTrack = false 
-}: Props) {
+export default function JournalRouteMap({ stops, focusStop, onAdd, isGpsTrack = false }: Props) {
     const { t } = useLanguage();
     const container = useRef<HTMLDivElement>(null);
     const initialStops = useRef(stops);
@@ -34,7 +38,7 @@ export default function JournalRouteMap({
             const instance = new maps.Map(element, {
                 center: points[0] ?? new maps.LatLng(37.5665, 126.978),
                 level: points.length ? 4 : 7,
-                keyboardShortcuts: true
+                keyboardShortcuts: true,
             });
             if (points.length > 1) {
                 const bounds = new maps.LatLngBounds();
@@ -69,25 +73,42 @@ export default function JournalRouteMap({
     useEffect(() => {
         if (!map || !maps) return;
         const path = stops.map(stop => new maps.LatLng(stop.lat, stop.lng));
-        const line = path.length > 1 ? new maps.Polyline({
-            map, path, strokeWeight: 4, strokeColor: "#5944a4", strokeOpacity: 0.85
-        }) : null;
+        const sections: kakao.maps.LatLng[][] = [[]];
+        path.forEach((point, index) => {
+            const a = stops[index - 1];
+            const b = stops[index];
+            if (isGpsTrack && a?.timestamp != null && b.timestamp != null &&
+                !continuousStep({ ...a, timestamp: a.timestamp }, { ...b, timestamp: b.timestamp })) {
+                sections.push([]);
+            }
+            sections.at(-1)!.push(point);
+        });
+        const lines = sections.filter(section => section.length > 1).map(section =>
+            new maps.Polyline({ map, path: section, strokeWeight: 4, strokeColor: "#0054d8", strokeOpacity: 0.9 })
+        );
 
         // const pins = path.map((position, index) => {
         const pinPositions = isGpsTrack && path.length > 1 ? [] : path;
         const pins = pinPositions.map((position, index) => {
-        const badge = document.createElement("span");
+            const badge = document.createElement("span");
             badge.className = "journal-map-pin";
             badge.textContent = String(index + 1);
             return new maps.CustomOverlay({ map, position, content: badge, yAnchor: 0.5 });
         });
         return () => {
-            line?.setMap(null);
+            lines.forEach(line => line.setMap(null));
             pins.forEach(pin => pin.setMap(null));
         };
     }, [map, maps, stops, isGpsTrack]);
 
     if (!maps) return <p role="status">{t("journalMapUnavailable")}</p>;
     // return <div ref={container} className="journal-route-map" tabIndex={0} aria-label={t("journalMapLabel")}/>;
-    return <div ref={container} className="journal-route-map" tabIndex={0} aria-label={isGpsTrack ? "GPS" : t("journalMapLabel")}/>;
+    return (
+        <div
+            ref={container}
+            className="journal-route-map"
+            tabIndex={0}
+            aria-label={isGpsTrack ? "GPS" : t("journalMapLabel")}
+        />
+    );
 }

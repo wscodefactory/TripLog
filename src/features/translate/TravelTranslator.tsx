@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { Icon } from "../../components/ui/Icons";
 import { useLanguage } from "../../i18n/useLanguage";
 import { translatorTranslations } from "../../i18n/translatorTranslations";
 import type { Language } from "../../i18n/translations";
@@ -19,11 +20,19 @@ function getErrorKey(status: number, code: unknown): TranslatorKey {
 export default function TravelTranslator() {
     const { language, t } = useLanguage();
     const [text, setText] = useState("");
+    const input = useRef<HTMLTextAreaElement>(null);
     const [target, setTarget] = useState<Language>("en");
     const [translation, setTranslation] = useState("");
     const [error, setError] = useState<TranslatorKey | null>(null);
     const [loading, setLoading] = useState(false);
     const [copyMessage, setCopyMessage] = useState<TranslatorKey | null>(null);
+
+    function changeText(value: string) {
+        setText(value);
+        setTranslation("");
+        setCopyMessage(null);
+        setError(null);
+    }
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -70,19 +79,23 @@ export default function TravelTranslator() {
     return (
         <>
             <div className="page-heading">
+                <small className="kicker">{t("translatorTitle")}</small>
                 <h1>{t("travelTranslator")}</h1>
+                <p>{t("translatorDescription")}</p>
             </div>
 
-            <form className="panel journal-form" onSubmit={handleSubmit}>
+            <form className="panel journal-form translator-form" onSubmit={handleSubmit}>
                 <label>
                     {t("translatorInput")}
                     <textarea
+                        ref={input}
                         value={text}
-                        onChange={event => {
-                            setText(event.target.value);
-                            setTranslation("");
-                            setCopyMessage(null);
-                            setError(null);
+                        onChange={event => changeText(event.target.value)}
+                        onKeyDown={event => {
+                            if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !event.nativeEvent.isComposing) {
+                                event.preventDefault();
+                                event.currentTarget.form?.requestSubmit();
+                            }
                         }}
                         placeholder={t("translatorExample")}
                         maxLength={1000}
@@ -92,6 +105,13 @@ export default function TravelTranslator() {
                     />
                 </label>
 
+                <div className="translator-tools">
+                    <button type="button" className="reset-link" disabled={loading || !text}
+                        onClick={() => { changeText(""); input.current?.focus(); }}>
+                        <Icon name="close" size={15} /> {t("clearText")}
+                    </button>
+                    <span>{text.length} / 1000</span>
+                </div>
                 <label>
                     {t("translatorTarget")}
                     <select
@@ -115,6 +135,7 @@ export default function TravelTranslator() {
                     className="primary"
                     disabled={loading || !text.trim()}
                 >
+                    <Icon name="translate" size={18} />
                     {t(loading ? "translatorLoading" : "translatorSubmit")}
                 </button>
             </form>
@@ -127,7 +148,7 @@ export default function TravelTranslator() {
             ) : error && <p role="alert">{t(error)}</p>}
             <div aria-live="polite">
                 {translation && (
-                    <section className="panel">
+                    <section className="panel translation-result">
                         <h2>{t("translatorResult")}</h2>
                         <p lang={target} style={{ whiteSpace: "pre-wrap" }}>
                             {translation}

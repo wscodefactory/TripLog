@@ -11,7 +11,7 @@ type PlaceFavoriteButtonProps = {
     endpoint: string;
     token: string;
     isFavorite: boolean;
-    onChanged: () => void;
+    onChanged: (createdAt: string) => void;
 };
 
 export default function PlaceFavoriteButton({
@@ -52,7 +52,8 @@ export default function PlaceFavoriteButton({
                 return;
             }
 
-            onChanged();
+            const saved = isFavorite ? null : await response.json();
+            onChanged(saved?.created_at ?? "");
         } catch {
             setError("favoriteFailed");
         } finally {
@@ -62,10 +63,21 @@ export default function PlaceFavoriteButton({
 
     return (
         <>
-            <button type="button" onClick={handleClick} disabled={isSaving}
+            <button
+                type="button"
+                onClick={handleClick}
+                disabled={isSaving}
                 className={label ? "heart-button" : undefined}
-                aria-label={label ? t("savePlaceLabel").replace("{place}", () => label) : undefined} aria-pressed={isFavorite}>
-                {label ? <Icon name="heart" size={18}/> : t(isSaving ? "working" : isFavorite ? "unsave" : "saveFavorite")}
+                aria-label={label ? t(isFavorite ? "removeSavedPlace" : "savePlaceLabel", { place: label }) : undefined}
+                title={label ? t(isFavorite ? "unsave" : "savePlace") : undefined}
+                aria-busy={isSaving}
+                aria-pressed={isFavorite}
+            >
+                {label ? (
+                    <Icon name="heart" size={18} />
+                ) : (
+                    t(isSaving ? "working" : isFavorite ? "unsave" : "saveFavorite")
+                )}
                 {label && showCaption && t(isFavorite ? "placeSaved" : "savePlace")}
             </button>
             {error && <p role="alert">{t(error)}</p>}

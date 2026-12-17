@@ -58,16 +58,19 @@ export default function SignUpForm() {
                 body: JSON.stringify({ email, password, nickname }),
             });
 
-            const result: { code?: string; confirmationRequired?: boolean; message?: string } = await response.json();
+            const result: { code?: string; confirmationRequired?: boolean; message?: string } =
+                await response.json();
 
             if (!response.ok) {
                 if (result.code === "nickname_required") {
                     setMessage("nicknameRequired");
                 } else {
-                    setMessage(authErrorMessage(
-                        { code: result.code, status: response.status },
-                        "authSignUpFailed"
-                    ));
+                    setMessage(
+                        authErrorMessage(
+                            { code: result.code, status: response.status },
+                            "authSignUpFailed",
+                        ),
+                    );
                 }
                 return;
             }
@@ -92,7 +95,13 @@ export default function SignUpForm() {
             <p>
                 <label>
                     {t("nickname")}
-                    <input name="nickname" type="text" autoComplete="nickname" placeholder={t("chooseNickname")} required />
+                    <input
+                        name="nickname"
+                        type="text"
+                        autoComplete="nickname"
+                        placeholder={t("chooseNickname")}
+                        required
+                    />
                 </label>
             </p>
             <p>

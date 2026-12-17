@@ -1,0 +1,353 @@
+/* 관리 화면에 포함된 상세 보기는 기존 레이아웃을 유지해요. */
+.attraction-detail[data-standalone="true"] .detail-breadcrumb {
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+.destination-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(300px, 26vw, 410px);
+  margin-bottom: 24px;
+  padding: 96px clamp(24px, 3vw, 52px) 36px;
+  color: white;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--banner-gradient);
+}
+.destination-hero .place-photo-gallery,
+.destination-hero .review-cover,
+.destination-hero .place-photo-gallery::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+}
+.destination-hero .place-photo-gallery::after {
+  content: "";
+  background: linear-gradient(100deg, #201d8ceb, #1855be99 39%, #00bfdb0a 85%),
+              linear-gradient(0deg, #091d52b8, transparent 70%);
+  pointer-events: none;
+}
+.destination-hero .place-photo-gallery button,
+.destination-hero .gallery-playback,
+.destination-hero .detail-title {
+  z-index: 1;
+}
+.destination-hero .detail-title {
+  max-width: 79%;
+  min-width: 0;
+}
+.destination-hero .detail-title > div:first-child {
+  min-width: 0;
+}
+.destination-hero .kicker, .destination-hero .detail-title p, .destination-hero .detail-rating-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: white;
+}
+.destination-hero .kicker {
+  color: var(--highlight);
+  letter-spacing: .06em;
+  font-size: 13px;
+}
+.destination-hero h1 {
+  margin: 10px 0;
+  font-size: clamp(34px, 3.4vw, 54px);
+}
+.destination-hero .detail-title p {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.destination-hero .detail-rating-link {
+  background: #122c735e;
+  border: 1px solid #ffffff61;
+  border-radius: 24px;
+  padding: 7px 13px;
+  font-size: 13px;
+  margin-top: 18px;
+}
+.destination-hero .detail-rating-link strong {
+  color: white;
+}
+.destination-hero .detail-rating-link svg {
+  color: #ffcd71;
+}
+.destination-save {
+  position: absolute;
+  right: 22px;
+  top: 20px;
+  text-align: right;
+}
+.destination-save [role="alert"] {
+  background: white;
+  padding: 6px;
+  border-radius: 8px;
+  max-width: 220px;
+}
+.destination-hero .destination-save .heart-button {
+  height: 42px;
+  min-width: 42px;
+  border-radius: 22px;
+  border: 0;
+  box-shadow: 0 3px 10px #16255624;
+}
+.destination-hero .gallery-expand {
+  position: absolute;
+  bottom: 24px;
+  right: 22px;
+  display: flex;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid #ffffff69;
+  border-radius: 22px;
+  background: #122c73b8;
+  font-size: 13px;
+}
+.destination-hero .gallery-playback {
+  top: 22px;
+  left: 22px;
+  bottom: auto;
+  right: auto;
+}
+.destination-hero .gallery-arrow {
+  z-index: 2;
+}
+.destination-hero:has(.gallery-playback) .detail-title {
+  margin-left: 35px;
+}
+body:has(.photo-viewer[open]) {
+  overflow: hidden;
+}
+.photo-viewer {
+  color: white;
+  background: transparent;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 60px 12px;
+  border: 0;
+}
+.photo-viewer::backdrop {
+  background: #081432ef;
+}
+.photo-viewer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.photo-viewer .viewer-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  background: #ffffff21;
+  border-radius: 50%;
+}
+.photo-viewer p {
+  text-align: center;
+  padding: 10px;
+}
+.attraction-detail[data-standalone="true"] .detail-columns {
+  grid-template-columns: minmax(0, 2fr) minmax(270px, 1fr);
+  gap: 22px;
+}
+.attraction-detail[data-standalone="true"] :is(.detail-main, .visit-info) {
+  background: white;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 20px #16255606;
+}
+.attraction-detail[data-standalone="true"] .detail-tabs {
+  margin: 10px;
+  gap: 4px;
+  flex-wrap: nowrap;
+  border: 0;
+  scroll-margin-top: 20px;
+}
+.attraction-detail[data-standalone="true"] .detail-tabs button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 13px 4px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.attraction-detail[data-standalone="true"] .detail-tabs button:is(:hover, [aria-pressed="true"]) {
+  background: var(--tint);
+  color: var(--accent);
+}
+.attraction-detail[data-standalone="true"] .detail-tabs button[aria-pressed="true"] {
+  color: white;
+  background: var(--action-gradient);
+  box-shadow: 0 4px 10px #2937b527;
+}
+.attraction-detail[data-standalone="true"] .detail-tab-content {
+  border-top: 1px solid var(--line);
+  padding: clamp(18px, 2.1vw, 34px);
+  overflow-wrap: anywhere;
+}
+.attraction-detail[data-standalone="true"] .detail-intro p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #354974;
+  white-space: pre-line;
+}
+.attraction-detail[data-standalone="true"] .visit-info h3 {
+  font-size: 19px;
+}
+.attraction-detail[data-standalone="true"] .visit-info dl svg {
+  box-sizing: content-box;
+  background: var(--tint);
+  padding: 6px;
+  border-radius: 9px;
+}
+.attraction-detail[data-standalone="true"] .visit-info dl > div {
+  grid-template-columns: 28px 1fr;
+}
+.attraction-detail[data-standalone="true"] .visit-info dd {
+  font-size: 14px;
+}
+.related-places {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.related-places > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.related-places a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 14px;
+  border-radius: 14px;
+  min-height: 128px;
+  color: white;
+  background: var(--deep);
+}
+.related-places img, .related-places a::after {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.related-places a::after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(transparent 14%, #0d2055e6);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .destination-hero .review-cover {
+    animation: panorama 1.2s ease-out;
+  }
+  .destination-hero .detail-title, .detail-tab-content, .photo-viewer[open] {
+    animation: arrive .26s ease-out;
+  }
+  .related-places img {
+    transition: transform .35s;
+  }
+  .related-places a:hover img {
+    transform: scale(1.08);
+  }
+}
+@media (max-width: 1040px) {
+  .attraction-detail[data-standalone="true"] .detail-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .destination-hero {
+    min-height: 300px;
+    padding: 98px 18px 21px;
+    border-radius: 18px;
+    margin-bottom: 14px;
+  }
+  .destination-hero .detail-title {
+    max-width: 100%;
+  }
+  .destination-hero:has(.gallery-playback) .detail-title {
+    margin-left: 0;
+    padding-top: 24px;
+  }
+  .destination-hero .gallery-playback {
+    top: 12px;
+    left: 12px;
+  }
+  .destination-hero .gallery-expand {
+    right: 12px;
+    bottom: 19px;
+    padding: 9px;
+    font-size: 12px;
+  }
+  .destination-hero .gallery-arrow {
+    top: 86px;
+    width: 38px;
+    height: 38px;
+  }
+  .photo-viewer .gallery-arrow {
+    top: 50%;
+  }
+  .destination-hero .detail-title p {
+    font-size: 13px;
+  }
+  .destination-hero .destination-save {
+    right: 12px;
+    top: 12px;
+  }
+  .destination-hero .detail-rating-link {
+    min-height: 37px;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .destination-hero .detail-title > div:first-child {
+    min-width: 100%;
+    padding-bottom: 0;
+  }
+  .destination-hero .detail-title:not(:has(.detail-rating-link)) {
+    padding-bottom: 48px;
+  }
+  .attraction-detail[data-standalone="true"] .detail-tabs {
+    margin: 6px;
+    gap: 2px;
+  }
+  .attraction-detail[data-standalone="true"] .detail-tabs button {
+    font-size: 12px;
+    flex-direction: column;
+    padding: 9px 1px;
+    position: relative;
+  }
+  .attraction-detail[data-standalone="true"] .detail-tabs span {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+  }
+  .related-places > div {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .related-places a {
+    min-width: 44%;
+    scroll-snap-align: start;
+  }
+}

@@ -2,15 +2,13 @@ import { useState } from "react";
 import "../../style/admin/management.css";
 import AttractionPage from "../attractions/AttractionPage";
 import RestaurantList from "../restaurants/RestaurantList";
-import PlaceCategorySelector, {
-    type PlaceCategory,
-} from "../../components/place/PlaceCategorySelector";
+import PlaceCategorySelector, { type PlaceCategory } from "../../components/place/PlaceCategorySelector";
 
 export default function Management() {
     const [category, setCategory] = useState<PlaceCategory>(() =>
         sessionStorage.getItem("triplog-place-category") === "restaurants"
             ? "restaurants"
-            : "attractions"
+            : "attractions",
     );
     return (
         <>

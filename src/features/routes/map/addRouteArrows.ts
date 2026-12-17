@@ -4,7 +4,7 @@ export function addRouteArrows(
 ) {
     const arrows: { overlay: kakao.maps.CustomOverlay; icon: HTMLElement; position: number }[] = [];
     let walkedPosition = 0;
-    const spacing = 16; 
+    const spacing = 34;
 
     function clearArrows() {
         for (const { overlay } of arrows) {

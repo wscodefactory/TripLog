@@ -1,7 +1,6 @@
-import { turnTextKeys } from "./walkingTurns";
+import { turnTextKeys, type WalkingTurn } from "./walkingTurns";
 import { useLanguage } from "../../../i18n/useLanguage";
 import { formatWalkingDistance } from "./walkingNavigation";
-import type { WalkingTurn } from "./walkingTurns";
 
 type Props = {
     title: string;
@@ -20,7 +19,7 @@ export default function WalkingTurnList({ title, turns, remainingMeters }: Props
                         <li key={turn.remainingMeters}>
                             {t("turnIn", {
                                 distance: formatWalkingDistance(
-                                    Math.max(0, remainingMeters - turn.remainingMeters)
+                                    Math.max(0, remainingMeters - turn.remainingMeters),
                                 ),
                                 turn: t(turnTextKeys[turn.direction]),
                             })}

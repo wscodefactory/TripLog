@@ -3,7 +3,9 @@ import { updatePlace } from "./updatePlace.js";
 import { searchCatalog, withShortRegion } from "./catalogRegions.js";
 
 // const attractionColumns = "id, name, address, region, category, phone, description, image_url, latitude, longitude, created_at";
-const attractionColumns = "id, name, address, region, category, phone, description, opening_hours, closed_days, image_url, image_urls, latitude, longitude, created_at";
+const attractionColumns =
+    "id, name, address, region, category, phone, description, opening_hours, closed_days, " +
+    "image_url, image_urls, latitude, longitude, created_at";
 
 export async function findAllAttractions(ids) {
     const query = supabase
@@ -39,16 +41,20 @@ export async function findAttractionById(id) {
 export async function insertAttraction(attraction, token) {
     const client = getUserClient(token);
 
-    return await client
-        .from("attractions")
-        .insert(attraction)
-        .select(attractionColumns)
-        .single();
+    return await client.from("attractions").insert(attraction).select(attractionColumns).single();
 }
 
 export async function updateAttractionById(id, attraction, token, previousUrl, previousUrls) {
     const client = getUserClient(token);
-    const result = await updatePlace(client, "attractions", attractionColumns, id, attraction, previousUrl, previousUrls);
+    const result = await updatePlace(
+        client,
+        "attractions",
+        attractionColumns,
+        id,
+        attraction,
+        previousUrl,
+        previousUrls,
+    );
     return result.data ? { ...result, data: withShortRegion(result.data) } : result;
 }
 

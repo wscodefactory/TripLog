@@ -44,6 +44,14 @@ const catalogTabs = [
 ] as const;
 
 const pageSize = 24;
+const koreanNames = new Intl.Collator("ko", { numeric: true, ignorePunctuation: true });
+
+function compareKoreanNames(a: Place, b: Place) {
+    // 괄호 등은 건너뛰고, 한글로 시작하는 장소를 숫자·영문 이름보다 먼저 보여 줘요.
+    const startsWithHangul = /^[^가-힣a-zA-Z0-9]*[가-힣]/;
+    return Number(startsWithHangul.test(b.name)) - Number(startsWithHangul.test(a.name))
+        || koreanNames.compare(a.name, b.name);
+}
 
 function homePreview(places: CatalogPlace[]) {
     const attractions = places.filter(p => p.kind === "attractions");
@@ -70,7 +78,8 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
     const category = params.get("category") || "";
     const subcategory = categoryOptions && !categoryOptions.includes(category) ? "" : category;
     const [previewIndex, setPreviewIndex] = useState(0);
-    const sort = params.get("sort") || "";
+    const defaultSort = isCatalog && language === "ko" ? "name" : "";
+    const sort = params.get("sort") || defaultSort;
     const [feedback, setFeedback] = useState<{ place: string; removed: boolean } | null>(null);
     useEffect(() => {
         if (!feedback) return;
@@ -80,9 +89,9 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
 
     const rated = (isCatalog || isSavedPage) && params.get("rating") === "4";
     const photos = (isCatalog || isSavedPage) && params.get("photos") === "1";
-    const options = { saved: isSavedPage, sort, rated, photos };
+    const options = { saved: isSavedPage, sort: sort === defaultSort ? "" : sort, rated, photos };
     const resetLink = catalogLink(kind, "", "", "", { saved: isSavedPage });
-    const hasFilters = Boolean(region || subcategory || query || sort || rated || photos);
+    const hasFilters = Boolean(region || subcategory || query || options.sort || rated || photos);
     const applied = [
         { label: query, href: catalogLink(kind, "", region, subcategory, options) },
         { label: region && filterOptionLabel(region, language), href: catalogLink(kind, query, "", subcategory, options) },
@@ -168,11 +177,14 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
     if (isSavedPage && !sort) {
         candidates.sort((a, b) => (saved.get(placeKey(b)) ?? 0) - (saved.get(placeKey(a)) ?? 0));
     }
-    const byName = (a: Place, b: Place) => a.name.localeCompare(b.name, language);
+    const byName = language === "ko" ? compareKoreanNames
+        : (a: Place, b: Place) => a.name.localeCompare(b.name, language);
     const byReviews = (a: CatalogPlace, b: CatalogPlace) => b.review_count - a.review_count;
     const byRating = (a: CatalogPlace, b: CatalogPlace) =>
         (b.average_rating ?? -1) - (a.average_rating ?? -1);
-    // 이름순은 번역을 적용한 뒤 정렬해요.
+    // 한국어는 페이지를 나누기 전에 원문으로 정렬하고, 다른 언어는 번역 후 정렬해요.
+    const sortTranslatedNames = sort === "name" && language !== "ko";
+    if (sort === "name" && language === "ko") candidates.sort(byName);
     if (sort === "reviews") candidates.sort((a, b) => byReviews(a, b) || byRating(a, b) || byName(a, b));
     if (sort === "rating") candidates.sort((a, b) => byRating(a, b) || byReviews(a, b) || byName(a, b));
 
@@ -188,7 +200,7 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
     const preview = isHomePage ? homePreview(candidates) : [];
     const previewPages = Math.ceil(preview.length / 4);
     const previewPage = previewIndex % (previewPages || 1);
-    const translateAll = (isSavedPage && words.length > 0) || sort === "name";
+    const translateAll = (isSavedPage && words.length > 0) || sortTranslatedNames;
     const visible = isHomePage ? preview.slice(previewPage * 4, previewPage * 4 + 4)
         : translateAll ? candidates : pageItems(candidates);
     const selected = page === "detail" ? candidates[0] : undefined;
@@ -226,12 +238,12 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
     const matching = isSavedPage && words.length
         ? candidates.filter(place => matchesPlaceSearch(place, words) || matchesPlaceSearch(display(place), words))
         : candidates;
-    const ordered = sort === "name" ? matching.map(display).sort(byName) : matching;
+    const ordered = sortTranslatedNames ? matching.map(display).sort(byName) : matching;
     const total = ordered.length;
     const totalPages = Math.ceil(total / pageSize);
     const pageNumber = currentPage(total);
     const filtered = isHomePage ? visible.map(display)
-        : sort === "name" ? pageItems(ordered) : pageItems(ordered).map(display);
+        : sortTranslatedNames ? pageItems(ordered) : pageItems(ordered).map(display);
     const [countPrefix, countSuffix] = t(total === 1 ? "placeCountOne" : "placeCount").split("{count}");
     const pageLink = (page: number) => catalogLink(kind, query, region, subcategory, { ...options, page });
     const ready = groups.every(group => group.status === "ready");
@@ -494,10 +506,11 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
                                 aria-label={t("placeSort")}
                                 value={sort}
                                 onChange={e => {
-                                    window.location.assign(catalogLink(kind, query, region, subcategory, { ...options, sort: e.target.value }));
+                                    const next = e.target.value;
+                                    window.location.assign(catalogLink(kind, query, region, subcategory, { ...options, sort: next === defaultSort ? "" : next }));
                                 }}
                             >
-                                <option value="">{t(isSavedPage ? "recentSavedOrder" : "defaultOrder")}</option>
+                                {!defaultSort && <option value="">{t(isSavedPage ? "recentSavedOrder" : "defaultOrder")}</option>}
                                 <option value="name">{t("nameOrder")}</option>
                                 <option value="reviews">{t("reviewCountOrder")}</option>
                                 <option value="rating">{t("ratingOrder")}</option>

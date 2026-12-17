@@ -5,8 +5,9 @@ import { Icon } from "../../components/ui/Icons";
 import { routeColors } from "./map/routeLines";
 import type { TravelMode } from "./RouteResults";
 
-export default function TripEstimate({ mode, seconds, meters, inProgress, children }: {
+export default function TripEstimate({ mode, seconds, meters, inProgress, children, color }: {
     mode: TravelMode;
+    color?: string;
     seconds: number;
     meters: number;
     inProgress?: boolean;
@@ -26,7 +27,7 @@ export default function TripEstimate({ mode, seconds, meters, inProgress, childr
     const dayChange = Math.floor((arrival.getTime() + 9 * 3600000) / 86400000) - Math.floor((now + 9 * 3600000) / 86400000);
     const distance = meters < 1000 ? Math.round(meters) + " m" :
         (meters / 1000).toLocaleString(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " km";
-    return <div className="trip-estimate" style={{ borderInlineStartColor: routeColors[mode === "transit" ? "bus" : mode] }}>
+    return <div className="trip-estimate" style={{ borderInlineStartColor: color ?? routeColors[mode] }}>
         <strong>
             <span><Icon name="clock" size={18} /> {formatDuration(t, minutes, true)}</span>
             <span>{inProgress ? t("remainingDistance", { distance }) : distance}</span>

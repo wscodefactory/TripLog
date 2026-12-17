@@ -1,39 +1,57 @@
 import { useLanguage } from "../../i18n/useLanguage";
 import { Icon } from "../../components/ui/Icons";
 import { RouteMapContext } from "./map/useMapPin";
-import { useContext, useEffect, useRef } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { useRoutePins } from "./map/useRoutePins";
 import { observeRouteMapSize } from "./map/observeRouteMapSize";
 import type { RoutePoint } from "./RoutePointSearch";
 
-export default function RouteOverview({ point }: { point: RoutePoint | null }) {
+type Props = { start: RoutePoint | null; end: RoutePoint | null };
+
+export default function RouteOverview({ start, end }: Props) {
     const { t } = useLanguage();
     const bindMap = useContext(RouteMapContext);
     const container = useRef<HTMLDivElement>(null);
     const maps = typeof kakao === "undefined" ? undefined : kakao.maps;
+    const [map, setMap] = useState<kakao.maps.Map | null>(null);
+    useRoutePins(map, start, end);
+    const point = end ?? start;
     const pointName = point?.isCurrentLocation ? t("currentLocation") : point?.name;
     useEffect(() => {
         const element = container.current;
         if (!maps || !element) return;
         let disposed = false;
-        let marker: kakao.maps.Marker | undefined;
-        let unbind: (() => void) | undefined;
-        let stopObserving: (() => void) | undefined;
         maps.load(() => {
             if (disposed) return;
-            const center = new maps.LatLng(point?.latitude ?? 37.5665, point?.longitude ?? 126.978);
-            const map = new maps.Map(element, { center, level: point ? 4 : 7 });
-            unbind = bindMap?.(map);
-            if (point) marker = new maps.Marker({ map, position: center, title: pointName });
-            stopObserving = observeRouteMapSize(element, map, () => map.setCenter(center));
+            setMap(new maps.Map(element, { center: new maps.LatLng(37.5665, 126.978), level: 7 }));
         });
         return () => {
             disposed = true;
-            unbind?.();
-            stopObserving?.();
-            marker?.setMap(null);
             element.replaceChildren();
         };
-    }, [maps, point, pointName, bindMap]);
+    }, [maps]);
+
+    useEffect(() => {
+        const element = container.current;
+        if (!map || !maps || !element) return;
+        const unbind = bindMap?.(map);
+        const center = new maps.LatLng(point?.latitude ?? 37.5665, point?.longitude ?? 126.978);
+        let fit = () => map.setCenter(center);
+        if (start && end && (start.latitude !== end.latitude || start.longitude !== end.longitude)) {
+            const bounds = new maps.LatLngBounds();
+            bounds.extend(new maps.LatLng(start.latitude, start.longitude));
+            bounds.extend(center);
+            fit = () => map.setBounds(bounds, 96, 40, 40, 40);
+        } else {
+            map.setLevel(point ? 4 : 7);
+        }
+        fit();
+        const stopObserving = observeRouteMapSize(element, map, fit);
+        return () => {
+            unbind?.();
+            stopObserving();
+        };
+    }, [maps, map, point, start, end, bindMap]);
     return maps ? (
         <div className="route-overview" ref={container} aria-label={t("routeMap")} />
     ) : (

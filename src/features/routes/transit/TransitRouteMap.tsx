@@ -6,19 +6,20 @@ import { observeRouteMapSize } from "../map/observeRouteMapSize";
 import RouteOverview from "../RouteOverview";
 import type { RoutePoint } from "../RoutePointSearch";
 
-import RouteLegend from "../map/RouteLegend";
-import { routeLines, routePin, transitColors } from "../map/routeLines";
+import { LegendItem } from "../map/RouteLegend";
+import { routeLines, routePin } from "../map/routeLines";
+import { transitColor } from "./transitColors";
 
 export type TransitStep = {
     // 기존에는 지도에서 사용할 이동 수단만 받았어요.
     // properties: { type: keyof typeof lineColors };
     properties: {
-        type: keyof typeof transitColors;
+        type: "WALKING" | "BUS" | "SUBWAY";
         guidance: string;
         distance: number;
         time: number;
         stops?: { name: string }[];
-        vehicles?: { name: string }[];
+        vehicles?: { name: string; type?: string }[];
     };
     path?: { points?: [number, number][] } | null;
 };
@@ -34,11 +35,22 @@ type TransitRouteMapProps = {
 
 export default function TransitRouteMap({ steps, focus, onReset, start, end, mapPanel }: TransitRouteMapProps) {
     const { t } = useLanguage();
+    const startLabel = t("startMarker");
+    const endLabel = t("endMarker");
     const startTitle = start.isCurrentLocation ? t("currentLocation") : start.name;
     const endTitle = end.isCurrentLocation ? t("currentLocation") : end.name;
     const bindMap = useContext(RouteMapContext);
     const mapRef = useRef<HTMLDivElement>(null);
-    const hasPath = steps.some((step) => (step.path?.points?.length ?? 0) >= 2);
+    const segments = steps.filter((step, i) =>
+        (focus === null || focus === i) && (step.path?.points?.length ?? 0) >= 2);
+    const hasPath = segments.length > 0;
+    const legend = new Map<string, TransitStep>();
+    for (const step of segments) {
+        const { type, vehicles } = step.properties;
+        const mode = type === "WALKING" ? t("walking") : type === "BUS" ? t("bus") : t("subway");
+        const name = vehicles?.[0]?.name;
+        legend.set(name ? `${mode} ${name}` : mode, step);
+    }
 
     useEffect(() => {
         const container = mapRef.current;
@@ -64,14 +76,19 @@ export default function TransitRouteMap({ steps, focus, onReset, start, end, map
             path.forEach((point) => bounds.extend(point));
 
             const type = step.properties.type;
-            lines.push(...routeLines(map, path, transitColors[type], type === "WALKING", index * 2));
+            lines.push(...routeLines(map, path, transitColor(step), type === "WALKING", index * 2));
         }
 
-        const startMarker = focus === null ? routePin(map, origin, startTitle) : null;
-        const endMarker = focus === null ? routePin(map, destination, endTitle, true) : null;
-        map.setBounds(bounds);
+        // 전체 경로에서 짧은 마지막 구간을 핀이 가리지 않도록 지도 바깥 방향에 표시해요.
+        const middle = (bounds.getNorthEast().getLat() + bounds.getSouthWest().getLat()) / 2;
+        const startSide = start.latitude < middle ? "below" : "above";
+        const endSide = end.latitude < middle ? "below" : "above";
+        const startMarker = focus === null ? routePin(map, origin, startLabel, false, startTitle, startSide) : null;
+        const endMarker = focus === null ? routePin(map, destination, endLabel, true, endTitle, endSide) : null;
+        const fit = () => focus === null ? map.setBounds(bounds, 58, 36, 58, 36) : map.setBounds(bounds);
+        fit();
         const unbind = bindMap?.(map);
-        const stopObserving = observeRouteMapSize(container, map, () => map.setBounds(bounds));
+        const stopObserving = observeRouteMapSize(container, map, fit);
 
         return () => {
             unbind?.();
@@ -81,11 +98,11 @@ export default function TransitRouteMap({ steps, focus, onReset, start, end, map
             endMarker?.setMap(null);
             container.replaceChildren();
         };
-    }, [steps, focus, start, end, hasPath, mapPanel, startTitle, endTitle, bindMap]);
+    }, [steps, focus, start, end, hasPath, mapPanel, startLabel, endLabel, startTitle, endTitle, bindMap]);
 
     if (!hasPath) return <>
         <p>{t("noMapPath")}</p>
-        {createPortal(<RouteOverview point={end} />, mapPanel)}
+        {createPortal(<RouteOverview start={start} end={end} />, mapPanel)}
     </>;
 
     return createPortal(
@@ -94,9 +111,12 @@ export default function TransitRouteMap({ steps, focus, onReset, start, end, map
                 className="route-map-canvas" />
             <figcaption>
                 {focus !== null && <button type="button" className="leg-reset" onClick={onReset}>{t("fullRoute")}</button>}
-                <RouteLegend dashedWalk modes={Array.from(new Set(steps
-                    .filter((step, i) => (focus === null || i === focus) && (step.path?.points?.length ?? 0) >= 2)
-                    .map(step => step.properties.type === "WALKING" ? "walking" : step.properties.type === "BUS" ? "bus" : "subway")))} />
+                <div className="route-legend">
+                    {Array.from(legend, ([label, step]) => (
+                        <LegendItem key={label} label={label} color={transitColor(step)}
+                            dashed={step.properties.type === "WALKING"} />
+                    ))}
+                </div>
             </figcaption>
         </figure>, mapPanel
     );

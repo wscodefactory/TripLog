@@ -2,24 +2,23 @@
 export const routeColors = {
     walking: "#0054d8",
     walked: "#526078",
-    bus: "#007442",
-    subway: "#8421bd",
-    driving: "#d13b08",
+    transit: "#526078",
+    driving: "#0054d8",
 };
 
-export const transitColors = {
-    WALKING: routeColors.walking,
-    BUS: routeColors.bus,
-    SUBWAY: routeColors.subway,
-};
-
-export function routePin(map: kakao.maps.Map, position: kakao.maps.LatLng, title: string, end = false) {
+export function routePin(
+    map: kakao.maps.Map, position: kakao.maps.LatLng, label: string,
+    end = false, place?: string, placement: "above" | "below" = "above",
+) {
     const pin = document.createElement("span");
     pin.className = end ? "route-pin destination" : "route-pin";
-    pin.textContent = end ? "B" : "A";
-    pin.title = title;
-    pin.setAttribute("aria-label", title);
-    return new kakao.maps.CustomOverlay({ map, position, content: pin, xAnchor: 0.5, yAnchor: 0.5, zIndex: 3 });
+    pin.classList.toggle("below", placement === "below");
+    pin.textContent = label;
+    pin.title = place ? `${label} · ${place}` : label;
+    pin.setAttribute("aria-label", pin.title);
+    return new kakao.maps.CustomOverlay({
+        map, position, content: pin, xAnchor: 0.5, yAnchor: placement === "below" ? 0 : 1, zIndex: 3,
+    });
 }
 
 // 지도 바탕이나 다른 구간과 만나는 곳에서도 경계가 보이도록 흰 선을 먼저 그려요.

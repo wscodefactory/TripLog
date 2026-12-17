@@ -11,12 +11,12 @@ type Draft = {
 };
 
 // 메인 지도와 별도 선택 창 모두 핀 좌표를 보존하고 주소만 보충해요.
-export function useMapPin() {
+export function useMapPin({ showDefaultMarker = true } = {}) {
     const [draft, setDraft] = useState<Draft | null>(null);
-    const active = useRef<{ map: kakao.maps.Map; marker: kakao.maps.Marker; timer?: number } | null>(null);
+    const active = useRef<{ map: kakao.maps.Map; marker?: kakao.maps.Marker; timer?: number } | null>(null);
 
     const clear = useCallback(() => {
-        active.current?.marker.setMap(null);
+        active.current?.marker?.setMap(null);
         window.clearTimeout(active.current?.timer);
         active.current = null;
         setDraft(null);
@@ -26,7 +26,7 @@ export function useMapPin() {
 
     const choose = useCallback((map: kakao.maps.Map, position: kakao.maps.LatLng) => {
         clear();
-        const marker = new kakao.maps.Marker({ map, position, zIndex: 10 });
+        const marker = showDefaultMarker ? new kakao.maps.Marker({ map, position, zIndex: 10 }) : undefined;
         const pin: NonNullable<typeof active.current> = { map, marker };
         active.current = pin;
         const latitude = position.getLat();
@@ -53,7 +53,7 @@ export function useMapPin() {
             const address = road || lot;
             setDraft({ point: { ...point, road, lot, address, name: address || point.name }, loading: false, above });
         });
-    }, [clear]);
+    }, [clear, showDefaultMarker]);
 
     const bind = useCallback<BindMap>(map => {
         const clicked = (event: kakao.maps.event.MouseEvent) => choose(map, event.latLng);

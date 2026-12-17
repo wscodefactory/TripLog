@@ -175,11 +175,12 @@ export default function DrivingRouteList({ start, end, onDurations, mapPanel }: 
                 (selectedRoute ? (
                     <DrivingRouteMap
                         sections={selectedRoute.sections}
-                        destination={end}
+                        start={start}
+                        end={end}
                         mapPanel={mapPanel}
                     />
                 ) : (
-                    createPortal(<RouteOverview point={end} />, mapPanel)
+                    createPortal(<RouteOverview start={start} end={end} />, mapPanel)
                 ))}
         </section>
     );

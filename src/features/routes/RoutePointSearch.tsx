@@ -36,7 +36,7 @@ type SearchFieldProps = {
     label: string;
     placeholder: string;
     initialPoint: RoutePoint | null;
-    allowCurrentLocation?: boolean;
+    endpoint?: "start" | "end";
     appendStops?: boolean;
     history?: PointHistory;
     otherPoint?: RoutePoint | null;
@@ -47,7 +47,7 @@ export default function RoutePointSearch({
     label,
     placeholder,
     initialPoint,
-    allowCurrentLocation = false,
+    endpoint,
     appendStops = false,
     history,
     otherPoint,
@@ -241,13 +241,13 @@ export default function RoutePointSearch({
 
             {!appendStops && (
                 <div className="endpoint-tools">
-                    {allowCurrentLocation && (
+                    {endpoint === "start" && (
                         <button type="button" className="locate-button" onClick={handleCurrentLocation}
                             aria-label={t("startHere")}>
                             <Icon name="compass" size={15} /> {t("currentLocation")}
                         </button>
                     )}
-                    {typeof kakao !== "undefined" && kakao.maps && (
+                    {endpoint && typeof kakao !== "undefined" && kakao.maps && (
                         <button type="button" onClick={() => { dismiss(); setPicking(true); }}
                             aria-label={t("pickRoutePoint", { field: label })}>
                             <Icon name="map" size={15} /> {t("pickMap")}
@@ -263,7 +263,8 @@ export default function RoutePointSearch({
                     )}
                 </div>
             )}
-            {picking && <RoutePointPicker label={label} center={initialPoint ?? otherPoint ?? null}
+            {picking && endpoint && <RoutePointPicker label={label} endpoint={endpoint}
+                initialPoint={initialPoint} otherPoint={otherPoint ?? null}
                 onCancel={() => setPicking(false)} onPick={selectPoint} />}
             {history && showRecent && history.recent.length > 0 && (
                 <section className="route-recent">

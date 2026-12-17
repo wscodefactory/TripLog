@@ -4,24 +4,29 @@ import { Icon } from "../../components/ui/Icons";
 import { useLanguage } from "../../i18n/useLanguage";
 import type { RoutePoint } from "./RoutePointSearch";
 import { useMapPin } from "./map/useMapPin";
+import { useRoutePins } from "./map/useRoutePins";
 import { observeRouteMapSize } from "./map/observeRouteMapSize";
 
 type Props = {
     label: string;
-    center: RoutePoint | null;
+    endpoint: "start" | "end";
+    initialPoint: RoutePoint | null;
+    otherPoint: RoutePoint | null;
     onPick: (point: RoutePoint) => void;
     onCancel: () => void;
 };
 
-export default function RoutePointPicker({ label, center, onPick, onCancel }: Props) {
+export default function RoutePointPicker({ label, endpoint, initialPoint, otherPoint, onPick, onCancel }: Props) {
     const { t } = useLanguage();
     const title = useId();
     const dialog = useRef<HTMLDialogElement>(null);
     const canvas = useRef<HTMLDivElement>(null);
-    const pickCenter = useRef<(() => void) | null>(null);
-    const [ready, setReady] = useState(false);
-    const { draft, choose, bind } = useMapPin();
+    const [map, setMap] = useState<kakao.maps.Map | null>(null);
+    const { draft, choose, bind } = useMapPin({ showDefaultMarker: false });
     const point = draft?.point;
+    const center = initialPoint ?? otherPoint;
+    const selected = point ?? initialPoint;
+    useRoutePins(map, endpoint === "start" ? selected : otherPoint, endpoint === "end" ? selected : otherPoint);
     const loading = draft?.loading;
     const [unavailable, setUnavailable] = useState(false);
 
@@ -42,23 +47,21 @@ export default function RoutePointPicker({ label, center, onPick, onCancel }: Pr
             const map = new maps.Map(element, { center: origin, level: center ? 4 : 7, keyboardShortcuts: true });
             map.addControl(new maps.ZoomControl(), maps.ControlPosition.RIGHT);
             const unbind = bind(map);
-            pickCenter.current = () => choose(map, map.getCenter() as kakao.maps.LatLng);
             const stop = observeRouteMapSize(element, map, () => {});
             disposeMap = () => {
                 stop();
                 unbind();
                 element.replaceChildren();
             };
-            setReady(true);
+            setMap(map);
         });
         return () => {
             disposed = true;
-            pickCenter.current = null;
             window.clearTimeout(initializing);
             disposeMap?.();
             modal.close();
         };
-    }, [center, bind, choose]);
+    }, [center, bind]);
 
     return createPortal(
         <dialog className="point-picker" aria-labelledby={title} ref={dialog} onCancel={onCancel}>
@@ -68,7 +71,7 @@ export default function RoutePointPicker({ label, center, onPick, onCancel }: Pr
             </header>
             <div className="picker-surface">
                 <div className="picker-map" ref={canvas} tabIndex={0} aria-label={t("routeMap")} />
-                {ready && <button type="button" className="picker-center" onClick={() => pickCenter.current?.()}>
+                {map && <button type="button" className="picker-center" onClick={() => choose(map, map.getCenter() as kakao.maps.LatLng)}>
                     <Icon name="pin" size={16} /> {t("useMapCenter")}
                 </button>}
             </div>

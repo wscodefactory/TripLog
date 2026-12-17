@@ -43,11 +43,12 @@ function getRoadPaths(sections: DrivingSection[]) {
 
 type DrivingRouteMapProps = {
     sections?: DrivingSection[];
-    destination: RoutePoint;
+    start: RoutePoint;
+    end: RoutePoint;
     mapPanel: HTMLDivElement;
 };
 
-export default function DrivingRouteMap({ sections, destination, mapPanel }: DrivingRouteMapProps) {
+export default function DrivingRouteMap({ sections, start, end, mapPanel }: DrivingRouteMapProps) {
     const { t } = useLanguage();
     const startTitle = t("startMarker");
     const endTitle = t("endMarker");
@@ -65,9 +66,10 @@ export default function DrivingRouteMap({ sections, destination, mapPanel }: Dri
             bounds.extend(point);
             return point;
         }));
-        const origin = lines[0][0];
-        const lastLine = lines[lines.length - 1];
-        const destination = lastLine[lastLine.length - 1];
+        const origin = new kakao.maps.LatLng(start.latitude, start.longitude);
+        const destination = new kakao.maps.LatLng(end.latitude, end.longitude);
+        bounds.extend(origin);
+        bounds.extend(destination);
         const map = new kakao.maps.Map(container, { center: origin, level: 4 });
         const overlays = [
             ...lines.flatMap(path => routeLines(map, path, routeColors.driving)),
@@ -84,11 +86,11 @@ export default function DrivingRouteMap({ sections, destination, mapPanel }: Dri
             overlays.forEach(overlay => overlay.setMap(null));
             container.replaceChildren();
         };
-    }, [paths, mapPanel, startTitle, endTitle, bindMap]);
+    }, [paths, mapPanel, start, end, startTitle, endTitle, bindMap]);
 
     if (!paths.length) return <>
         <p>{t("noDrivePath")}</p>
-        {createPortal(<RouteOverview point={destination} />, mapPanel)}
+        {createPortal(<RouteOverview start={start} end={end} />, mapPanel)}
     </>;
     return createPortal(
         <figure className="route-map-figure">

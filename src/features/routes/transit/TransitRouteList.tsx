@@ -10,6 +10,7 @@ import type { RouteLookupProps } from "../RouteResults";
 import TransitRouteMap, { type TransitStep } from "./TransitRouteMap";
 import TripEstimate from "../TripEstimate";
 import { transitWalkingMeters } from "./transitWalking";
+import { transitColor } from "./transitColors";
 import TransitStepList from "./TransitStepList";
 
 const transitLabels = {
@@ -83,6 +84,7 @@ export default function TransitRouteList({ start, end, onDurations, mapPanel }: 
     const [manualId, setManualId] = useState<number | null>(null);
     const selectedId = manualId ?? sortedItems[0]?.id;
     const selectedRoute = routes[selectedId];
+    const firstRide = selectedRoute?.steps.find(step => step.properties.type !== "WALKING");
     const selectedWalk = sortedItems.find(item => item.id === selectedId)?.walkingMeters;
     const [focus, setFocus] = useState<number | null>(null);
     const [showAll, setShowAll] = useState(false);
@@ -146,7 +148,7 @@ export default function TransitRouteList({ start, end, onDurations, mapPanel }: 
                         mapPanel={mapPanel}
                     />
                 ) : (
-                    createPortal(<RouteOverview point={end} />, mapPanel)
+                    createPortal(<RouteOverview start={start} end={end} />, mapPanel)
                 ))}
 
             {/* {routes.length > 0 && (
@@ -164,7 +166,8 @@ export default function TransitRouteList({ start, end, onDurations, mapPanel }: 
 
             {sortedItems.length > 0 && (
                 <>
-                    <TripEstimate mode="transit" seconds={selectedRoute.properties.totalTime} meters={selectedRoute.properties.totalDistance}>
+                    <TripEstimate mode="transit" color={firstRide && transitColor(firstRide)}
+                        seconds={selectedRoute.properties.totalTime} meters={selectedRoute.properties.totalDistance}>
                         <b>{t("transfers", { n: selectedRoute.properties.transfers })}</b>
                         {selectedWalk != null && <b>{t("walkMeters", { n: selectedWalk.toLocaleString(language) })}</b>}
                     </TripEstimate>
@@ -212,7 +215,7 @@ export default function TransitRouteList({ start, end, onDurations, mapPanel }: 
                         {noMatch && <p role="status">{t(selectedWalk == null ? "noWalkDistance" : "noWalkMatch")}</p>}
                     </fieldset>
                     <ol className="route-choice-list" aria-label={t("transitList")}>
-                        {choices.map(({ route: { properties }, id, walkingMeters }) => (
+                        {choices.map(({ route: { properties, steps }, id, walkingMeters }) => (
                             // <li key={id}>
                             //     <strong>{transitLabels[properties.type]}</strong>
                             //     {" · "}{properties.totalDistance.toLocaleString("ko-KR")}m
@@ -235,6 +238,14 @@ export default function TransitRouteList({ start, end, onDurations, mapPanel }: 
                                                 n: Math.ceil(properties.totalTime / 60),
                                             })}
                                         </strong>
+                                        <span className="transit-legs">
+                                            {steps.filter(step => step.properties.type !== "WALKING").map((step, index) => (
+                                                <span key={index}>
+                                                    <i style={{ backgroundColor: transitColor(step) }} />
+                                                    {step.properties.vehicles?.[0]?.name || t(step.properties.type === "BUS" ? "bus" : "subway")}
+                                                </span>
+                                            ))}
+                                        </span>
                                         {t("totalMeters", {
                                             n: properties.totalDistance.toLocaleString(language),
                                         })}{" "}

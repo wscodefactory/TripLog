@@ -1,5 +1,5 @@
 import { useLanguage } from "../../../i18n/useLanguage";
-import { transitColors } from "../map/routeLines";
+import { transitColor } from "./transitColors";
 import type { TransitStep } from "./TransitRouteMap";
 
 const stepLabels = {
@@ -16,7 +16,8 @@ export default function TransitStepList({ steps, focus, onFocus }: { steps: Tran
         <section className="transit-timeline">
             <h3>{t("steps")}</h3>
             <ol>
-                {steps.map(({ properties }, index) => {
+                {steps.map((step, index) => {
+                    const { properties } = step;
                     const nextStop = steps[index + 1]?.properties.stops?.[0]?.name;
                     const isFinalStep = index === steps.length - 1;
                     const walkingInstruction =
@@ -26,25 +27,27 @@ export default function TransitStepList({ steps, focus, onFocus }: { steps: Tran
                             ? t("walkToStop", { name: nextStop })
                             : isFinalStep && t("walkToEnd"));
                     return (
-                        <li key={index} style={{ borderColor: transitColors[properties.type] }}>
+                        <li key={index} style={{ borderColor: transitColor(step) }}>
                             {(steps[index].path?.points?.length ?? 0) >= 2 && (
                                 <button type="button" aria-pressed={focus === index}
                                     onClick={() => onFocus(focus === index ? null : index)}>
                                     {t(focus === index ? "fullRoute" : "showLeg")}
                                 </button>
                             )}
-                            <strong style={{ color: transitColors[properties.type] }}>{t(stepLabels[properties.type])}</strong>
+                            <strong>{t(stepLabels[properties.type])}</strong>
                             {" · "}
                             {properties.distance.toLocaleString(language)}m{" · "}
                             {t("minutes", { n: Math.ceil(properties.time / 60) })}
                             {walkingInstruction && <div>{walkingInstruction}</div>}
                             {properties.vehicles?.length ? (
-                                <div>
-                                    {t("takeService", {
-                                        services: properties.vehicles
-                                            .map(vehicle => vehicle.name)
-                                            .join(" / "),
-                                    })}
+                                <div className="transit-services">
+                                    {t("takeService")}
+                                    {properties.vehicles.map((vehicle, i) => (
+                                        <span key={i}>
+                                            <i style={{ backgroundColor: transitColor(step, vehicle) }} />
+                                            {vehicle.name}
+                                        </span>
+                                    ))}
                                 </div>
                             ) : null}
                             {properties.guidance &&

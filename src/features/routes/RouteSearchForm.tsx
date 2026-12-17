@@ -94,7 +94,7 @@ export default function RouteSearchForm({
                         label={t("origin")}
                         placeholder={t("originExample")}
                         initialPoint={start}
-                        allowCurrentLocation
+                        endpoint="start"
                         history={history}
                         otherPoint={end}
                         onSelect={setStart}
@@ -114,6 +114,7 @@ export default function RouteSearchForm({
                         label={t("destination")}
                         placeholder={t("destinationExample")}
                         initialPoint={end}
+                        endpoint="end"
                         history={history}
                         otherPoint={start}
                         onSelect={onEndChange}
@@ -169,7 +170,7 @@ export default function RouteSearchForm({
                     <Icon name={expanded ? "back" : "map"} size={17} />
                     <span>{t(expanded ? "showRouteSearch" : "expandMap")}</span>
                 </button>
-                {(!hasMap || !start || !end || samePoint) && <RouteOverview point={end ?? start} />}
+                {(!hasMap || !start || !end || samePoint) && <RouteOverview start={start} end={end} />}
             </div>
         </section>
         </RouteMapContext.Provider>

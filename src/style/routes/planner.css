@@ -57,6 +57,10 @@
   background: var(--tint);
   color: var(--accent);
 }
+.route-workspace, .point-picker {
+  --route-origin: #0054d8;
+  --route-destination: #ce243b;
+}
 .route-endpoints {
   position: relative;
   border: 1px solid var(--line);
@@ -86,17 +90,15 @@
   height: 20px;
   text-indent: 0;
   text-align: center;
-  font: 800 12px/16px "DM Sans", sans-serif;
-  background: white;
-  border: 2px solid #102245;
-  color: #102245;
+  font: 800 12px/20px "DM Sans", sans-serif;
+  background: var(--route-origin);
+  color: white;
   box-sizing: border-box;
   border-radius: 50%;
 }
 .route-endpoints .route-endpoint:last-child label::before {
   content: "B";
-  background: #102245;
-  color: white;
+  background: var(--route-destination);
   border-radius: 6px;
 }
 .route-endpoints + .travel-modes { margin-top: 14px; }
@@ -286,22 +288,36 @@
   min-width: 0;
 }
 .route-pin {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  font: 800 13px/1 "DM Sans", sans-serif;
-  background: white;
-  border-radius: 50%;
-  color: #102245;
-  border: 2px solid #102245;
-  box-shadow: 0 1px 5px #16255655;
-}
-.route-pin.destination {
+  width: 42px;
+  height: 50px;
+  padding-bottom: 8px;
+  box-sizing: border-box;
+  isolation: isolate;
+  font: 800 13px/1 "DM Sans", system-ui, sans-serif;
+  white-space: nowrap;
   color: white;
-  background: #102245;
-  border-radius: 7px;
-  border-color: white;
+  pointer-events: none;
+}
+.route-pin::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 8px;
+  z-index: -1;
+  background: var(--route-origin);
+  border: 2px solid white;
+  border-radius: 50% 50% 3px 50%;
+  transform: rotate(45deg);
+  box-shadow: 2px 2px 6px #10224555;
+}
+.route-pin.destination::before { background: var(--route-destination); }
+.route-pin.below { padding: 8px 0 0; }
+.route-pin.below::before {
+  inset: 8px 0 0;
+  transform: rotate(225deg);
+  box-shadow: -2px -2px 6px #10224555;
 }
 .leg-reset { padding: 5px 12px; color: var(--accent); font-weight: 700; }
 .route-map-figure figcaption {
@@ -339,6 +355,34 @@
   border-radius: 8px;
   margin-bottom: 6px;
   display: flow-root;
+}
+.transit-legs, .transit-services {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.transit-legs {
+  gap: 4px;
+  margin-block: 5px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.transit-legs span + span::before {
+  content: "→";
+  color: var(--muted);
+  font-weight: 400;
+}
+.transit-legs span, .transit-services span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.transit-legs i, .transit-services i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
 .transit-timeline button {
   float: right;

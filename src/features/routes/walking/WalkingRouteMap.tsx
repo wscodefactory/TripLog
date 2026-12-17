@@ -41,7 +41,7 @@ export default function WalkingRouteMap({
     const bindMap = useContext(RouteMapContext);
     const activeMap = useRef<kakao.maps.Map | null>(null);
     const startTitle = t("startMarker");
-    const endTitle = destination.walkingEntrance ? destination.name : t("endMarker");
+    const endTitle = t("endMarker");
     const displayedPoints = guidanceRoute?.route?.points ?? points;
     const routeLine = useRef<ReturnType<typeof drawWalkingRoute> | null>(null);
     const livePositionRef = useRef<kakao.maps.LatLng | null>(null);
@@ -77,7 +77,7 @@ export default function WalkingRouteMap({
 
         if (path.length > 1) {
             const arrival = new kakao.maps.LatLng(destination.latitude, destination.longitude);
-            endMarker = routePin(map, arrival, endTitle, true);
+            endMarker = routePin(map, arrival, endTitle, true, destination.walkingEntrance ? destination.name : undefined);
 
             bounds.extend(arrival);
             if (livePositionRef.current) map.setCenter(livePositionRef.current);

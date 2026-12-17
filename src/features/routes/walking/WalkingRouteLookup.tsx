@@ -172,7 +172,7 @@ export default function WalkingRouteLookup({ start, end, onDurations, mapPanel }
                     mapPanel={mapPanel}
                 />
             ) : (
-                mapPanel && createPortal(<RouteOverview point={end} />, mapPanel)
+                mapPanel && createPortal(<RouteOverview start={start} end={end} />, mapPanel)
             )}
         </div>
     );

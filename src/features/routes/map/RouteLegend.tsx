@@ -1,17 +1,21 @@
 import { useLanguage } from "../../../i18n/useLanguage";
 import { routeColors } from "./routeLines";
 
-const labels = { walking: "walking", walked: "walkedPart", bus: "bus", subway: "subway", driving: "driving" } as const;
+const labels = { walking: "walking", walked: "walkedPart", driving: "driving" } as const;
 
-export default function RouteLegend({ modes, dashedWalk = false }: {
+export function LegendItem({ label, color, dashed }: { label: string; color: string; dashed?: boolean }) {
+    return <span>
+        <i style={{ borderColor: color, borderTopStyle: dashed ? "dashed" : "solid" }} />
+        {label}
+    </span>;
+}
+
+export default function RouteLegend({ modes }: {
     modes: (keyof typeof labels)[];
-    dashedWalk?: boolean;
 }) {
     const { t } = useLanguage();
     return <div className="route-legend">
-        {modes.map(mode => <span key={mode}>
-            <i style={{ borderColor: routeColors[mode], borderTopStyle: dashedWalk && mode === "walking" ? "dashed" : "solid" }} />
-            {t(mode === "walking" && modes.includes("walked") ? "remainingPart" : labels[mode])}
-        </span>)}
+        {modes.map(mode => <LegendItem key={mode} color={routeColors[mode]}
+            label={t(mode === "walking" && modes.includes("walked") ? "remainingPart" : labels[mode])} />)}
     </div>;
 }

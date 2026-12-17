@@ -93,6 +93,12 @@ export function SearchBar({
                     setOpen(false);
                 }
             }}
+            onMouseDown={event => {
+                // WebKit에서 검색창의 blur가 클릭보다 먼저 목록을 닫지 않도록 해요.
+                if (event.target instanceof Element && event.target.closest(".suggestions")) {
+                    event.preventDefault();
+                }
+            }}
             onBlur={event => {
                 if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
             }}>
@@ -161,7 +167,7 @@ export function SearchBar({
                     const photo = coverPhoto(place);
                     return (
                     <li key={placeKey(place)} id={listId + index} role="option"
-                        aria-selected={active === index} onMouseDown={event => event.preventDefault()}
+                        aria-selected={active === index}
                         onClick={() => choose(place)}>
                         <span className="suggestion-photo">
                             <Icon name={place.kind === "restaurants" ? "food" : "pin"} size={18} />

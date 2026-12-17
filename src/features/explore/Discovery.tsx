@@ -511,7 +511,7 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
                                 }}
                             >
                                 {!defaultSort && <option value="">{t(isSavedPage ? "recentSavedOrder" : "defaultOrder")}</option>}
-                                <option value="name">{t("nameOrder")}</option>
+                                <option value="name">{t(defaultSort === "name" ? "defaultOrder" : "nameOrder")}</option>
                                 <option value="reviews">{t("reviewCountOrder")}</option>
                                 <option value="rating">{t("ratingOrder")}</option>
                             </select>

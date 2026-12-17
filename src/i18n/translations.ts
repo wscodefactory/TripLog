@@ -162,7 +162,7 @@ export const translations = {
         allSubcategories: "모든 종류",
         placeSort: "장소 정렬",
         defaultOrder: "기본순",
-        nameOrder: "가나다순",
+        nameOrder: "이름순",
         reviewCountOrder: "리뷰 많은 순",
         ratingOrder: "별점 높은 순",
         placeCountOne: "총 {count}개의 장소",

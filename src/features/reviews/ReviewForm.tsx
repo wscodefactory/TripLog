@@ -37,6 +37,7 @@ export default function ReviewForm({
     const { language, t } = useLanguage();
     const id = useId();
     const [rating, setRating] = useState(initialReview?.rating ?? 0);
+    const [hoverRating, setHoverRating] = useState(0);
     const [content, setContent] = useState(initialReview?.content ?? "");
     const [isSaving, setIsSaving] = useState(false);
     const [message, setMessage] = useState("");
@@ -119,23 +120,29 @@ export default function ReviewForm({
                             {t("ratingQuestion")}
                             <b> *</b>
                         </legend>
-                        <div className="review-rating-options">
+                        <div className="review-rating-options" onPointerLeave={() => setHoverRating(0)}>
                             {scores.map(score => (
-                                <label key={score} className={score <= rating ? "rated" : ""}>
+                                <label
+                                    key={score}
+                                    className={score <= (hoverRating || rating) ? "rated" : ""}
+                                    onPointerEnter={event => {
+                                        if (event.pointerType === "mouse") setHoverRating(score);
+                                    }}
+                                >
                                     <input
                                         type="radio"
                                         name={id + "-rating"}
                                         aria-label={t("ratingOfFive", { rating: score })}
                                         checked={score === rating}
                                         value={score}
-                                        onChange={() => setRating(score)}
+                                        onChange={() => { setRating(score); setHoverRating(0); }}
                                         required
                                     />
                                     <Icon name="star" size={35} />
                                 </label>
                             ))}
                         </div>
-                        <span aria-live="polite">{t(sentiments[rating])}</span>
+                        <span aria-live="polite">{t(sentiments[hoverRating || rating])}</span>
                     </fieldset>
                     <div className="review-story">
                         <label htmlFor={id + "-story"}>

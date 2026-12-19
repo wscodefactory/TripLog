@@ -2,7 +2,7 @@
   min-width: 0;
 }
 .detail-title,
-.review-heading,
+.detail-section-heading,
 .review-byline,
 .review-place,
 .review-form-actions,
@@ -14,8 +14,57 @@
 .detail-title {
   justify-content: space-between;
 }
-.review-heading {
-  justify-content: flex-end;
+.detail-section-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.detail-section-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 21px;
+}
+.detail-section-heading h2 span {
+  padding: 2px 8px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 8px;
+}
+.detail-sort {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+}
+.detail-sort svg {
+  position: absolute;
+  pointer-events: none;
+  color: var(--muted);
+  transform: rotate(90deg);
+}
+.detail-sort svg:first-child {
+  left: 12px;
+}
+.detail-sort svg:last-child {
+  right: 10px;
+}
+.detail-sort select {
+  appearance: none;
+  max-width: 100%;
+  background: white;
+  height: 38px;
+  padding: 0 30px 0 33px;
+  font-size: 13px;
+  font-weight: 550;
+}
+@media (pointer: coarse) {
+  .detail-sort select {
+    height: 44px;
+    font-size: 16px;
+  }
 }
 .review-cover {
   width: 100%;
@@ -125,34 +174,77 @@
   font-size: 13px;
   font-weight: 650;
 }
-.review-heading .primary {
+.detail-section-heading .primary {
   font-size: 12px;
   padding: 8px 14px;
 }
+.traveler-reviews {
+  container-type: inline-size;
+}
 .review-summary {
-  margin: 22px 0 12px;
-  gap: 22px;
-  padding: 20px 24px;
-  background: var(--soft-gradient);
-  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  padding: 14px clamp(12px, 3cqi, 24px);
+  background: linear-gradient(115deg, var(--tint), var(--canvas) 65%, #f0fbff);
+  border: 1px solid var(--line);
+  border-radius: 16px;
 }
 .review-score {
   display: grid;
   justify-items: center;
-  color: var(--deep);
+  color: var(--muted);
+  font-size: 12px;
+  gap: 7px;
 }
 .review-score strong {
-  font-size: 35px;
-  font-variant-numeric: tabular-nums;
+  font-size: 38px;
+  color: var(--ink);
   line-height: 1.15;
+  font-variant-numeric: tabular-nums;
 }
-.review-score small,
-.review-summary p {
-  color: #354974;
-  font-size: 11px;
+.review-score small {
+  font-size: 15px;
+  color: var(--muted);
 }
-.review-summary p {
-  margin: 4px 0 0;
+.review-distribution button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto 1fr minmax(2ch, auto);
+  gap: 10px;
+  align-items: center;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  padding: 5px 9px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.review-distribution button:not(:disabled):hover,
+.review-distribution button[aria-pressed="true"] {
+  background: white;
+  color: var(--accent);
+}
+.review-distribution button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px #99aceb;
+}
+.review-distribution svg,
+.review-results svg:first-child {
+  fill: currentColor;
+}
+.review-bar,
+.review-bar span {
+  display: block;
+  height: 7px;
+  border-radius: 8px;
+}
+.review-bar {
+  background: #dce3f5;
+}
+.review-bar span {
+  background: var(--nav-gradient);
+  transform-origin: left;
 }
 .review-stars,
 .review-star {
@@ -178,35 +270,98 @@
 .review-rating-options .rated svg {
   fill: currentColor;
 }
-.review-filters {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.review-filters label {
+.review-filters,
+.review-filters label,
+.review-results,
+.review-results button {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11px;
+  gap: 6px;
+  font-size: 13px;
+}
+.review-filters {
+  justify-content: flex-end;
+  margin: 18px 0 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.review-results {
+  margin-right: auto;
+  font-weight: 650;
+}
+.review-results button {
+  padding: 6px 9px;
+  border: 0;
+  background: var(--tint);
+  color: var(--accent);
+}
+.review-filters label {
   color: var(--muted);
   cursor: pointer;
+  min-height: 36px;
 }
 .review-filters input {
   margin: 0;
-  accent-color: var(--accent);
 }
 .traveler-review-list {
+  display: grid;
+  gap: 12px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 .traveler-review {
-  border-bottom: 1px solid var(--line);
-  padding: 22px 0;
+  padding: clamp(14px, 3cqi, 21px);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: white;
+  min-width: 0;
 }
 .review-byline {
   gap: 10px;
+  overflow-wrap: anywhere;
+}
+.review-byline > div {
+  min-width: 0;
+}
+.review-byline .review-stars {
+  flex-shrink: 0;
+}
+@container (max-width: 390px) {
+  .review-summary {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .review-score {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+  }
+  .review-score strong {
+    font-size: 28px;
+  }
+  .review-byline {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .review-bar span {
+    animation: review-grow .45s ease-out;
+    transition: width .3s ease;
+  }
+  .traveler-review-list {
+    animation: arrive .22s ease-out;
+  }
+  .review-rating-options svg {
+    transition: transform .15s ease, color .15s ease;
+  }
+  .review-rating-options .rated svg {
+    transform: scale(1.08);
+  }
+}
+@keyframes review-grow {
+  from { transform: scaleX(0); }
 }
 .review-avatar,
 .review-thumbnail {
@@ -216,6 +371,8 @@
   color: var(--accent);
 }
 .review-avatar {
+  flex-shrink: 0;
+  font-weight: 700;
   width: 35px;
   height: 35px;
   border-radius: 50%;
@@ -225,7 +382,7 @@
   color: var(--aqua);
 }
 .review-byline strong {
-  font-size: 13px;
+  font-size: 14px;
 }
 .review-date {
   font-size: 11px;
@@ -237,6 +394,7 @@
 }
 .review-text {
   margin: 14px 0 0;
+  line-height: 1.75;
   font-size: 14px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -261,6 +419,9 @@
 }
 .review-empty {
   display: grid;
+  border-radius: 15px;
+  background: var(--canvas);
+  border: 1px dashed var(--line);
   gap: 10px;
   justify-items: center;
   text-align: center;

@@ -1,4 +1,5 @@
 import { useLanguage } from "../../../i18n/useLanguage";
+import { placePhoto } from "../../../utils/place/placePhoto";
 import type { MenuItem } from "./MenuItem";
 import RestaurantMenuDeleteButton from "./RestaurantMenuDeleteButton";
 
@@ -20,23 +21,33 @@ export default function RestaurantMenuItem({
     onDeleted,
 }: RestaurantMenuItemProps) {
     const { language, t } = useLanguage();
+    const photo = placePhoto(menu.image_url?.trim() || null);
     return (
-        <li>
-            <div className="menu-item-heading">
-                <strong>{menu.name}</strong>
-                <span>
+        <li className="menu-card">
+            <div className="menu-card-info">
+                <h3>{menu.name}</h3>
+                {menu.description && <p>{menu.description}</p>}
+                <strong>
                     {language === "ko"
-                        ? menu.price.toLocaleString("ko") + "원"
+                        ? <>{menu.price.toLocaleString("ko")}<small>원</small></>
                         : menu.price.toLocaleString(language, {
                               style: "currency",
                               currency: "KRW",
                           })}
-                </span>
+                </strong>
             </div>
-            {menu.description && <p>{menu.description}</p>}
+            {photo && (
+                <img
+                    key={photo}
+                    src={photo}
+                    alt=""
+                    loading="lazy"
+                    onError={event => { event.currentTarget.hidden = true; }}
+                />
+            )}
 
             {isAdmin && (
-                <>
+                <div className="menu-card-actions">
                     <button type="button" onClick={() => onEdit(menu.id)}>
                         {t("edit")}
                     </button>
@@ -46,7 +57,7 @@ export default function RestaurantMenuItem({
                         token={token}
                         onDeleted={onDeleted}
                     />
-                </>
+                </div>
             )}
         </li>
     );

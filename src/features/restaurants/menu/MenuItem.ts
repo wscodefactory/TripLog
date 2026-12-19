@@ -5,4 +5,5 @@ export type MenuItem = CatalogTranslations & {
     name: string;
     price: number;
     description: string | null;
+    image_url?: string | null;
 };

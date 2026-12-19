@@ -160,48 +160,87 @@
   color: var(--accent);
   background: var(--tint);
 }
-.restaurant-menu h2 {
-  margin-bottom: 16px;
+.restaurant-menu {
+  container-type: inline-size;
 }
-.restaurant-menu > label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font-size: 12px;
-  color: var(--muted);
-}
-.restaurant-menu > ul {
+.menu-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
   list-style: none;
+  margin: 0 0 16px;
   padding: 0;
-  border-radius: 14px;
-  background: white;
+}
+.menu-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  padding: 18px;
+  background: linear-gradient(115deg, white 55%, var(--canvas));
   border: 1px solid var(--line);
-  overflow: hidden;
-}
-.restaurant-menu > ul > li {
-  padding: 16px 18px;
-}
-.restaurant-menu > ul > li + li {
-  border-top: 1px solid var(--line);
-}
-.menu-item-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: baseline;
-}
-.menu-item-heading strong {
+  border-radius: 15px;
+  box-shadow: 0 2px 5px #16255605;
   overflow-wrap: anywhere;
+  word-break: keep-all;
 }
-.menu-item-heading span {
-  white-space: nowrap;
-  color: var(--accent);
-  font-weight: 650;
+.menu-card-info {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
 }
-.restaurant-menu li p {
+.menu-card:has(img:not([hidden])) .menu-card-info {
+  grid-column: 1;
+}
+.menu-card h3 {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.menu-card-info p {
   color: var(--muted);
-  margin: 4px 0;
+  margin-top: 5px;
   font-size: 13px;
+}
+.menu-card-info strong {
+  margin-top: auto;
+  padding-top: 17px;
+  color: var(--accent);
+  font-size: 18px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.menu-card-info small {
+  margin-left: 2px;
+  font-size: 14px;
+}
+.menu-card img {
+  align-self: center;
+  width: min(94px, 15cqi);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.menu-card-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+@container (max-width: 545px) {
+  .menu-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .menu-card {
+    padding: 15px;
+  }
+  .menu-card-info strong {
+    padding-top: 9px;
+  }
+  .menu-card img {
+    width: min(94px, 26cqi);
+  }
 }
 @media (max-width: 600px) {
   .restaurant-heading i {

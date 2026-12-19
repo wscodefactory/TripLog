@@ -28,7 +28,7 @@ export default function ReviewItem({ review, token, onEdit, onDeleted }: Props) 
             <article>
                 <header className="review-byline">
                     <span className="review-avatar">
-                        <Icon name="user" size={17} />
+                        {Array.from(review.author_nickname?.trim() ?? "")[0] || <Icon name="user" size={17} />}
                     </span>
                     <div>
                         <strong>

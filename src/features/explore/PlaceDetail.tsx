@@ -249,7 +249,6 @@ export default function PlaceDetail({
                                 )}
                                 {restaurant && tab === "menu" && (
                                     <section className="restaurant-menu">
-                                        <h2>{t("menuTab")}</h2>
                                         <RestaurantMenu
                                             restaurantId={place.id}
                                             localize={!embedded}

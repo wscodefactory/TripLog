@@ -1,4 +1,5 @@
 import { detailMessage } from "../../../i18n/detailMessages";
+import DetailSort from "../../explore/DetailSort";
 import { useLanguage } from "../../../i18n/useLanguage";
 import { catalogText } from "../../../i18n/catalogText";
 import { useEffect, useState } from "react";
@@ -107,21 +108,21 @@ export default function RestaurantMenu({
                     낮은순 정렬
                 </label>
             )}  */}
-            {menus.length > 1 && (
-                <label>
-                    {t("menuSort")}
-                    <select value={sortOrder} onChange={event => setSortOrder(event.target.value)}>
+            <div className="detail-section-heading">
+                <h2>{t("menuTab")} <span>{menus.length}</span></h2>
+                {menus.length > 1 && (
+                    <DetailSort label={t("menuSort")} value={sortOrder} onChange={setSortOrder}>
                         <option value="default">{t("menuDefaultOrder")}</option>
                         <option value="priceAsc">{t("priceAsc")}</option>
                         <option value="priceDesc">{t("priceDesc")}</option>
-                    </select>
-                </label>
-            )}
+                    </DetailSort>
+                )}
+            </div>
 
             {menus.length === 0 ? (
                 <p>{t("emptyMenu")}</p>
             ) : (
-                <ul>
+                <ul className="menu-cards">
                     {/* {menus.map((menu) => ( */}
                     {visibleMenus.map(menu => (
                         // <li key={menu.id}>

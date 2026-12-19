@@ -1,31 +1,24 @@
 import { useLanguage } from "../../i18n/useLanguage";
+import DetailSort from "../explore/DetailSort";
+
 type ReviewFilterProps = {
-    highestFirst: boolean;
+    order: string;
     mineOnly: boolean;
     isLoggedIn: boolean;
-    onHighestFirstChange: (checked: boolean) => void;
+    onOrderChange: (order: string) => void;
     onMineOnlyChange: (checked: boolean) => void;
 };
 
 export default function ReviewFilters({
-    highestFirst,
+    order,
     mineOnly,
     isLoggedIn,
-    onHighestFirstChange,
+    onOrderChange,
     onMineOnlyChange,
 }: ReviewFilterProps) {
     const { t } = useLanguage();
     return (
         <>
-            <label>
-                <input
-                    type="checkbox"
-                    checked={highestFirst}
-                    onChange={(event) => onHighestFirstChange(event.target.checked)}
-                />
-                {t("highestRatingFirst")}
-            </label>
-
             {isLoggedIn && (
                 <label>
                     <input
@@ -36,6 +29,11 @@ export default function ReviewFilters({
                     {t("onlyMyReviews")}
                 </label>
             )}
+            <DetailSort label={t("reviewSort")} value={order} onChange={onOrderChange}>
+                <option value="latest">{t("reviewLatest")}</option>
+                <option value="highest">{t("highestRatingFirst")}</option>
+                <option value="lowest">{t("lowestRatingFirst")}</option>
+            </DetailSort>
         </>
-    );  
+    );
 }

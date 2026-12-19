@@ -1,6 +1,6 @@
 import { detailMessage } from "../../../i18n/detailMessages";
 import { useLanguage } from "../../../i18n/useLanguage";
-import { useCatalogText } from "../../../i18n/useCatalogText";
+import { catalogText } from "../../../i18n/catalogText";
 import { useEffect, useState } from "react";
 import { useAdminSession } from "../../auth/useAdminSession";
 import RestaurantMenuForm from "./RestaurantMenuForm";
@@ -36,11 +36,6 @@ export default function RestaurantMenu({
     // const [sortByPrice, setSortByPrice] = useState(false);
     const [sortOrder, setSortOrder] = useState("default");
     const editingMenu = menus?.find(menu => menu.id === editingId) ?? null;
-    const menuText = useCatalogText(
-        `/api/restaurants/${restaurantId}/menu`,
-        menus ?? [],
-        localize ? language : "ko"
-    );
 
     useEffect(() => {
         const controller = new AbortController();
@@ -123,12 +118,6 @@ export default function RestaurantMenu({
                 </label>
             )}
 
-            {menuText.incomplete && (
-                <p role="status">
-                    {t("catalogTranslationFallback")}{" "}
-                    <button onClick={menuText.retry}>{t("retry")}</button>
-                </p>
-            )}
             {menus.length === 0 ? (
                 <p>{t("emptyMenu")}</p>
             ) : (
@@ -164,7 +153,7 @@ export default function RestaurantMenu({
                         <RestaurantMenuItem
                             key={menu.id}
                             restaurantId={restaurantId}
-                            menu={menuText.display(menu)}
+                            menu={localize ? catalogText(menu, language) : menu}
                             isAdmin={isAdmin}
                             token={token}
                             onEdit={setEditingId}

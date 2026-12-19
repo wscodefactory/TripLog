@@ -1,10 +1,12 @@
+import type { LanguagePreference } from "./languagePreference";
 import { createContext, useContext } from "react";
 import type { Language, translations } from "./translations";
 
 // 각 화면에서 사용할 수 있는 값이에요.
 type LanguageContextValue = {
   language: Language;
-  setLanguage: (language: Language) => void;
+  preference: LanguagePreference;
+  setLanguage: (language: LanguagePreference) => void;
   t: (key: keyof typeof translations.ko, values?: Record<string, string | number>) => string;
 };
 

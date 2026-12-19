@@ -1,3 +1,4 @@
+import type { CatalogTranslations } from "../../i18n/catalogText";
 import { useEffect, useState } from "react";
 import type { Attraction } from "../attractions/Attraction";
 import type { Restaurant } from "../restaurants/Restaurant";
@@ -8,7 +9,7 @@ type ReviewStats = {
     review_count: number;
     average_rating: number | null;
 };
-export type Place = Attraction & {
+export type Place = Attraction & CatalogTranslations & {
     kind: Kind;
     business_hours?: Restaurant["business_hours"];
 };

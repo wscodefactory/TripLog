@@ -9,7 +9,7 @@ import {
 } from "../models/attractionModel.js";
 import { readPlaceDetails } from "../utils/readPlaceDetails.js";
 import { finishPlaceDeletion } from "../services/deletePlacePhoto.js";
-import { catalogResponse, translatePlaceForSave } from "../services/catalogTranslation.js";
+import { catalogResponse, localizedAttraction, prepareCatalogSave } from "../models/catalogTranslations.js";
 import { supabase } from "../config/dbConnect.js";
 
 // export async function getAllAttractions(req, res) {
@@ -32,11 +32,10 @@ export async function getAllAttractions(req, res) {
                 return res.status(400).json({ message: "검색 조건은 항목마다 하나씩 입력해 주세요." });
             }
 
-            const attractions = await searchAttractions({
-                q: q?.trim(),
+            const attractions = await catalogResponse({ q: q?.trim() }, "attraction", () => searchAttractions({
                 region: region?.trim(),
                 category: category?.trim()
-            });
+            }));
 
             return res.json(attractions);
         }
@@ -63,7 +62,7 @@ export async function getAttractionById(req, res) {
             return res.status(404).json({ message: "해당 관광지를 찾을 수 없어요." });
         }
 
-        return res.json(attraction);
+        return res.json(await localizedAttraction(attraction));
     }
     catch (error) {
         console.error("장소 조회 실패: ", error.message);
@@ -114,13 +113,10 @@ export async function createAttraction(req, res) {
             return res.status(403).json({ message: "등록 권한이 없어요." });
         }
 
-        const translations = await translatePlaceForSave({
-            name: attraction.name,
-            address: attraction.address
-        });
+        const translation = await prepareCatalogSave("attraction", attraction);
 
         const { data, error, status } = await insertAttraction(
-            { ...attraction, ...translations },
+            { ...attraction, ...translation.columns },
             token
         );
 
@@ -137,7 +133,7 @@ export async function createAttraction(req, res) {
             throw error;
         }
 
-        return res.status(201).json(data);
+        return res.status(201).json(await translation.finish(data));
     }
     catch (error) {
         console.error("장소 등록 실패: ", error.message);
@@ -211,11 +207,11 @@ export async function updateAttraction(req, res) {
             changedText.address = newAddress;
         }
 
-        const translations = await translatePlaceForSave(changedText);
+        const translation = await prepareCatalogSave("attraction", { ...otherChanges, ...changedText }, current);
 
         const { data, error, status } = await updateAttractionById(
             id,
-            { ...otherChanges, ...changedText, ...translations },
+            { ...otherChanges, ...changedText, ...translation.columns },
             token,
             body.previous_image_url,
             body.previous_image_urls
@@ -239,7 +235,7 @@ export async function updateAttraction(req, res) {
             });
         }
 
-        return res.status(200).json(data);
+        return res.status(200).json(await translation.finish(data));
     } catch (error) {
         console.error("장소 수정 실패: ", error.message);
         return res.status(500).json({ message: "관광지 정보를 수정하지 못했어요." });

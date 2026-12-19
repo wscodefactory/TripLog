@@ -4,7 +4,7 @@ import { searchCatalog, withShortRegion } from "./catalogRegions.js";
 
 // const attractionColumns = "id, name, address, region, category, phone, description, image_url, latitude, longitude, created_at";
 const attractionColumns =
-    "id, name, address, region, category, phone, description, opening_hours, closed_days, " +
+    "id, name, address, name_en, name_ja, address_en, address_ja, region, category, phone, description, opening_hours, closed_days, " +
     "image_url, image_urls, latitude, longitude, created_at";
 
 export async function findAllAttractions(ids) {

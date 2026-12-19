@@ -4,7 +4,7 @@ import { searchCatalog, withShortRegion } from "./catalogRegions.js";
 
 // const restaurantColumns = "id, name, address, region, food_category, phone, description, image_url, latitude, longitude, created_at";
 const restaurantColumns =
-    "id, name, address, region, food_category, phone, description, image_url, image_urls, " +
+    "id, name, address, name_en, name_ja, address_en, address_ja, region, food_category, phone, description, image_url, image_urls, " +
     "latitude, longitude, created_at, business_hours";
 
 const menuColumns = "id, restaurant_id, name, price, description";
@@ -32,7 +32,7 @@ export async function findRestaurantTextById(id, token) {
 
     const { data, error } = await client
         .from("restaurants")
-        .select("name, address")
+        .select("name, address, description, id, name_en, name_ja, address_en, address_ja")
         .eq("id", id)
         .maybeSingle();
 

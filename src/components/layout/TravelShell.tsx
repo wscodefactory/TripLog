@@ -35,7 +35,7 @@ export default function TravelShell({
     loggedIn: boolean;
     isAdmin: boolean;
 }) {
-    const { language, setLanguage, t } = useLanguage();
+    const { preference, setLanguage, t } = useLanguage();
     const [menu, setMenu] = useState(false);
     const menuButton = useRef<HTMLButtonElement>(null);
     const side = useRef<HTMLElement>(null);
@@ -141,14 +141,15 @@ export default function TravelShell({
                             <Icon name="globe" size={15} />
                             <select
                                 aria-label={t("language")}
-                                value={language}
+                                value={preference}
                                 onChange={event => {
                                     const value = event.target.value;
-                                    if (value === "ko" || value === "en" || value === "ja") {
+                                    if (value === "auto" || value === "ko" || value === "en" || value === "ja") {
                                         setLanguage(value);
                                     }
                                 }}
                             >
+                                <option value="auto">{t("deviceLanguage")}</option>
                                 <option value="ko" lang="ko">
                                     한국어
                                 </option>

@@ -1,33 +1,51 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { translations, type Language } from "./translations";
+import { translations } from "./translations";
 import { LanguageContext } from "./useLanguage";
+import { deviceLanguage, readPreference, type LanguagePreference } from "./languagePreference";
 
-const storageKey = "triplog.language";
+function currentDeviceLanguage() {
+  return deviceLanguage(navigator.languages?.length ? navigator.languages : [navigator.language]);
+}
 
-// 앱을 열면 이전에 선택한 언어를 읽어요. 처음 방문하면 한국어로 시작해요.
-function getSavedLanguage(): Language {
+function initialPreference(): LanguagePreference {
   try {
-    const saved = localStorage.getItem(storageKey);
-    if (saved === "en" || saved === "ja") return saved;
+    return readPreference(localStorage);
   } catch {
-    // 브라우저 저장소를 사용할 수 없어도 앱을 열 수 있어요.
+    return "auto";
   }
-  return "ko";
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>(getSavedLanguage);
+  const [preference, setPreference] = useState(initialPreference);
+  const [device, setDevice] = useState(currentDeviceLanguage);
+  const language = preference === "auto" ? device : preference;
+
+  useEffect(() => {
+    const refresh = () => setDevice(currentDeviceLanguage());
+    window.addEventListener("languagechange", refresh);
+    window.addEventListener("pageshow", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("languagechange", refresh);
+      window.removeEventListener("pageshow", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+
+  function setLanguage(value: LanguagePreference) {
+    if (value === "auto") setDevice(currentDeviceLanguage());
+    setPreference(value);
+    try {
+      localStorage.setItem("triplog.languagePreference", value);
+    } catch {
+      // 저장이 제한된 브라우저에서도 현재 화면의 언어는 바뀌어요.
+    }
+  }
 
   useEffect(() => {
     // 화면 낭독기와 브라우저에도 현재 페이지의 언어를 알려줘요.
     document.documentElement.lang = language;
     document.title = translations[language].siteTitle;
-
-    try {
-      localStorage.setItem(storageKey, language);
-    } catch {
-      // 저장이 제한된 브라우저에서도 현재 화면의 언어는 바뀌어요.
-    }
   }, [language]);
 
   // 예를 들어 일본어를 선택하면 t("myAccount")는 "マイアカウント"예요.
@@ -40,7 +58,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, preference, setLanguage, t }}>
       {children}
     </LanguageContext.Provider>
   );

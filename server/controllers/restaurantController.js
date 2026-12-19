@@ -14,7 +14,7 @@ import {
 import { readPlaceDetails } from "../utils/readPlaceDetails.js";
 import { readBusinessHours } from "../utils/readBusinessHours.js";
 import { finishPlaceDeletion } from "../services/deletePlacePhoto.js";
-import { catalogResponse, translatePlaceForSave } from "../services/catalogTranslation.js";
+import { catalogResponse, prepareCatalogSave } from "../models/catalogTranslations.js";
 import { supabase } from "../config/dbConnect.js";
 
 // export async function getAllRestaurants(req, res) {
@@ -36,11 +36,10 @@ export async function getAllRestaurants(req, res) {
                 return res.status(400).json({ message: "검색 조건은 항목마다 하나씩 입력해 주세요." });
             }
 
-            const restaurants = await searchRestaurants({
-                q: q?.trim(),
+            const restaurants = await catalogResponse({ q: q?.trim() }, "restaurant", () => searchRestaurants({
                 region: region?.trim(),
                 category: category?.trim(),
-            });
+            }));
 
             return res.json(restaurants);
         }
@@ -102,14 +101,11 @@ export async function createRestaurant(req, res) {
             return res.status(403).json({ message: "맛집 등록 권한이 없어요." });
         }
 
-        const translations = await translatePlaceForSave({
-            name: restaurant.name,
-            address: restaurant.address,
-        });
+        const translation = await prepareCatalogSave("restaurant", restaurant);
 
-        const savedRestaurant = await insertRestaurant({ ...restaurant, ...translations }, token);
+        const savedRestaurant = await insertRestaurant({ ...restaurant, ...translation.columns }, token);
 
-        return res.status(201).json(savedRestaurant);
+        return res.status(201).json(await translation.finish(savedRestaurant));
     } catch (error) {
         if (error.code === "PGRST301" || error.code === "PGRST303") {
             return res.status(401).json({ message: "다시 로그인해 주세요." });
@@ -209,17 +205,17 @@ export async function updateRestaurant(req, res) {
             changedText.address = newAddress;
         }
 
-        const translations = await translatePlaceForSave(changedText);
+        const translation = await prepareCatalogSave("restaurant", { ...otherChanges, ...changedText }, current);
 
         const updatedRestaurant = await updateRestaurantById(
             id,
-            { ...otherChanges, ...changedText, ...translations },
+            { ...otherChanges, ...changedText, ...translation.columns },
             token,
             body.previous_image_url,
             body.previous_image_urls,
         );
 
-        return res.status(200).json(updatedRestaurant);
+        return res.status(200).json(await translation.finish(updatedRestaurant));
     } catch (error) {
         if (error.code === "PHOTO_CONFLICT") return res.status(409).json({ message: error.message });
         if (error.code === "PGRST301" || error.code === "PGRST303") {
@@ -290,6 +286,15 @@ export async function saveRestaurantMenu(req, res) {
     };
 
     try {
+        const { data, error } = await supabase.auth.getUser(token);
+        if (error || !data.user) return res.status(401).json({ message: "다시 로그인해 주세요." });
+        if (data.user.id !== process.env.VITE_ADMIN_USER_ID) {
+            return res.status(403).json({ message: `메뉴 ${action} 권한이 없어요.` });
+        }
+
+        const current = isUpdate ? (await findMenuByRestaurantId(id, [menuId]))[0] : null;
+        if (isUpdate && !current) return res.status(404).json({ message: "수정할 메뉴를 찾지 못했어요." });
+        const translation = await prepareCatalogSave("menu", menu, current);
         if (isUpdate) {
             const updatedMenu = await updateRestaurantMenuById(id, menuId, menu, token);
 
@@ -299,11 +304,11 @@ export async function saveRestaurantMenu(req, res) {
                 });
             }
 
-            return res.status(200).json(updatedMenu);
+            return res.status(200).json(await translation.finish(updatedMenu));
         }
 
         const savedMenu = await insertRestaurantMenu(id, menu, token);
-        return res.status(201).json(savedMenu);
+        return res.status(201).json(await translation.finish(savedMenu));
     } catch (error) {
         if (error.code === "PGRST301" || error.code === "PGRST303") {
             return res.status(401).json({

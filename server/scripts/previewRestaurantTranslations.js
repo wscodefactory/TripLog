@@ -1,5 +1,5 @@
 import { supabase } from "../config/dbConnect.js";
-import { translatePlaceForSave } from "../services/catalogTranslation.js";
+import { prepareCatalogSave } from "../models/catalogTranslations.js";
 
 const { data: restaurants, error } = await supabase
     .from("restaurant_catalog")
@@ -34,7 +34,7 @@ for (const restaurant of restaurants) {
 
     if (missingColumns.length === 0) continue;
     
-    const translated = await translatePlaceForSave(source);
+    const { columns: translated } = await prepareCatalogSave("restaurant", source);
     
     for (const column of missingColumns) {
         preview.push({

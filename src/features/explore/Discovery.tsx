@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Icon } from "../../components/ui/Icons";
 import { catalogLink, placeKey, useCollection, type CatalogPlace, type Place } from "./catalog";
 import { useLanguage } from "../../i18n/useLanguage";
-import { useCatalogText } from "../../i18n/useCatalogText";
+import { catalogText } from "../../i18n/catalogText";
 import { filterOptionLabel } from "../../i18n/filterOptionLabels";
 import { getFilterOptions } from "../../utils/place/getFilterOptions";
 import { shortRegionName } from "../../../shared/regions.js";
@@ -200,41 +200,14 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
     const preview = isHomePage ? homePreview(candidates) : [];
     const previewPages = Math.ceil(preview.length / 4);
     const previewPage = previewIndex % (previewPages || 1);
-    const translateAll = (isSavedPage && words.length > 0) || sortTranslatedNames;
-    const visible = isHomePage ? preview.slice(previewPage * 4, previewPage * 4 + 4)
-        : translateAll ? candidates : pageItems(candidates);
+    const visible = preview.slice(previewPage * 4, previewPage * 4 + 4);
     const selected = page === "detail" ? candidates[0] : undefined;
     const related = selected?.region
         ? places.filter(place => place.region === selected.region && place.id !== selected.id).slice(0, 3)
         : [];
-    const translatedPlaces = [...visible, ...related];
-    const attractionText = useCatalogText(
-        "/api/places",
-        translatedPlaces.filter(p => p.kind === "attractions"),
-        language,
-    );
-    const restaurantText = useCatalogText(
-        "/api/restaurants",
-        translatedPlaces.filter(p => p.kind === "restaurants"),
-        language,
-    );
-    const searchingTranslations = words.length > 0 && (attractionText.loading || restaurantText.loading);
     function display(place: CatalogPlace) {
-        return (place.kind === "attractions" ? attractionText : restaurantText).display(place);
+        return catalogText(place, language);
     }
-    const translationNotice = (attractionText.incomplete || restaurantText.incomplete) && (
-        <p role="status">
-            {t("catalogTranslationFallback")}{" "}
-            <button
-                onClick={() => {
-                    if (attractionText.incomplete) attractionText.retry();
-                    if (restaurantText.incomplete) restaurantText.retry();
-                }}
-            >
-                {t("retry")}
-            </button>
-        </p>
-    );
     const matching = isSavedPage && words.length
         ? candidates.filter(place => matchesPlaceSearch(place, words) || matchesPlaceSearch(display(place), words))
         : candidates;
@@ -361,7 +334,6 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
         const translated = display(place);
         return (
             <>
-                {translationNotice}
                 {favoriteNotice}
                 <PlaceDetail
                     listLink={listLink}
@@ -546,7 +518,6 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
                 {isSavedPage && !favoritesLoaded && !favoritesError && (
                     <p role="status">{t("savedPlacesLoading")}</p>
                 )}
-                {translationNotice}
                 <div className="place-grid" key={[region, previewPage, sort, pageNumber].join("-")}>
                     {filtered.map(place => (
                         <PlaceCard key={placeKey(place)} place={place} favorite={favorite(place)}
@@ -570,18 +541,10 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
                 {ready && !filtered.length && (!isSavedPage || favoritesLoaded) && (
                     <div className="empty">
                         <Icon name="compass" size={28} />
-                        <p>
-                            {t(
-                                searchingTranslations
-                                    ? "searchingPlaces"
-                                    : isSavedPage && !saved.size
-                                      ? "savedPlacesEmpty"
-                                      : "noPlacesFound",
-                            )}
-                        </p>
-                        {!searchingTranslations && (hasFilters
+                        <p>{t(isSavedPage && !saved.size ? "savedPlacesEmpty" : "noPlacesFound")}</p>
+                        {hasFilters
                             ? <a className="pill" href={resetLink}>{t("resetFilters")}</a>
-                            : <a className="pill" href={catalogLink()}>{t("catalogTitle")}</a>)}
+                            : <a className="pill" href={catalogLink()}>{t("catalogTitle")}</a>}
                     </div>
                 )}
             </section>

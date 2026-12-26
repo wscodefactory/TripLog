@@ -11,6 +11,11 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        reportPlace: "정보 오류 신고",
+        reportHint: "잘못된 정보를 적어 주세요. 개인정보는 제외해 주세요.",
+        reportDone: "신고를 접수했어요.",
+        reportDuplicate: "이미 검토 중인 신고가 있어요.",
+        reportError: "신고를 접수하지 못했어요.",
         openNow: "영업 중인 맛집",
         recentViews: "최근 본 장소 · 이 브라우저",
         nightMode: "다크 모드",
@@ -206,6 +211,11 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        reportPlace: "Report incorrect details",
+        reportHint: "Describe the error without personal information.",
+        reportDone: "Report received.",
+        reportDuplicate: "Your report is being reviewed.",
+        reportError: "Report could not be submitted.",
         openNow: "Open restaurants",
         recentViews: "Recently viewed in this browser",
         nightMode: "Dark mode",
@@ -401,6 +411,11 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        reportPlace: "情報の誤りを報告",
+        reportHint: "個人情報を除き、誤りを入力してください。",
+        reportDone: "報告を受け付けました。",
+        reportDuplicate: "報告を確認中です。",
+        reportError: "報告できませんでした。",
         openNow: "営業中の飲食店",
         recentViews: "このブラウザで最近見たスポット",
         nightMode: "ダークモード",

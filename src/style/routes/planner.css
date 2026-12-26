@@ -254,6 +254,10 @@
 }
 .arrival-status { font-weight: 700; color: var(--deep); }
 .arrival-status:not([data-status="open"], [data-status="unknown"]) { color: #a43c16; }
+.trip-estimate .trip-tool { flex-basis:100%; min-width:0; margin: 6px 0; padding: 10px; }
+.trip-estimate .related-places { margin-top: 6px; padding-top: 6px; }
+.trip-estimate .related-places > div { grid-template-columns: 1fr; }
+.trip-estimate .related-places a { min-height: 75px; min-width: 70%; }
 .trip-estimate b {
   font-weight: 600;
   color: var(--deep);

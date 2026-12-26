@@ -107,7 +107,7 @@ export default function DrivingRouteList({ start, end, onDurations, mapPanel }: 
                 </button>
             )}
 
-            {selectedRoute && <TripEstimate hours={end.businessHours} mode="driving" seconds={selectedRoute.summary.duration} meters={selectedRoute.summary.distance}>
+            {selectedRoute && <TripEstimate end={end} mode="driving" seconds={selectedRoute.summary.duration} meters={selectedRoute.summary.distance}>
                 {fare?.toll != null && <b>{t("tollFare", { amount: won(fare.toll) })}</b>}
                 {fare?.taxi != null && <b>{t("taxiFare", { amount: won(fare.taxi) })}</b>}
             </TripEstimate>}

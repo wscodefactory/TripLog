@@ -11,6 +11,7 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        openOnArrival: "도착 예정 시각에 영업하는 주변 맛집",
         installApp: "홈 화면에 추가",
         installHint: "브라우저 메뉴에서 앱 설치를 선택하세요. iPhone에서는 Safari의 공유 메뉴에서 ‘홈 화면에 추가’를 선택하세요.",
         forgotPassword: "비밀번호 찾기",
@@ -221,6 +222,7 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        openOnArrival: "Nearby restaurants open at your ETA",
         installApp: "Add to Home Screen",
         installHint: "Choose Install app in the browser menu. On iPhone, use Safari’s Share menu and Add to Home Screen.",
         forgotPassword: "Forgot password?",
@@ -431,6 +433,7 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        openOnArrival: "到着予定時刻に営業中の近くの飲食店",
         installApp: "ホーム画面に追加",
         installHint: "ブラウザのメニューからインストールしてください。iPhoneではSafariの共有メニューで「ホーム画面に追加」を選択します。",
         forgotPassword: "パスワードを忘れた場合",

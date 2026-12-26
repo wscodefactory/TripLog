@@ -109,15 +109,15 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
     }, [feedback]);
 
     const open = (isCatalog || isSavedPage) && kind !== "attractions" && params.get("open") === "1";
-    const [, updateTime] = useState(0);
+    const [now, updateTime] = useState(() => new Date());
     useEffect(() => {
         if (!open) return;
-        const refresh = () => updateTime(n => n + 1);
+        const refresh = () => updateTime(new Date());
+        refresh();
         const timer = window.setInterval(refresh, 15000);
         document.addEventListener("visibilitychange", refresh);
         return () => {clearInterval(timer);document.removeEventListener("visibilitychange",refresh);};
     }, [open]);
-    const now = new Date();
     const rated = (isCatalog || isSavedPage) && params.get("rating") === "4";
     const photos = (isCatalog || isSavedPage) && params.get("photos") === "1";
     const options = { open, saved: isSavedPage, sort: sort === defaultSort ? "" : sort, rated, photos };

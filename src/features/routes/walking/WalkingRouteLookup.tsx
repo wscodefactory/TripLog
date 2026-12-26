@@ -88,7 +88,7 @@ export default function WalkingRouteLookup({ start, end, onDurations, mapPanel }
             {estimate && <>
                 {state === "waiting" || state === "offPath" ?
                     <p role="status" className="walk-stats">{t(state === "waiting" ? "waitingForSignal" : "offPath")}</p> :
-                <TripEstimate hours={end.businessHours} mode="walking" inProgress={state === "tracking"} seconds={walkingSeconds(estimate.remaining, speed)} meters={estimate.remaining}>
+                <TripEstimate end={end} mode="walking" inProgress={state === "tracking"} seconds={walkingSeconds(estimate.remaining, speed)} meters={estimate.remaining}>
                     {estimate.percent !== null && (
                         <div className="walk-progress">
                             <b>{t("walkProgress", { n: estimate.percent, distance: formatWalkingDistance(estimate.total) })}</b>

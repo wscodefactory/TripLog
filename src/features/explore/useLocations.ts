@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { shortRegionName } from "../../../shared/regions.js";
 import type { Place } from "./catalog";
 
+export type AddressPoint = Pick<Place, "latitude" | "longitude" | "address">;
 type Point = {latitude: number; longitude: number};
 type Geocoder = kakao.maps.services.Geocoder;
 
@@ -37,7 +38,7 @@ async function districts(geo: Geocoder, center: Point) {
 }
 
 // 조회 결과는 현재 화면에서만 사용해요. 코스에는 장소 ID만 저장해요.
-export function useLocations(places: Place[], enabled: boolean, center?: Point | null) {
+export function useLocations(places: AddressPoint[], enabled: boolean, center?: Point | null) {
     const [points, setPoints] = useState<Record<string,Point>>({});
     const [busy, setBusy] = useState(() => enabled && places.some(p => p.latitude == null && !!p.address) && typeof kakao !== "undefined");
     const [failed, setFailed] = useState(false);
@@ -87,7 +88,7 @@ export function useLocations(places: Place[], enabled: boolean, center?: Point |
         });
         return () => { cancelled = true; clearTimeout(timer); };
     }, [addresses, center]);
-    function locate<T extends Place>(p: T): T {
+    function locate<T extends AddressPoint>(p: T): T {
         const point = p.address && points[p.address];
         return point && p.latitude == null ? {...p, ...point} : p;
     }

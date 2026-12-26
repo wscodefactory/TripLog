@@ -1,4 +1,5 @@
-import type { BusinessHours } from "../restaurants/Restaurant";
+import NearFood from "../explore/NearFood";
+import type { RoutePoint } from "./RoutePointSearch";
 import { getBusinessInfo } from "../restaurants/hours/getBusinessStatus";
 import { useEffect, useState, type ReactNode } from "react";
 import { useLanguage } from "../../i18n/useLanguage";
@@ -7,8 +8,8 @@ import { Icon } from "../../components/ui/Icons";
 import { routeColors } from "./map/routeLines";
 import type { TravelMode } from "./RouteResults";
 
-export default function TripEstimate({ hours, mode, seconds, meters, inProgress, children, color }: {
-    hours?: BusinessHours | null;
+export default function TripEstimate({ end, mode, seconds, meters, inProgress, children, color }: {
+    end: RoutePoint;
     mode: TravelMode;
     color?: string;
     seconds: number;
@@ -26,6 +27,7 @@ export default function TripEstimate({ hours, mode, seconds, meters, inProgress,
     }, []);
     const minutes = Math.ceil(seconds / 60);
     const arrival = new Date(now + minutes * 60000);
+    const hours = end.businessHours;
     const info = hours === undefined ? null : getBusinessInfo(hours, arrival);
     const time = arrival.toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Seoul" });
     const dayChange = Math.floor((arrival.getTime() + 9 * 3600000) / 86400000) - Math.floor((now + 9 * 3600000) / 86400000);
@@ -43,6 +45,8 @@ export default function TripEstimate({ hours, mode, seconds, meters, inProgress,
                 (info.status === "open" || info.status === "orderClosed") &&
                 ` · ${t("businessLastOrder")} ${info.day.last_order}`}
         </span>}
+        {info && info.status !== "open" && <NearFood at={arrival}
+            place={{latitude:end.latitude, longitude:end.longitude, address:null}} />}
         {children}
     </div>;
 }

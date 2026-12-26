@@ -29,12 +29,11 @@ export default function Weather({place}: {place: Place}) {
                 if (!controller.signal.aborted) { setForecast(data); setError(false); }
             } catch { if (!controller.signal.aborted) setError(true); }
         }
-        setError(false);
         void update();
         const interval = window.setInterval(update, 900000);
         return () => { controller.abort(); clearInterval(interval); };
     }, [open, latitude, longitude]);
-    return <details className="trip-tool" onToggle={e => setOpen(e.currentTarget.open)}>
+    return <details className="trip-tool" onToggle={e => {setError(false);setOpen(e.currentTarget.open);}}>
         <summary>{t("placeWeather")}</summary>
         {error || location.failed || (!place.address && latitude == null) ? <p role="status">{t("weatherError")}</p> :
             forecast ? <>

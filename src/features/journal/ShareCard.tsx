@@ -50,8 +50,7 @@ export default function ShareCard({entry}: {entry:Story}) {
         if (!open) return;
         let active = true;
         let url = "";
-        setCard(undefined);
-        setFailed(false);
+
         renderCard(entry).toBlob(blob => {
             if (!active) return;
             if (!blob) return setFailed(true);
@@ -60,7 +59,11 @@ export default function ShareCard({entry}: {entry:Story}) {
         });
         return () => { active=false; if (url) URL.revokeObjectURL(url); };
     },[entry,open]);
-    return <details className="trip-tool" onToggle={e => setOpen(e.currentTarget.open)}>
+    return <details className="trip-tool" onToggle={e => {
+        setOpen(e.currentTarget.open);
+        setFailed(false);
+        if (!e.currentTarget.open) setCard(undefined);
+    }}>
         <summary>{t("shareStory")}</summary>
         {open && card && <>
             <img style={{width:"100%",maxWidth:420,borderRadius:16,marginTop:14}} src={card.url} alt={t("shareStory")} />

@@ -1019,6 +1019,7 @@ footer .logo-symbol {
 .journal-card-select:focus-visible::after {
   outline: 2px solid var(--accent);
 }
+.journal-entry > details.trip-tool,
 .journal-card-actions button,
 .journal-route-detail {
   position: relative;

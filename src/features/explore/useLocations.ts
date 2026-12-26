@@ -39,19 +39,23 @@ async function districts(geo: Geocoder, center: Point) {
 // 조회 결과는 현재 화면에서만 사용해요. 코스에는 장소 ID만 저장해요.
 export function useLocations(places: Place[], enabled: boolean, center?: Point | null) {
     const [points, setPoints] = useState<Record<string,Point>>({});
-    const [busy, setBusy] = useState(false);
+    const [busy, setBusy] = useState(() => enabled && places.some(p => p.latitude == null && !!p.address) && typeof kakao !== "undefined");
     const [failed, setFailed] = useState(false);
     const addresses = JSON.stringify(enabled ? [...new Set(places.flatMap(p =>
         p.latitude == null && p.address ? [p.address] : []))].sort() : []);
-    useEffect(() => {
+    const [request, setRequest] = useState({addresses, center});
+    const hasMaps = typeof kakao !== "undefined" && !!kakao.maps;
+    if (request.addresses !== addresses || request.center !== center) {
+        setRequest({addresses,center});
         setPoints({});
-        setFailed(false);
-        setBusy(false);
+        setFailed(!hasMaps && addresses !== "[]");
+        setBusy(hasMaps && addresses !== "[]");
+    }
+    useEffect(() => {
         if (addresses === "[]") return;
         const maps = typeof kakao === "undefined" ? null : kakao.maps;
-        if (!maps) { setFailed(true); return; }
+        if (!maps) return;
         let cancelled = false;
-        setBusy(true);
         const timer = window.setTimeout(() => {
             if (!cancelled) { setFailed(true); setBusy(false); cancelled = true; }
         }, 45000);

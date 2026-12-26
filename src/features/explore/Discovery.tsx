@@ -14,6 +14,7 @@ import PlaceFavoriteButton from "../../components/place/PlaceFavoriteButton";
 import { distanceMeters } from "./distance";
 import { useLocations } from "./useLocations";
 import Folders from "./Folders";
+import RecentPlaces from "./RecentPlaces";
 import SavedCourse from "./SavedCourse";
 import PlaceDetail from "./PlaceDetail";
 
@@ -365,6 +366,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
         return (
             <>
                 {favoriteNotice}
+                <RecentPlaces userId={userId} current={placeKey(place)} />
                 <PlaceDetail
                     listLink={listLink}
                     related={related.map(display)}
@@ -397,7 +399,10 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
     return (
         <>
             {isHomePage ? (
-                <HomeHero places={places} />
+                <>
+                    <HomeHero places={places} />
+                    <RecentPlaces userId={userId} key={userId ?? "guest"} places={places.map(display)} />
+                </>
             ) : (
                 <>
                     <div

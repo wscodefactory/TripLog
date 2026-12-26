@@ -11,6 +11,7 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        recentViews: "최근 본 장소 · 이 브라우저",
         nightMode: "다크 모드",
         tripCosts: "여행 경비",
         allCosts: "전체 기록 경비 합계",
@@ -204,6 +205,7 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        recentViews: "Recently viewed in this browser",
         nightMode: "Dark mode",
         tripCosts: "Expenses",
         allCosts: "Total across all entries",
@@ -397,6 +399,7 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        recentViews: "このブラウザで最近見たスポット",
         nightMode: "ダークモード",
         tripCosts: "旅行費用",
         allCosts: "全記録の費用合計",

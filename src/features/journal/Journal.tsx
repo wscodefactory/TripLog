@@ -7,6 +7,7 @@ import JournalRouteMap, { type VisitStop } from "./JournalRouteMap";
 import { trackDistance } from "../routes/walking/walkingGps";
 import { formatWalkingDistance } from "../routes/walking/walkingNavigation";
 import type { WalkTrackPoint } from "../routes/walking/WalkingJournalContext";
+import Stats from "./Stats";
 import JournalCalendar from "./JournalCalendar";
 import JournalLandscape from "./JournalLandscape";
 import "../../style/journal.css";
@@ -283,6 +284,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
                     <div><dt><Icon name="pin" />{t("stopCount")}</dt><dd>{stops}</dd></div>
                 </dl>
             )}
+            {!writing && !loadError && !!entries?.length && <Stats entries={entries} />}
             {writing && (
                 <form className="panel journal-form journal-editor" noValidate onSubmit={handleSubmit}>
                     <h2><Icon name="edit" /> {t(editingEntry ? "edit" : "journalNew")}</h2>

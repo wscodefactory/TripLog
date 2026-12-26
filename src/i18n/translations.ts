@@ -11,6 +11,10 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        travelStats: "여행 통계",
+        monthCount: "월별 여행 기록 수",
+        regionVisits: "지역별 방문 장소 수",
+        statsHint: "주소로 확인된 지역과 GPS로 기록된 도보 거리만 집계해요.",
         partialLocations: "위치가 확인된 장소만 표시해요.",
         nearby: "내 주변 탐색",
         endNearby: "내 주변 해제",
@@ -180,6 +184,10 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        travelStats: "Travel stats",
+        monthCount: "Entries by month",
+        regionVisits: "Stops by region",
+        statsHint: "Only regions identified by address and GPS walking distances are included.",
         partialLocations: "Only places with verified locations are shown.",
         nearby: "Near me",
         endNearby: "Clear nearby",
@@ -349,6 +357,10 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        travelStats: "旅行統計",
+        monthCount: "月別の記録数",
+        regionVisits: "地域別の訪問先数",
+        statsHint: "住所から確認できた地域とGPSの徒歩距離のみ集計します。",
         partialLocations: "位置を確認できたスポットのみ表示します。",
         nearby: "現在地周辺",
         endNearby: "周辺検索を解除",

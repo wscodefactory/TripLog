@@ -14,6 +14,7 @@ import PlaceFavoriteButton from "../../components/place/PlaceFavoriteButton";
 import { distanceMeters } from "./distance";
 import { useLocations } from "./useLocations";
 import Folders from "./Folders";
+import { GuestImportNotice } from "../journal/GuestImport";
 import RecentPlaces from "./RecentPlaces";
 import { getBusinessStatus } from "../restaurants/hours/getBusinessStatus";
 import { useSearchHistory } from "../history/useSearchHistory";
@@ -416,6 +417,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
         <>
             {isHomePage ? (
                 <>
+                    {userId && <GuestImportNotice key={userId} userId={userId} />}
                     <HomeHero places={places} />
                     <RecentPlaces userId={userId} key={userId ?? "guest"} places={places.map(display)} />
                 </>

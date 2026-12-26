@@ -16,18 +16,9 @@ import JournalCalendar from "./JournalCalendar";
 import JournalLandscape from "./JournalLandscape";
 import "../../style/journal.css";
 
-type Entry = {
-    id: string;
-    title: string;
-    date: string;
-    note: string;
-    walk_points?: VisitStop[];
-    costs?: number[];
-    photos?: string[];
-    gps_track?: WalkTrackPoint[];
-};
+import { deviceJournalKey, readEntries, type Entry } from "./deviceJournal";
+import { GuestImport } from "./GuestImport";
 
-const key = "triplog-device-journal";
 type JournalKey = keyof typeof journalTranslations.ko;
 type JournalError = JournalKey | "sessionExpired" | "";
 
@@ -44,15 +35,6 @@ function journalError(cause: unknown, fallback: JournalKey): JournalError {
     return cause instanceof Error ? (errorKeys.get(cause.message) ?? fallback) : fallback;
 }
 
-function readEntries(): Entry[] {
-    const rows: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
-    if (!Array.isArray(rows)) throw new Error("이 브라우저의 여행 기록을 읽지 못했어요.");
-    return rows.filter(
-        (entry): entry is Entry =>
-            entry && ["id", "title", "date", "note"].every(field => typeof entry[field] === "string"),
-    );
-}
-
 function formatJournalDate(value: string, language: string) {
     const date = new Date(value + "T00:00:00Z");
     if (!Number.isFinite(date.getTime())) return value;
@@ -60,13 +42,14 @@ function formatJournalDate(value: string, language: string) {
 }
 
 type JournalProps = {
+    showImport?: boolean;
     token: string;
     incomingTrack?: WalkTrackPoint[];
     onTrackSaved: (track: WalkTrackPoint[]) => void;
 };
 
 // export default function Journal({ token }: { token: string }) {
-export default function Journal({ token, incomingTrack, onTrackSaved }: JournalProps) {
+export default function Journal({ token, incomingTrack, onTrackSaved, showImport }: JournalProps) {
     const { language, t } = useLanguage();
     const walkLabel = (points: WalkTrackPoint[]) =>
         t("trackedWalk", { distance: formatWalkingDistance(trackDistance(points)) });
@@ -208,7 +191,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
                 } else {
                     current.unshift({ id: crypto.randomUUID(), walk_points: [], ...changes });
                 }
-                localStorage.setItem(key, JSON.stringify(current));
+                localStorage.setItem(deviceJournalKey, JSON.stringify(current));
             }
 
             if (trackToSave?.length) {
@@ -245,7 +228,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
                 }
             } else {
                 const remaining = readEntries().filter(row => row.id !== entry.id);
-                localStorage.setItem(key, JSON.stringify(remaining));
+                localStorage.setItem(deviceJournalKey, JSON.stringify(remaining));
             }
             setEntries(current => current?.filter(row => row.id !== entry.id) ?? null);
             setSelectedId(current => (current === entry.id ? null : current));
@@ -290,6 +273,18 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
                     )}
                 </div>
             </div>
+            {token && entries && !writing && !loadError && (
+                <GuestImport token={token} entries={entries} initiallyOpen={showImport}
+                    onImported={added => {
+                        setEntries(current => {
+                            const rows = current ?? [];
+                            return [...added.filter(e => !rows.some(row => row.id === e.id)), ...rows];
+                        });
+                        setQuery("");
+                        setSelectedDate("");
+                        setRevision(n => n + 1);
+                    }} />
+            )}
             {entries && !writing && !loadError && (
                 <dl className="journal-stats">
                     <div><dt><Icon name="book" />{t("entryCount")}</dt><dd>{entries.length}</dd></div>

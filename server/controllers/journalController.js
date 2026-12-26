@@ -95,7 +95,11 @@ export async function saveJournalEntry(req, res) {
         return res.status(400).json({ message: "여행 기록 ID를 확인해 주세요." });
     }
 
-    const { title, date, note, walk_points, gps_track, photos, costs } = req.body ?? {};
+    const { title, date, note, walk_points, gps_track, photos, costs, guest_source_id } = req.body ?? {};
+    if (guest_source_id !== undefined && (entryId !== undefined || typeof guest_source_id !== "string" ||
+        !guest_source_id.trim() || guest_source_id.length > 128)) {
+        return res.status(400).json({ message: "가져올 여행 기록 ID를 확인해 주세요." });
+    }
 
     if (typeof title !== "string" || !title.trim() || [...title.trim()].length > 100) {
         return res.status(400).json({ message: "제목을 1~100자로 입력해주세요." });
@@ -157,7 +161,7 @@ export async function saveJournalEntry(req, res) {
             return res.json(updated);
         }
 
-        const entry = await insertJournalEntry(changes, token);
+        const entry = await insertJournalEntry({ ...changes, guest_source_id }, token);
         return res.status(201).json(entry);
     } catch (error) {
         console.error("여행 기록 저장 실패:", error.message);

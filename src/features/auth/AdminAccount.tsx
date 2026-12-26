@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RequestPassword } from "./PasswordRecovery";
 import AdminLoginForm from "./AdminLoginForm";
 import SignUpForm from "./SignUpForm";
 import { auth, useAdminSession } from "./useAdminSession";
@@ -30,6 +31,7 @@ function AccountForm({ googleLoginFailed }: { googleLoginFailed: boolean }) {
                     <button aria-pressed={showSignUp} onClick={() => setShowSignUp(true)}>{t("signUp")}</button>
                 </div>
                 {showSignUp ? <SignUpForm /> : <AdminLoginForm googleLoginFailed={googleLoginFailed} />}
+                {!showSignUp && <RequestPassword />}
                 <a className="pill" href="#home">{t("browseDestinations")}　→</a>
             </div>
         </section>

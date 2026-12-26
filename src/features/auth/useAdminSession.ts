@@ -10,10 +10,15 @@ export function startLoginExpiry() {
     sessionStorage.setItem(loginExpiryKey, String(Date.now() + 30 * 60 * 1000));
 }
 
+// 복구 링크의 세션은 일반 로그인 탭에 저장하지 않아요.
+const callback = new URLSearchParams(window.location.hash.slice(1));
+export const recovery = callback.get("type") === "recovery" || callback.get("error_code") === "otp_expired";
+
 export const auth = createClient(supabaseUrl, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, {
     auth: {
-        persistSession: true,
-        ...createTabAuthStorage(supabaseUrl, window.sessionStorage),
+        persistSession: !recovery,
+        ...(recovery ? { storageKey: "triplog-recovery-" + crypto.randomUUID(), autoRefreshToken: false }
+            : createTabAuthStorage(supabaseUrl, window.sessionStorage)),
     },
 });
 

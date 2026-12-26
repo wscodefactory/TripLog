@@ -6,7 +6,7 @@ import { changeHistory, createSearchHistory } from "../src/features/history/sear
 const hall = { name: "서울시청", latitude: 37.5665, longitude: 126.978 };
 const term = value => ({ type: "rememberTerm", term: value });
 const point = value => ({ type: "rememberPoint", point: value });
-const empty = { route_points: null, search_terms: null, course_keys: null };
+const empty = { route_points: null, search_terms: null, course_keys: null, recent_places: null };
 
 function storage() {
     const values = new Map();
@@ -191,4 +191,50 @@ test("계정에서 모두 삭제한 코스를 오래된 기기 값으로 덮어�
     await settle();
     assert.deepEqual(a.current().course_keys,[]);
     assert.equal((await remote.read()).revision,"old");
+});
+
+const view = key => ({type:"viewPlace",key});
+const clearPlaces = {type:"clearPlaces"};
+
+test("최근 본 장소는 중복 없이 최신순으로 여덟 개만 남겨요", () => {
+    const keys = Array.from({length:10}, (_, i) => "attractions/" + (i + 1));
+    const state = [...keys, keys[4], "unknown/1", "restaurants/-4"].map(view).reduce(changeHistory, empty);
+    assert.deepEqual(state.recent_places, [5,10,9,8,7,6,4,3].map(n => "attractions/"+n));
+});
+
+test("비회원과 다른 계정의 최근 장소를 가져오지 않고, 계정의 이전 목록에 신규 방문을 반영해요", async t => {
+    const {device,remote} = setup(t);
+    device("guest").dispatch(view(park));
+    localStorage.setItem("triplog:recent:one", JSON.stringify([palace]));
+    localStorage.setItem("triplog:recent:two", JSON.stringify([park]));
+    const a = device();
+    a.dispatch(view(cafe));
+    await settle();
+    assert.deepEqual((await remote.read()).recent_places,[cafe,palace]);
+    assert.equal(localStorage.getItem("triplog:recent:one"),null);
+    assert.equal(localStorage.getItem("triplog:recent:two"),JSON.stringify([park]));
+    assert.deepEqual(device("guest").current().recent_places,[park]);
+    assert.deepEqual(a.current().course_keys,null);
+});
+
+test("다른 기기에서 전체 삭제하면 코스와 검색은 유지하고 예전 방문 기록은 복원하지 않아요", async t => {
+    const {device,remote} = setup(t);
+    const a = device(), b = device();
+    await settle();
+    a.dispatch(view(palace));
+    b.dispatch(view(cafe));
+    a.dispatch(add(park));
+    b.dispatch(term("경복궁"));
+    await settle();
+    assert.deepEqual(b.current().recent_places,[cafe,palace]);
+    b.dispatch(clearPlaces);
+    await settle();
+    assert.deepEqual(a.current().recent_places,[]);
+    assert.deepEqual(a.current().course_keys,[park]);
+    assert.deepEqual(a.current().search_terms,["경복궁"]);
+    localStorage.setItem("triplog:recent:one", JSON.stringify([park]));
+    const c = device();
+    await settle();
+    assert.deepEqual(c.current().recent_places,[]);
+    assert.deepEqual((await remote.read()).recent_places,[]);
 });

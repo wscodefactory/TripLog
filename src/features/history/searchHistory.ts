@@ -5,10 +5,13 @@ export type Lists = {
     route_points: RoutePoint[] | null;
     search_terms: string[] | null;
     course_keys: string[] | null;
+    recent_places: string[] | null;
 };
 export type HistoryRow = Lists & { revision: string };
 export type Change =
     | { type: "addStop" | "removeStop"; key: string }
+    | { type: "viewPlace"; key: string }
+    | { type: "clearPlaces" }
     | { type: "moveStop"; key: string; target: string; after: boolean }
     | { type: "rememberPoint"; point: RoutePoint }
     | { type: "removePoint"; key?: string }
@@ -69,6 +72,13 @@ export function changeHistory(lists: Lists, change: Change): Lists {
     const terms = lists.search_terms ?? [];
     const course = lists.course_keys ?? [];
     switch (change.type) {
+        case "viewPlace": {
+            if (!placeKeyPattern.test(change.key)) return lists;
+            const other = (lists.recent_places ?? []).filter(key => key !== change.key);
+            return { ...lists, recent_places: [change.key, ...other].slice(0, 8) };
+        }
+        case "clearPlaces":
+            return { ...lists, recent_places: [] };
         case "addStop":
             if (!placeKeyPattern.test(change.key) || course.includes(change.key) || course.length >= 2000) return lists;
             return { ...lists, course_keys: [...course, change.key] };
@@ -100,12 +110,14 @@ export function changeHistory(lists: Lists, change: Change): Lists {
 export function createSearchHistory(owner: string, remote: HistoryRemote | null) {
     const routeKey = "triplog-route-history:" + owner;
     const termKey = "triplog.queries." + owner;
+    const recentKey = "triplog:recent:" + owner;
     const courseKey = "triplog:course:" + owner;
     const local = {
         route_points: readRecentPoints(routeKey), search_terms: readTerms(termKey),
+        recent_places: readKeys(recentKey, 8),
         course_keys: remote ? readKeys(courseKey, 2000) : [],
     };
-    let base: Lists = remote ? { route_points: null, search_terms: null, course_keys: null } : local;
+    let base: Lists = remote ? { route_points: null, search_terms: null, course_keys: null, recent_places: null } : local;
     let revision: string | undefined;
     const changes: Change[] = [];
     let notify: ((state: Snapshot) => void) | undefined;
@@ -129,6 +141,7 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
                     const row = await remote.read();
                     revision = row?.revision;
                     base = {
+                        recent_places: row?.recent_places == null ? null : cleanKeys(row.recent_places, 8),
                         course_keys: row?.course_keys == null ? null : cleanKeys(row.course_keys, 2000),
                         route_points: Array.isArray(row?.route_points) ? row.route_points.filter(isPoint).slice(0, 6) : null,
                         search_terms: row?.search_terms == null ? null : cleanTerms(row.search_terms),
@@ -136,7 +149,12 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
                 }
                 // 클라우드에 한 번이라도 저장·삭제한 목록은 이전 기기의 값으로 덮어쓰지 않아요.
                 let importNeeded = false;
+                const importRecent = migrate && base.recent_places === null && local.recent_places.length > 0;
                 if (migrate) {
+                    if (importRecent) {
+                        base.recent_places = local.recent_places;
+                        importNeeded = true;
+                    }
                     if (base.course_keys === null && local.course_keys.length) {
                         base.course_keys = local.course_keys;
                         importNeeded = true;
@@ -167,6 +185,7 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
                     conflicts = 0;
                 }
                 if (migrate) {
+                    if (importRecent) saveKeys(recentKey, []);
                     if (local.course_keys.length && base.course_keys?.every((key, i) => key === local.course_keys[i])
                         && base.course_keys.length === local.course_keys.length) saveKeys(courseKey, []);
                     if (local.route_points.length) saveRecentPoints(routeKey, []);
@@ -198,6 +217,8 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
             base = changeHistory(base, change);
             if (change.type === "rememberPoint" || change.type === "removePoint") {
                 saveRecentPoints(routeKey, base.route_points ?? []);
+            } else if (change.type === "viewPlace" || change.type === "clearPlaces") {
+                saveKeys(recentKey, base.recent_places ?? []);
             } else {
                 saveTerms(termKey, base.search_terms ?? []);
             }

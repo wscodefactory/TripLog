@@ -381,6 +381,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
         return (
             <>
                 {favoriteNotice}
+                <HistoryNotice />
                 <RecentPlaces userId={userId} current={placeKey(place)} />
                 <PlaceDetail
                     listLink={listLink}

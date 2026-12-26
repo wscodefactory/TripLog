@@ -10,7 +10,10 @@ import RoutePointPicker from "./RoutePointPicker";
 import { locateStart } from "./walking/walkingGps";
 import { Icon } from "../../components/ui/Icons";
 
+import type { BusinessHours } from "../restaurants/Restaurant";
+
 export type RoutePoint = {
+    businessHours?: BusinessHours | null;
     name: string;
     address?: string;
     category?: string;

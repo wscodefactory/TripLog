@@ -1,3 +1,5 @@
+import type { BusinessHours } from "../restaurants/Restaurant";
+import { getBusinessInfo } from "../restaurants/hours/getBusinessStatus";
 import { useEffect, useState, type ReactNode } from "react";
 import { useLanguage } from "../../i18n/useLanguage";
 import { formatDuration } from "./formatDuration";
@@ -5,7 +7,8 @@ import { Icon } from "../../components/ui/Icons";
 import { routeColors } from "./map/routeLines";
 import type { TravelMode } from "./RouteResults";
 
-export default function TripEstimate({ mode, seconds, meters, inProgress, children, color }: {
+export default function TripEstimate({ hours, mode, seconds, meters, inProgress, children, color }: {
+    hours?: BusinessHours | null;
     mode: TravelMode;
     color?: string;
     seconds: number;
@@ -23,6 +26,7 @@ export default function TripEstimate({ mode, seconds, meters, inProgress, childr
     }, []);
     const minutes = Math.ceil(seconds / 60);
     const arrival = new Date(now + minutes * 60000);
+    const info = hours === undefined ? null : getBusinessInfo(hours, arrival);
     const time = arrival.toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Seoul" });
     const dayChange = Math.floor((arrival.getTime() + 9 * 3600000) / 86400000) - Math.floor((now + 9 * 3600000) / 86400000);
     const distance = meters < 1000 ? Math.round(meters) + " m" :
@@ -33,6 +37,12 @@ export default function TripEstimate({ mode, seconds, meters, inProgress, childr
             <span>{inProgress ? t("remainingDistance", { distance }) : distance}</span>
         </strong>
         <span>{t(inProgress ? "arrivalLive" : "arrivalNow", { time: dayChange ? "+" + dayChange + "d " + time : time })}</span>
+        {info && <span className="arrival-status" data-status={info.status}>
+            {t("arrivalBusiness")} · {t(`business_${info.status}`)}
+            {info.day && !info.day.closed && !info.overnightUntil && info.day.last_order &&
+                (info.status === "open" || info.status === "orderClosed") &&
+                ` · ${t("businessLastOrder")} ${info.day.last_order}`}
+        </span>}
         {children}
     </div>;
 }

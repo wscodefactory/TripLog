@@ -2,7 +2,10 @@ import { useLanguage } from "../../i18n/useLanguage";
 import { useContext, useEffect, useRef, useState } from "react";
 import { RouteDestinationContext } from "../../features/routes/RouteDestinationContext";
 
+import type { BusinessHours } from "../../features/restaurants/Restaurant";
+
 export type MappedPlace = {
+    business_hours?: BusinessHours | null;
     name: string;
     address: string | null;
     latitude: number | null;
@@ -63,7 +66,7 @@ export default function PlaceMap({ place }: { place: MappedPlace }) {
     return (
         <section aria-label={t("locationOf", { name })}>
             {point && chooseDestination && (
-                <button type="button" onClick={() => chooseDestination({ ...point, name })}>{t("directionsHere")}</button>
+                <button type="button" onClick={() => chooseDestination({ ...point, name, businessHours: place.business_hours })}>{t("directionsHere")}</button>
             )}
             {!maps && <p role="status">{t("mapUnavailable")}</p>}
             {maps && !point && (

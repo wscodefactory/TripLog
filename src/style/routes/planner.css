@@ -252,6 +252,8 @@
   color: var(--accent);
   font-size: 16px;
 }
+.arrival-status { font-weight: 700; color: var(--deep); }
+.arrival-status:not([data-status="open"], [data-status="unknown"]) { color: #a43c16; }
 .trip-estimate b {
   font-weight: 600;
   color: var(--deep);

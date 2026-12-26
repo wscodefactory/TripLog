@@ -166,7 +166,7 @@ export default function TransitRouteList({ start, end, onDurations, mapPanel }: 
 
             {sortedItems.length > 0 && (
                 <>
-                    <TripEstimate mode="transit" color={firstRide && transitColor(firstRide)}
+                    <TripEstimate hours={end.businessHours} mode="transit" color={firstRide && transitColor(firstRide)}
                         seconds={selectedRoute.properties.totalTime} meters={selectedRoute.properties.totalDistance}>
                         <b>{t("transfers", { n: selectedRoute.properties.transfers })}</b>
                         {selectedWalk != null && <b>{t("walkMeters", { n: selectedWalk.toLocaleString(language) })}</b>}

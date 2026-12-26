@@ -11,6 +11,7 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        arrivalBusiness: "도착 시 예상",
         recentSavedOrder: "최근 저장순",
         withPhotos: "사진 있는 곳",
         ratedFour: "평점 4.0 이상",
@@ -171,6 +172,7 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        arrivalBusiness: "Expected on arrival",
         recentSavedOrder: "Recently saved",
         withPhotos: "With photos",
         ratedFour: "Rated 4.0+",
@@ -331,6 +333,7 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        arrivalBusiness: "到着時の見込み",
         recentSavedOrder: "保存が新しい順",
         withPhotos: "写真あり",
         ratedFour: "評価4.0以上",

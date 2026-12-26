@@ -11,6 +11,9 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        placeWeather: "이곳의 날씨",
+        rainChance: "시간별 강수 확률",
+        weatherError: "날씨를 불러오지 못했어요. 닫았다가 다시 열어 주세요.",
         nearFood: "주변 맛집 · 직선거리순",
         travelStats: "여행 통계",
         monthCount: "월별 여행 기록 수",
@@ -185,6 +188,9 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        placeWeather: "Local weather",
+        rainChance: "Hourly precipitation probability",
+        weatherError: "Weather unavailable. Close and reopen to retry.",
         nearFood: "Nearby restaurants · direct distance",
         travelStats: "Travel stats",
         monthCount: "Entries by month",
@@ -359,6 +365,9 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        placeWeather: "現地の天気",
+        rainChance: "時間別降水確率",
+        weatherError: "天気を取得できません。閉じて再度開いてください。",
         nearFood: "近くのグルメ・直線距離順",
         travelStats: "旅行統計",
         monthCount: "月別の記録数",

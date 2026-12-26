@@ -3,6 +3,7 @@ import { useId, useRef, useState, type ReactNode } from "react";
 import { filterOptionLabel } from "../../i18n/filterOptionLabels";
 // import { placePhoto } from "../../utils/place/placePhoto";
 import PlacePhotoGallery from "../../components/place/PlacePhotoGallery";
+import Weather from "./Weather";
 import NearFood from "./NearFood";
 import PlaceMap from "../../components/place/PlaceMap";
 import { Icon } from "../../components/ui/Icons";
@@ -221,6 +222,7 @@ export default function PlaceDetail({
                                         {restaurant && category && (
                                             <span className="food-tag"># {category}</span>
                                         )}
+                                        {!embedded && <Weather place={{...place, address: sourceAddress ?? place.address}} />}
                                         {!restaurant && !embedded && <NearFood place={{...place, address: sourceAddress ?? place.address}} />}
                                         {place.region && related.length > 0 && (
                                             <section className="related-places">

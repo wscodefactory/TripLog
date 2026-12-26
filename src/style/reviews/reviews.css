@@ -54,7 +54,7 @@
 .detail-sort select {
   appearance: none;
   max-width: 100%;
-  background: white;
+  background: var(--surface);
   height: 38px;
   padding: 0 30px 0 33px;
   font-size: 13px;
@@ -124,7 +124,7 @@
 }
 .visit-info,
 .review-paper {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
 }
@@ -223,7 +223,7 @@
 }
 .review-distribution button:not(:disabled):hover,
 .review-distribution button[aria-pressed="true"] {
-  background: white;
+  background: var(--surface);
   color: var(--accent);
 }
 .review-distribution button[aria-pressed="true"] {
@@ -314,7 +314,7 @@
   padding: clamp(14px, 3cqi, 21px);
   border: 1px solid var(--line);
   border-radius: 15px;
-  background: white;
+  background: var(--surface);
   min-width: 0;
 }
 .review-byline {

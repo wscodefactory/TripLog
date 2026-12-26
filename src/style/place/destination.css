@@ -85,7 +85,7 @@
   text-align: right;
 }
 .destination-save [role="alert"] {
-  background: white;
+  background: var(--surface);
   padding: 6px;
   border-radius: 8px;
   max-width: 220px;
@@ -161,7 +161,7 @@ body:has(.photo-viewer[open]) {
   gap: 22px;
 }
 .attraction-detail[data-standalone="true"] :is(.detail-main, .visit-info) {
-  background: white;
+  background: var(--surface);
   border-radius: 20px;
   border: 1px solid var(--line);
   box-shadow: 0 6px 20px #16255606;
@@ -202,7 +202,7 @@ body:has(.photo-viewer[open]) {
 .attraction-detail[data-standalone="true"] .detail-intro p {
   font-size: 15px;
   line-height: 1.8;
-  color: #354974;
+  color: var(--muted);
   white-space: pre-line;
 }
 .attraction-detail[data-standalone="true"] .visit-info h3 {

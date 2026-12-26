@@ -46,7 +46,7 @@
     font-weight: 700;
 }
 .walking-action.is-guiding {
-    background: white;
+    background: var(--surface);
     color: var(--accent);
 }
 .walking-note {
@@ -58,7 +58,7 @@ details.walking-directions {
     border: 1px solid var(--line);
     border-radius: 10px;
     padding-inline: 12px;
-    background: white;
+    background: var(--surface);
 }
 .walking-directions summary {
     padding-block: 11px;

@@ -35,6 +35,15 @@ export default function TravelShell({
     loggedIn: boolean;
     isAdmin: boolean;
 }) {
+    const [dark, setDark] = useState(() => {
+        try { return localStorage.getItem("triplog-theme") === "dark"; }
+        catch { return false; }
+    });
+    useEffect(() => {
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        try {localStorage.setItem("triplog-theme", dark ? "dark" : "light");}
+        catch { /* The current tab can still change theme. */ }
+    }, [dark]);
     const { preference, setLanguage, t } = useLanguage();
     const [menu, setMenu] = useState(false);
     const menuButton = useRef<HTMLButtonElement>(null);
@@ -94,6 +103,10 @@ export default function TravelShell({
                     <hr />
                     <small>{t("journeyHeading")}</small>
                     {personal.map(item)}
+                    <button className="theme-switch" aria-pressed={dark} onClick={() => setDark(current => !current)}>
+                        <span aria-hidden="true">{dark ? "☀" : "☾"}</span> {t("nightMode")}
+                        <b aria-hidden="true">{dark ? "ON" : "OFF"}</b>
+                    </button>
                 </nav>
                 <div className="sidebar-foot">
                     <a className="translate-promo" href="#translate" aria-current={active === "#translate" ? "page" : undefined}>

@@ -39,7 +39,7 @@
 .search-any button { width: 100%; }
 .catalog-filters {
     padding: 14px 16px;
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 18px;
     box-shadow: 0 4px 14px #2937b509;

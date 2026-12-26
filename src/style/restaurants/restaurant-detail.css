@@ -176,7 +176,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: 12px;
   padding: 18px;
-  background: linear-gradient(115deg, white 55%, var(--canvas));
+  background: linear-gradient(115deg, var(--surface) 55%, var(--canvas));
   border: 1px solid var(--line);
   border-radius: 15px;
   box-shadow: 0 2px 5px #16255605;

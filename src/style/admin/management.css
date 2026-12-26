@@ -63,7 +63,7 @@
   padding: clamp(16px, 2vw, 26px);
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: white;
+  background: var(--surface);
 }
 .management-editor,
 .management-list,
@@ -118,7 +118,7 @@
   min-width: 0;
   min-height: 42px;
   padding: 9px 11px;
-  background: white;
+  background: var(--surface);
   font-size: 14px;
   font-weight: 400;
 }
@@ -377,7 +377,7 @@
   padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: 5px;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   cursor: pointer;
 }

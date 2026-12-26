@@ -2,7 +2,7 @@
   position: absolute;
   z-index: 3;
   color: var(--deep);
-  background: #fffffffa;
+  background: var(--surface);
   border: 1px solid #d9e3fb;
   box-shadow: 0 5px 22px #10295c26;
 }
@@ -169,7 +169,7 @@
 .route-recent {
   margin-top: 5px;
   padding: 6px 12px 8px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 13px;
   font-size: 13px;
@@ -203,7 +203,7 @@ body:has(.point-picker[open]) { overflow: hidden; }
   padding: 0;
   margin: auto;
   color: var(--ink);
-  background: white;
+  background: var(--surface);
   box-shadow: 0 20px 80px #051a5445;
 }
 .point-picker::backdrop { background: #0b194575; backdrop-filter: blur(4px); }
@@ -228,7 +228,7 @@ body:has(.point-picker[open]) { overflow: hidden; }
   padding: 10px 14px;
   border: 1px solid var(--line);
   box-shadow: 0 3px 14px #12234f26;
-  background: white;
+  background: var(--surface);
   color: var(--accent);
   border-radius: 30px;
   font-size: 13px;

@@ -24,7 +24,7 @@
 }
 .journal-heading .primary, .journal-heading .primary:hover {
   margin-top: 20px;
-  background: white;
+  background: var(--surface);
   color: var(--accent);
   border: 0;
   width: fit-content;
@@ -47,7 +47,7 @@
   grid-template-columns: repeat(3, 1fr);
   border: 1px solid var(--line);
   box-shadow: 0 12px 24px -10px #2937b522;
-  background: white;
+  background: var(--surface);
   border-radius: 18px;
   padding: 20px 0;
   margin: -38px 4% 28px;
@@ -103,7 +103,7 @@
 }
 .journal-calendar {
   grid-area: 1 / 2;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: 0 6px 18px #16255606;
   padding: 20px;
@@ -186,13 +186,13 @@
 .journal-welcome {
   padding: clamp(52px, 6vw, 86px) 20px;
   border-radius: 20px;
-  background: radial-gradient(ellipse at top, var(--tint), #fff 75%);
+  background: radial-gradient(ellipse at top, var(--tint), var(--surface) 75%);
 }
 .journal-welcome > svg {
   padding: 18px;
   box-sizing: content-box;
   border-radius: 26px;
-  background: white;
+  background: var(--surface);
   box-shadow: 0 8px 24px #2937b513;
   transform: rotate(-8deg);
   margin-bottom: 6px;
@@ -217,7 +217,7 @@
   padding: 22px;
 }
 .journal-entry:has([aria-expanded="true"]) {
-  background: linear-gradient(160deg, var(--tint), white 45%);
+  background: linear-gradient(160deg, var(--tint), var(--surface) 45%);
 }
 .journal-feed .date-filter {
   margin-bottom: 10px;

@@ -1,3 +1,26 @@
+.theme-switch {
+  width: 100%; margin-top: 12px; display:flex; align-items:center; gap:10px;
+  background: var(--tint); color: var(--deep); font-weight: 650;
+}
+.theme-switch b { margin-inline-start:auto; font-size: 11px; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #192339;
+  --ink: #ecf2ff;
+  --muted: #b7c5dd;
+  --deep: #bbc7ff;
+  --accent: #99baff;
+  --aqua: #82deed;
+  --canvas: #0c1425;
+  --line: #354561;
+  --tint: #23304c;
+  --aqua-tint: #133746;
+  --soft-gradient: linear-gradient(135deg, #23304c, #133746);
+}
+:root[data-theme="dark"] .google-login-button { background: white; }
+:root[data-theme="dark"] .arrival-status:not([data-status="open"]) { color: #ffc196; }
+:root[data-theme="dark"] .trip-row button[aria-pressed=true],
+:root[data-theme="dark"] .trip-row button:hover:enabled { background: #385abe; }
 .trip-tool {
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -11,7 +34,7 @@
 .trip-row > strong { flex: 1 1 140px; }
 .trip-tool :is(select, input, button, textarea), .trip-row button {
   border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px;
-  font: inherit; max-width: 100%; color: inherit; background: white;
+  font: inherit; max-width: 100%; color: inherit; background: var(--surface);
 }
 .trip-row button:disabled { opacity: .45; }
 .trip-row button:hover:enabled, .trip-row button[aria-pressed=true] { background: var(--deep); color: white; }
@@ -22,6 +45,7 @@
     "Malgun Gothic",
     system-ui,
     sans-serif;
+  --surface: #fff;
   --ink: #162556;
   --muted: #546587;
   --accent: #3952d8;
@@ -69,7 +93,7 @@ select {
   cursor: pointer;
 }
 button {
-  background: white;
+  background: var(--surface);
 }
 button,
 select,
@@ -141,7 +165,7 @@ h3 {
   padding: 31px 19px 18px;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--surface);
   border-right: 1px solid var(--line);
   overflow-y: auto;
   scrollbar-width: thin;
@@ -277,7 +301,7 @@ h3 {
   align-items: center;
   height: 68px;
   padding: 0 clamp(22px, 3vw, 48px);
-  background: white;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 .header-motto,
@@ -307,7 +331,7 @@ h3 {
   width: fit-content;
   border-radius: 24px;
   padding: 9px 16px;
-  background: white;
+  background: var(--surface);
   color: var(--accent);
   border: 1px solid var(--line);
   font-size: 12px;
@@ -447,7 +471,7 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #fff;
+  background: var(--surface);
   font-size: 10px;
   border-radius: 20px;
   padding: 5px 10px;
@@ -475,7 +499,7 @@ h3 {
   gap: 14px;
   padding: 12px 12px 12px 22px;
   margin: 14px 0 26px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: 0 6px 22px #1625560a;
   border-radius: 18px;
@@ -499,7 +523,7 @@ h3 {
   list-style: none;
   margin: 0;
   padding: 6px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
   box-shadow: 0 18px 32px #16255626;
@@ -560,7 +584,7 @@ h3 {
   border: none;
   border-left: 1px solid var(--line);
   border-radius: 0;
-  background: white;
+  background: var(--surface);
 }
 .travel-search button {
   padding: 14px 24px;
@@ -588,7 +612,7 @@ h3 {
   padding: 15px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--surface);
 }
 .shortcuts i {
   width: 44px;
@@ -692,7 +716,7 @@ h3 {
   position: relative;
   border-radius: 18px;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
   overflow: hidden;
 }
 .place-card > a {
@@ -767,7 +791,7 @@ h3 {
   height: 36px;
   padding: 0;
   border-radius: 50%;
-  background: #fffffff2;
+  background: var(--surface);
   display: inline-grid;
   place-items: center;
   border: 1px solid var(--line);
@@ -777,7 +801,7 @@ h3 {
   fill: currentColor;
 }
 .card-save [role="alert"] {
-  background: white;
+  background: var(--surface);
   padding: 6px;
   max-width: 140px;
 }
@@ -831,7 +855,7 @@ footer .logo-symbol {
 .panel,
 .empty,
 .notice {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
   margin: 16px 0;
@@ -866,12 +890,12 @@ footer .logo-symbol {
   margin-bottom: 12px;
 }
 .panel label {
-  color: #354974;
+  color: var(--muted);
 }
 .panel input:not([type="checkbox"]):not([type="radio"]),
 .panel textarea,
 .panel select {
-  background: #fff;
+  background: var(--surface);
   max-width: 100%;
 }
 .panel button:not(:disabled):hover {
@@ -1044,7 +1068,7 @@ footer .logo-symbol {
   overflow: hidden;
   border-radius: 20px;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
 }
 .auth-cover {
   min-height: 510px;
@@ -1119,7 +1143,7 @@ footer .logo-symbol {
   padding: 12px;
 }
 .google-login-button {
-  background: #fff;
+  background: var(--surface);
   color: #1f1f1f;
   border: 1px solid #747775;
   min-height: 44px;
@@ -1166,7 +1190,7 @@ footer .logo-symbol {
   background: var(--tint);
 }
 .nickname-editor__toggle[aria-expanded="true"] {
-  background: white;
+  background: var(--surface);
 }
 .nickname-editor__form {
   display: flex;
@@ -1433,7 +1457,7 @@ footer .logo-symbol {
 }
 .route-map-figure figcaption {
   padding: 4px 12px;
-  background: white;
+  background: var(--surface);
   font-size: 12px;
   overflow-wrap: anywhere;
 }

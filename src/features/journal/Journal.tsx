@@ -8,6 +8,7 @@ import { trackDistance } from "../routes/walking/walkingGps";
 import { formatWalkingDistance } from "../routes/walking/walkingNavigation";
 import type { WalkTrackPoint } from "../routes/walking/WalkingJournalContext";
 import JournalPhotos from "./JournalPhotos";
+import ShareCard from "./ShareCard";
 import Stats from "./Stats";
 import JournalCalendar from "./JournalCalendar";
 import JournalLandscape from "./JournalLandscape";
@@ -440,6 +441,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
                                         </>
                                     )}
                                 </div>
+                                <ShareCard entry={entry} />
                                 <div className="journal-card-actions">
                                     <button
                                         type="button"

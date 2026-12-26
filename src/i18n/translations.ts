@@ -11,6 +11,10 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        shareStory: "공유 카드 미리보기",
+        saveImage: "PNG 저장",
+        sendImage: "이미지 공유",
+        shareFailed: "이미지를 공유하지 못했어요.",
         folders: "즐겨찾기 폴더",
         folderHint: "폴더 이름 입력 · 비우면 폴더에서 제외",
         folderSaved: "폴더를 변경했어요.",
@@ -193,6 +197,10 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        shareStory: "Preview sharing card",
+        saveImage: "Save PNG",
+        sendImage: "Share image",
+        shareFailed: "Could not share the image.",
         folders: "Saved folders",
         folderHint: "Folder name · leave empty to unfile",
         folderSaved: "Folder updated.",
@@ -375,6 +383,10 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        shareStory: "共有カードのプレビュー",
+        saveImage: "PNGを保存",
+        sendImage: "画像を共有",
+        shareFailed: "画像を共有できませんでした。",
         folders: "お気に入りフォルダ",
         folderHint: "フォルダ名・空欄で解除",
         folderSaved: "フォルダを変更しました。",

@@ -11,6 +11,10 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        nearby: "내 주변 탐색",
+        endNearby: "내 주변 해제",
+        straightDistance: "직선거리순 · 위치 오차",
+        nearError: "위치 권한과 GPS를 확인한 뒤 다시 시도해 주세요.",
         myCourse: "나의 여행 코스",
         courseHint: "좌표가 있는 저장 장소를 순서대로 추가하세요. 코스는 이 브라우저에 저장돼요.",
         addCourseStop: "코스에 장소 추가",
@@ -175,6 +179,10 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        nearby: "Near me",
+        endNearby: "Clear nearby",
+        straightDistance: "Straight-line distance · accuracy",
+        nearError: "Check location access and GPS, then retry.",
         myCourse: "My itinerary",
         courseHint: "Add saved places with coordinates in order. This itinerary stays in this browser.",
         addCourseStop: "Add a stop",
@@ -339,6 +347,10 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        nearby: "現在地周辺",
+        endNearby: "周辺検索を解除",
+        straightDistance: "直線距離順・位置精度",
+        nearError: "位置情報の権限とGPSを確認してください。",
         myCourse: "マイコース",
         courseHint: "位置情報のある保存済みスポットを順番に追加します。このブラウザに保存されます。",
         addCourseStop: "スポットを追加",

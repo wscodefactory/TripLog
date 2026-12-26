@@ -11,6 +11,7 @@ import "../../style/explore.css";
 import { matchesPlaceSearch } from "../../utils/place/matchesPlaceSearch";
 import { usePlaceFavorites } from "../../components/place/usePlaceFavorites";
 import PlaceFavoriteButton from "../../components/place/PlaceFavoriteButton";
+import { distanceMeters } from "./distance";
 import SavedCourse from "./SavedCourse";
 import PlaceDetail from "./PlaceDetail";
 
@@ -80,6 +81,20 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
     const category = params.get("category") || "";
     const subcategory = categoryOptions && !categoryOptions.includes(category) ? "" : category;
     const [previewIndex, setPreviewIndex] = useState(0);
+    const [near, setNear] = useState<GeolocationCoordinates | null>(null);
+    const [radius, setRadius] = useState(1000);
+    const [locating, setLocating] = useState(false);
+    const [locationError, setLocationError] = useState(false);
+    function locate() {
+        setLocationError(false);
+        if (!navigator.geolocation) return setLocationError(true);
+        setLocating(true);
+        navigator.geolocation.getCurrentPosition(({coords}) => {
+            setNear(coords);
+            setLocating(false);
+        }, () => { setLocating(false); setLocationError(true); },
+        {enableHighAccuracy: true, timeout: 12000, maximumAge: 30000});
+    }
     const defaultSort = isCatalog && language === "ko" ? "name" : "";
     const sort = params.get("sort") || defaultSort;
     const [feedback, setFeedback] = useState<{ place: string; removed: boolean } | null>(null);
@@ -173,7 +188,9 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
                   (page !== "detail" || placeKey(place) === detailKey),
           );
 
+    const distance = (p: Place) => near ? distanceMeters(near, p) : Infinity;
     const candidates = matches.filter(place =>
+        (!near || distance(place) <= radius) &&
         (!rated || (place.average_rating ?? 0) >= 4) && (!photos || !!coverPhoto(place))
     );
     if (isSavedPage && !sort) {
@@ -190,6 +207,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
     if (sort === "reviews") candidates.sort((a, b) => byReviews(a, b) || byRating(a, b) || byName(a, b));
     if (sort === "rating") candidates.sort((a, b) => byRating(a, b) || byReviews(a, b) || byName(a, b));
 
+    if (near) candidates.sort((a,b) => distance(a) - distance(b));
     const requestedPage = Number(params.get("page"));
     function currentPage(total: number) {
         return Number.isSafeInteger(requestedPage) && requestedPage > 0
@@ -213,7 +231,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
     const matching = isSavedPage && words.length
         ? candidates.filter(place => matchesPlaceSearch(place, words) || matchesPlaceSearch(display(place), words))
         : candidates;
-    const ordered = sortTranslatedNames ? matching.map(display).sort(byName) : matching;
+    const ordered = sortTranslatedNames && !near ? matching.map(display).sort(byName) : matching;
     const total = ordered.length;
     const totalPages = Math.ceil(total / pageSize);
     const pageNumber = currentPage(total);
@@ -425,6 +443,18 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
                         ))}
                     </nav>
                 )}
+                {isCatalog && <div className="trip-row">
+                    <button type="button" aria-pressed={!!near} disabled={locating}
+                        onClick={() => near ? setNear(null) : locate()}>
+                        {t(locating ? "locatingYou" : near ? "endNearby" : "nearby")}
+                    </button>
+                    {near && <>
+                        {[500,1000,3000].map(m => <button key={m} aria-pressed={radius === m}
+                            onClick={() => setRadius(m)}>{m < 1000 ? "500 m" : m / 1000 + " km"}</button>)}
+                        <small>{t("straightDistance")} · ±{Math.round(near.accuracy)} m</small>
+                    </>}
+                    {locationError && <small role="alert">{t("nearError")}</small>}
+                </div>}
                 <div className={isHomePage ? "filters" : "filters catalog-filters"}>
                     {isHomePage ? (
                         <div className="chips">
@@ -479,7 +509,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
                                 ))}
                             </select>
                             <select
-                                aria-label={t("placeSort")}
+                                hidden={!!near} aria-label={t("placeSort")}
                                 value={sort}
                                 onChange={e => {
                                     const next = e.target.value;
@@ -524,7 +554,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
                 )}
                 <div className="place-grid" key={[region, previewPage, sort, pageNumber].join("-")}>
                     {filtered.map(place => (
-                        <PlaceCard key={placeKey(place)} place={place} favorite={favorite(place)}
+                        <PlaceCard meters={near ? distance(place) : undefined} key={placeKey(place)} place={place} favorite={favorite(place)}
                             listLink={isHomePage ? undefined : pageLink(pageNumber)} />
                     ))}
                 </div>

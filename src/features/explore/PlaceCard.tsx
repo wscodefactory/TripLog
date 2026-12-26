@@ -8,10 +8,12 @@ import { coverPhoto } from "../../utils/place/placePhoto";
 export default function PlaceCard({
     place,
     favorite,
+    meters,
     listLink,
 }: {
     place: CatalogPlace;
     favorite: ReactNode;
+    meters?: number;
     listLink?: string;
 }) {
     const { language, t } = useLanguage();
@@ -42,6 +44,7 @@ export default function PlaceCard({
                         </small>
                     )}
                     <h3>{place.name}</h3>
+                    {meters !== undefined && <b>{Math.round(meters)} m</b>}
                     <small>
                         {place.average_rating !== null && (
                             <>

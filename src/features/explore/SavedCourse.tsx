@@ -47,6 +47,6 @@ export default function SavedCourse({ userId, places }: { userId: string; places
             <button aria-label={t("removeCondition", {value: p.name})} onClick={() => save(order.filter(k => k !== p.key))}>×</button>
             {i > 0 && choose && <button onClick={() => choose(p, points[i - 1])}>{i} → {i + 1} · {t("directions")}</button>}
         </div>)}
-        {points.length > 0 && <JournalRouteMap stops={points.map(p => ({lat: p.latitude, lng: p.longitude, name: p.name}))} />}
+        {points.length > 0 && <JournalRouteMap key={order.join(",")} stops={points.map(p => ({lat: p.latitude, lng: p.longitude, name: p.name}))} />}
     </details>;
 }

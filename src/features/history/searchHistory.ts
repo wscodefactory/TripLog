@@ -1,8 +1,18 @@
+import type { PlaceCategory } from "../../components/place/PlaceCategorySelector";
 import { readPreference, type LanguagePreference } from "../../i18n/languagePreference.ts";
 import type { RoutePoint } from "../routes/RoutePointSearch";
 import { addRecentPoint, isPoint, pointKey, readRecentPoints, saveRecentPoints } from "../routes/recentRoutePoints.ts";
 
 type Theme = "light" | "dark";
+
+const legacyCategoryKey = "triplog-place-category";
+
+function readLegacyCategory(): PlaceCategory | null {
+    try {
+        const value = sessionStorage.getItem(legacyCategoryKey);
+        return value === "restaurants" || value === "attractions" ? value : null;
+    } catch { return null; }
+}
 
 function readTheme(): Theme | null {
     try {
@@ -19,6 +29,7 @@ function readLanguage(): LanguagePreference | null {
 }
 
 export type Lists = {
+    admin_place_category: PlaceCategory | null;
     language_preference: LanguagePreference | null;
     theme: Theme | null;
     route_points: RoutePoint[] | null;
@@ -28,6 +39,7 @@ export type Lists = {
 };
 export type HistoryRow = Lists & { revision: string };
 export type Change =
+    | { type: "setAdminCategory"; category: PlaceCategory }
     | { type: "setLanguage"; preference: LanguagePreference }
     | { type: "setTheme"; theme: Theme }
     | { type: "addStop" | "removeStop"; key: string }
@@ -93,6 +105,8 @@ export function changeHistory(lists: Lists, change: Change): Lists {
     const terms = lists.search_terms ?? [];
     const course = lists.course_keys ?? [];
     switch (change.type) {
+        case "setAdminCategory":
+            return { ...lists, admin_place_category: change.category };
         case "setLanguage":
             return { ...lists, language_preference: change.preference };
         case "setTheme":
@@ -132,19 +146,20 @@ export function changeHistory(lists: Lists, change: Change): Lists {
     }
 }
 
-export function createSearchHistory(owner: string, remote: HistoryRemote | null) {
+export function createSearchHistory(owner: string, remote: HistoryRemote | null, isAdmin = false) {
     const routeKey = "triplog-route-history:" + owner;
     const termKey = "triplog.queries." + owner;
     const recentKey = "triplog:recent:" + owner;
     const courseKey = "triplog:course:" + owner;
     const local = {
+        admin_place_category: remote && isAdmin ? readLegacyCategory() : null,
         theme: readTheme(),
         language_preference: readLanguage(),
         route_points: readRecentPoints(routeKey), search_terms: readTerms(termKey),
         recent_places: readKeys(recentKey, 8),
         course_keys: remote ? readKeys(courseKey, 2000) : [],
     };
-    let base: Lists = remote ? { language_preference: null, theme: null, route_points: null, search_terms: null, course_keys: null, recent_places: null } : local;
+    let base: Lists = remote ? { admin_place_category: null, language_preference: null, theme: null, route_points: null, search_terms: null, course_keys: null, recent_places: null } : local;
     let revision: string | undefined;
     const changes: Change[] = [];
     let notify: ((state: Snapshot) => void) | undefined;
@@ -168,6 +183,7 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
                     const row = await remote.read();
                     revision = row?.revision;
                     base = {
+                        admin_place_category: row?.admin_place_category ?? null,
                         theme: row?.theme ?? null,
                         language_preference: row?.language_preference ?? null,
                         recent_places: row?.recent_places == null ? null : cleanKeys(row.recent_places, 8),
@@ -180,6 +196,10 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
                 let importNeeded = false;
                 const importRecent = migrate && base.recent_places === null && local.recent_places.length > 0;
                 if (migrate) {
+                    if (base.admin_place_category === null && local.admin_place_category) {
+                        base.admin_place_category = local.admin_place_category;
+                        importNeeded = true;
+                    }
                     if (base.language_preference === null && local.language_preference) {
                         base.language_preference = local.language_preference;
                         importNeeded = true;
@@ -222,6 +242,10 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
                     conflicts = 0;
                 }
                 if (migrate) {
+                    if (local.admin_place_category) {
+                        try { sessionStorage.removeItem(legacyCategoryKey); }
+                        catch { /* 계정에 저장한 값이 우선이에요. */ }
+                    }
                     if (importRecent) saveKeys(recentKey, []);
                     if (local.course_keys.length && base.course_keys?.every((key, i) => key === local.course_keys[i])
                         && base.course_keys.length === local.course_keys.length) saveKeys(courseKey, []);
@@ -245,6 +269,7 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
     }
 
     function dispatch(change: Change) {
+        if (change.type === "setAdminCategory" && (!remote || !isAdmin)) return;
         if (change.type === "rememberPoint" && !isPoint(change.point)) return;
         if (remote) {
             changes.push(change);

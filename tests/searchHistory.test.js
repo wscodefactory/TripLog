@@ -6,7 +6,7 @@ import { changeHistory, createSearchHistory } from "../src/features/history/sear
 const hall = { name: "서울시청", latitude: 37.5665, longitude: 126.978 };
 const term = value => ({ type: "rememberTerm", term: value });
 const point = value => ({ type: "rememberPoint", point: value });
-const empty = { language_preference: null, theme: null, route_points: null, search_terms: null, course_keys: null, recent_places: null };
+const empty = { admin_place_category: null, language_preference: null, theme: null, route_points: null, search_terms: null, course_keys: null, recent_places: null };
 
 function storage() {
     const values = new Map();
@@ -41,8 +41,8 @@ function setup(t, row = null) {
             return () => listeners.delete(refresh);
         },
     };
-    function device(owner = "one") {
-        const store = createSearchHistory(owner, owner === "guest" ? null : remote);
+    function device(owner = "one", isAdmin = false) {
+        const store = createSearchHistory(owner, owner === "guest" ? null : remote, isAdmin);
         let state = store.initial;
         const stop = store.start(next => { state = next; });
         t.after(stop);
@@ -278,4 +278,63 @@ test("계정 언어는 수동 선택과 자동 모드를 동기화하고 기기�
     assert.equal(deviceLanguage(["ko-KR"]),"ko");
     assert.equal(deviceLanguage(["ja-JP"]),"ja");
     assert.equal(deviceLanguage(["fr-FR"]),"en");
+});
+
+test("관리자 탭은 관리자 로그인 때만 가져오고 계정에 저장된 선택을 우선해요", async t => {
+    const { device, remote } = setup(t);
+    const key = "triplog-place-category";
+    sessionStorage.setItem(key, "restaurants");
+    for (const user of [device("guest"), device("member")]) {
+        user.dispatch({ type: "setAdminCategory", category: "attractions" });
+        await settle();
+        assert.equal(user.current().admin_place_category, null);
+    }
+    assert.equal(await remote.read(), null);
+    assert.equal(sessionStorage.getItem(key), "restaurants");
+    const admin = device("admin", true);
+    await settle();
+    assert.equal((await remote.read()).admin_place_category, "restaurants");
+    assert.equal(sessionStorage.getItem(key), null);
+    admin.stop();
+    sessionStorage.setItem(key, "attractions");
+    const next = device("admin", true);
+    await settle();
+    assert.equal(next.current().admin_place_category, "restaurants");
+    assert.equal(sessionStorage.getItem(key), null);
+});
+
+test("관리자 탭과 다른 기기의 설정을 함께 저장하고 다시 접속해도 복원해요", async t => {
+    const { device, remote } = setup(t);
+    const a = device("admin", true);
+    const b = device("admin", true);
+    await settle();
+    a.dispatch({ type: "setAdminCategory", category: "restaurants" });
+    b.dispatch({ type: "setTheme", theme: "dark" });
+    await settle();
+    assert.equal(b.current().admin_place_category, "restaurants");
+    assert.equal(a.current().theme, "dark");
+    b.dispatch({ type: "setAdminCategory", category: "attractions" });
+    await settle();
+    assert.equal(a.current().admin_place_category, "attractions");
+    const fresh = device("admin", true);
+    await settle();
+    assert.deepEqual(fresh.current(), a.current());
+    assert.equal((await remote.read()).admin_place_category, "attractions");
+});
+
+test("관리자 탭 이전에 실패하면 기존 선택을 보존하고 재시도해요", async t => {
+    const { device, remote } = setup(t);
+    const key = "triplog-place-category";
+    sessionStorage.setItem(key, "restaurants");
+    const write = remote.write;
+    remote.write = async () => { throw new Error("offline"); };
+    const admin = device("admin", true);
+    await settle();
+    assert.equal(admin.current().status, "error");
+    assert.equal(sessionStorage.getItem(key), "restaurants");
+    remote.write = write;
+    admin.refresh();
+    await settle();
+    assert.equal((await remote.read()).admin_place_category, "restaurants");
+    assert.equal(sessionStorage.getItem(key), null);
 });

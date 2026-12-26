@@ -29,7 +29,7 @@ const googleLoginDestinations = {
 
 export default function App() {
     const session = useAdminSession();
-    return <SearchHistoryProvider userId={session.userId}>
+    return <SearchHistoryProvider userId={session.userId} isAdmin={session.isAdmin}>
         <LanguageProvider>
             <AppContent session={session} />
         </LanguageProvider>

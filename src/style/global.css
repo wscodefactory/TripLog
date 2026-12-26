@@ -1,3 +1,20 @@
+.trip-tool {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px 20px;
+  margin-block: 16px;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+.trip-tool summary { cursor: pointer; color: var(--deep); font-weight: 700; }
+.trip-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block: 10px; }
+.trip-row > strong { flex: 1 1 140px; }
+.trip-tool :is(select, input, button, textarea), .trip-row button {
+  border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px;
+  font: inherit; max-width: 100%; color: inherit; background: white;
+}
+.trip-row button:disabled { opacity: .45; }
+.trip-row button:hover:enabled, .trip-row button[aria-pressed=true] { background: var(--deep); color: white; }
 :root {
   font:
     14px/1.55 "DM Sans",

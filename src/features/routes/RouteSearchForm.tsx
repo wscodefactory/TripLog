@@ -12,18 +12,20 @@ import "../../style/routes/planner.css";
 import "../../style/routes/point-search.css";
 
 type RouteSearchFormProps = {
+    initialStart?: RoutePoint;
     end: RoutePoint | null;
     onEndChange: (point: RoutePoint | null) => void;
     destinationRevision: number;
 };
 
 export default function RouteSearchForm({
+    initialStart,
     end,
     onEndChange,
     destinationRevision,
 }: RouteSearchFormProps) {
     const { t } = useLanguage();
-    const [start, setStart] = useState<RoutePoint | null>(null);
+    const [start, setStart] = useState<RoutePoint | null>(initialStart ?? null);
     const [swapCount, setSwapCount] = useState(0);
     const [pinChanges, setPinChanges] = useState({ start: 0, end: 0 });
     const { draft, bind, clear } = useMapPin();

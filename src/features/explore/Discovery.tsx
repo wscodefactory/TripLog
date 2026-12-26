@@ -11,6 +11,7 @@ import "../../style/explore.css";
 import { matchesPlaceSearch } from "../../utils/place/matchesPlaceSearch";
 import { usePlaceFavorites } from "../../components/place/usePlaceFavorites";
 import PlaceFavoriteButton from "../../components/place/PlaceFavoriteButton";
+import SavedCourse from "./SavedCourse";
 import PlaceDetail from "./PlaceDetail";
 
 import { HomeHero, SearchBar } from "./HomeHero";
@@ -21,6 +22,7 @@ import { restaurantCategories } from "../../../shared/restaurantCategories.js";
 type DiscoveryProps = {
     page: string;
     params: URLSearchParams;
+    userId: string | null;
     detailKey: string;
     token: string;
 };
@@ -64,7 +66,7 @@ function homePreview(places: CatalogPlace[]) {
     return preview;
 }
 
-export default function Discovery({ page, params, detailKey, token }: DiscoveryProps) {
+export default function Discovery({ userId, page, params, detailKey, token }: DiscoveryProps) {
     const { language, t } = useLanguage();
     const isHomePage = page === "home";
     const isSavedPage = page === "saved";
@@ -390,6 +392,8 @@ export default function Discovery({ page, params, detailKey, token }: DiscoveryP
                         options={options} places={optionPlaces.map(display)} />
                 </>
             )}
+            {isSavedPage && !kind && userId && ready && favoritesLoaded && places.length > 0 &&
+                <SavedCourse key={userId} userId={userId} places={places.map(display)} />}
             <section className="catalog">
                 {isHomePage ? (
                     <div className="section-title">

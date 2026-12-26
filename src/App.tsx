@@ -31,6 +31,7 @@ export default function App() {
     const [hash, setHash] = useState(window.location.hash);
     const [returningFromGoogle, setReturningFromGoogle] = useState(hasGoogleLoginCallback);
     const [openedDirections, setOpenedDirections] = useState(hash === "#directions");
+    const [leg, setLeg] = useState<{ start: RoutePoint; id: number } | null>(null);
     const [destination, setDestination] = useState<RoutePoint | null>(null);
     const [revision, setRevision] = useState(0);
     const { token, isAdmin, userId, sessionReady, requiresNickname } = useAdminSession();
@@ -46,6 +47,7 @@ export default function App() {
     if (sessionReady && routeOwner !== userId) {
         setRouteOwner(userId);
         setDestination(null);
+        setLeg(null);
         setRevision(0);
         setPendingWalk(null);
     }
@@ -142,7 +144,8 @@ export default function App() {
     if (page === "places") active = catalogLink(kind ?? "");
     if (page === "detail") active = catalogLink(detail[0]);
 
-    function chooseDestination(place: RoutePoint) {
+    function chooseDestination(place: RoutePoint, start?: RoutePoint) {
+        if (start) setLeg({ start, id: revision + 1 });
         setDestination(place);
         setRevision((value) => value + 1);
         window.location.hash = "directions";
@@ -198,6 +201,7 @@ export default function App() {
                         key={page === "detail" ? hash : page + "/" + (kind ?? "")}
                         page={["places", "detail", "saved"].includes(page) ? page : "home"}
                         params={params}
+                        userId={userId}
                         detailKey={detail.join("/")}
                         token={token}
                     />
@@ -257,6 +261,8 @@ export default function App() {
                                 </div>
                                 <div className="panel route-panel">
                                     <RouteSearchForm
+                                        key={leg?.id ?? 0}
+                                        initialStart={leg?.start}
                                         end={destination}
                                         onEndChange={setDestination}
                                         destinationRevision={revision}

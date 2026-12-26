@@ -11,6 +11,9 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        myCourse: "나의 여행 코스",
+        courseHint: "좌표가 있는 저장 장소를 순서대로 추가하세요. 코스는 이 브라우저에 저장돼요.",
+        addCourseStop: "코스에 장소 추가",
         arrivalBusiness: "도착 시 예상",
         recentSavedOrder: "최근 저장순",
         withPhotos: "사진 있는 곳",
@@ -172,6 +175,9 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        myCourse: "My itinerary",
+        courseHint: "Add saved places with coordinates in order. This itinerary stays in this browser.",
+        addCourseStop: "Add a stop",
         arrivalBusiness: "Expected on arrival",
         recentSavedOrder: "Recently saved",
         withPhotos: "With photos",
@@ -333,6 +339,9 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        myCourse: "マイコース",
+        courseHint: "位置情報のある保存済みスポットを順番に追加します。このブラウザに保存されます。",
+        addCourseStop: "スポットを追加",
         arrivalBusiness: "到着時の見込み",
         recentSavedOrder: "保存が新しい順",
         withPhotos: "写真あり",

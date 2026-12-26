@@ -13,6 +13,7 @@ import { usePlaceFavorites } from "../../components/place/usePlaceFavorites";
 import PlaceFavoriteButton from "../../components/place/PlaceFavoriteButton";
 import { distanceMeters } from "./distance";
 import { useLocations } from "./useLocations";
+import Folders from "./Folders";
 import SavedCourse from "./SavedCourse";
 import PlaceDetail from "./PlaceDetail";
 
@@ -140,14 +141,20 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
     const foundAttractions = useCollection("attractions", search, showAttractions && !!search);
     const foundRestaurants = useCollection("restaurants", search, showRestaurants && !!search);
 
-    const attractionFavorites = usePlaceFavorites<{ attraction_id: number; created_at: string }>(
+    const attractionFavorites = usePlaceFavorites<{ attraction_id: number; created_at: string; folder?: string | null }>(
         token,
         "/api/places/favorites",
     );
-    const restaurantFavorites = usePlaceFavorites<{ restaurant_id: number; created_at: string }>(
+    const restaurantFavorites = usePlaceFavorites<{ restaurant_id: number; created_at: string; folder?: string | null }>(
         token,
         "/api/restaurants/favorites",
     );
+    const [folder, setFolder] = useState("");
+    const folders = new Map<string, string>();
+    for (const row of attractionFavorites.favorites ?? [])
+        if (row.folder) folders.set("attractions/"+row.attraction_id, row.folder);
+    for (const row of restaurantFavorites.favorites ?? [])
+        if (row.folder) folders.set("restaurants/"+row.restaurant_id, row.folder);
     const saved = new Map<string, number>();
     for (const row of attractionFavorites.favorites ?? [])
         saved.set("attractions/" + row.attraction_id, Date.parse(row.created_at) || 0);
@@ -192,6 +199,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
     const locations = useLocations(matches, !!near, near);
     const distance = (p: Place) => near ? distanceMeters(near, p) : Infinity;
     const candidates = matches.map(locations.locate).filter(place =>
+        (!isSavedPage || !folder || folders.get(placeKey(place)) === folder) &&
         (!near || distance(place) <= radius) &&
         (!rated || (place.average_rating ?? 0) >= 4) && (!photos || !!coverPhoto(place))
     );
@@ -412,6 +420,14 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
                         options={options} places={optionPlaces.map(display)} />
                 </>
             )}
+            {isSavedPage && userId && ready && favoritesLoaded && places.length > 0 &&
+                <Folders key={userId} places={places.map(display)} folders={folders} filter={folder} onFilter={setFolder}
+                    onChanged={(place, value) => {
+                        if (place.kind === "attractions") attractionFavorites.updateFavorites(rows =>
+                            rows.map(r => r.attraction_id === place.id ? {...r,folder:value} : r));
+                        else restaurantFavorites.updateFavorites(rows =>
+                            rows.map(r => r.restaurant_id === place.id ? {...r,folder:value} : r));
+                    }} />}
             {isSavedPage && !kind && userId && ready && favoritesLoaded && places.length > 0 &&
                 <SavedCourse key={userId} userId={userId} places={places} />}
             <section className="catalog">

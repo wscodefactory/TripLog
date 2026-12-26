@@ -11,6 +11,9 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        folders: "즐겨찾기 폴더",
+        folderHint: "폴더 이름 입력 · 비우면 폴더에서 제외",
+        folderSaved: "폴더를 변경했어요.",
         journalPhotos: "여행 사진 · 최대 3장 (JPG, PNG, WebP · 장당 12MB)",
         photoFailure: "사진을 처리하지 못했어요. 형식과 용량을 확인해 주세요.",
         placeWeather: "이곳의 날씨",
@@ -190,6 +193,9 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        folders: "Saved folders",
+        folderHint: "Folder name · leave empty to unfile",
+        folderSaved: "Folder updated.",
         journalPhotos: "Up to 3 photos (JPG, PNG, WebP · 12 MB each)",
         photoFailure: "Check the photo format and size.",
         placeWeather: "Local weather",
@@ -369,6 +375,9 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        folders: "お気に入りフォルダ",
+        folderHint: "フォルダ名・空欄で解除",
+        folderSaved: "フォルダを変更しました。",
         journalPhotos: "旅行写真は3枚まで（JPG、PNG、WebP・各12MB）",
         photoFailure: "写真の形式とサイズをご確認ください。",
         placeWeather: "現地の天気",

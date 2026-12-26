@@ -5,7 +5,7 @@ export async function findMyAttractionFavorites(token) {
 
     const { data, error } = await client
         .from("attraction_favorites")
-        .select("attraction_id, created_at")
+        .select("attraction_id, created_at, folder")
         .order("created_at", { ascending: false })
         .order("attraction_id", { ascending: true });
 
@@ -25,7 +25,7 @@ export async function insertAttractionFavorite(attractionId, userId, token) {
             user_id: userId,
             attraction_id: attractionId,
         })
-        .select("attraction_id, created_at")
+        .select("attraction_id, created_at, folder")
         .single();
 
     if (error) {
@@ -58,7 +58,7 @@ export async function findMyRestaurantFavorites(token) {
 
     const { data, error } = await client
         .from("restaurant_favorites")
-        .select("restaurant_id, created_at")
+        .select("restaurant_id, created_at, folder")
         .order("created_at", { ascending: false })
         .order("restaurant_id", { ascending: true });
 
@@ -78,7 +78,7 @@ export async function insertRestaurantFavorite(restaurantId, userId, token) {
             user_id: userId,
             restaurant_id: restaurantId,
         })
-        .select("restaurant_id, created_at")
+        .select("restaurant_id, created_at, folder")
         .single();
 
     if (error) {

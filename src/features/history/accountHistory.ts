@@ -2,7 +2,7 @@ import { auth } from "../auth/useAdminSession";
 import type { HistoryRemote, HistoryRow } from "./searchHistory";
 
 const table = "search_history";
-const columns = "revision, route_points, search_terms, course_keys, recent_places";
+const columns = "revision, route_points, search_terms, course_keys, recent_places, theme";
 
 // 휴대폰에서 로컬 HTTP 주소로 접속하면 randomUUID를 지원하지 않을 수 있어요.
 function randomId() {

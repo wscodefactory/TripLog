@@ -226,8 +226,8 @@ export default function App() {
     }
 
     return (
-        <TravelShell active={active} loggedIn={Boolean(token)} isAdmin={isAdmin}>
-            <SearchHistoryProvider key={userId ?? "guest"} userId={userId}>
+        <SearchHistoryProvider key={userId ?? "guest"} userId={userId}>
+            <TravelShell active={active} loggedIn={Boolean(token)} isAdmin={isAdmin}>
             <WalkingJournalContext.Provider value={openWalkingJournal}>
                 <RouteDestinationContext.Provider value={chooseDestination}>
                     <Suspense fallback={<p role="status">{t("pageLoading")}</p>}>
@@ -274,7 +274,7 @@ export default function App() {
                     </Suspense>
                 </RouteDestinationContext.Provider>
             </WalkingJournalContext.Provider>
-            </SearchHistoryProvider>
-        </TravelShell>
+            </TravelShell>
+        </SearchHistoryProvider>
     );
 }

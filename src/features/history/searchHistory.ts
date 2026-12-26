@@ -1,7 +1,17 @@
 import type { RoutePoint } from "../routes/RoutePointSearch";
 import { addRecentPoint, isPoint, pointKey, readRecentPoints, saveRecentPoints } from "../routes/recentRoutePoints.ts";
 
+type Theme = "light" | "dark";
+
+function readTheme(): Theme | null {
+    try {
+        const value = localStorage.getItem("triplog-theme");
+        return value === "dark" || value === "light" ? value : null;
+    } catch { return null; }
+}
+
 export type Lists = {
+    theme: Theme | null;
     route_points: RoutePoint[] | null;
     search_terms: string[] | null;
     course_keys: string[] | null;
@@ -9,6 +19,7 @@ export type Lists = {
 };
 export type HistoryRow = Lists & { revision: string };
 export type Change =
+    | { type: "setTheme"; theme: Theme }
     | { type: "addStop" | "removeStop"; key: string }
     | { type: "viewPlace"; key: string }
     | { type: "clearPlaces" }
@@ -72,6 +83,8 @@ export function changeHistory(lists: Lists, change: Change): Lists {
     const terms = lists.search_terms ?? [];
     const course = lists.course_keys ?? [];
     switch (change.type) {
+        case "setTheme":
+            return { ...lists, theme: change.theme };
         case "viewPlace": {
             if (!placeKeyPattern.test(change.key)) return lists;
             const other = (lists.recent_places ?? []).filter(key => key !== change.key);
@@ -113,11 +126,12 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
     const recentKey = "triplog:recent:" + owner;
     const courseKey = "triplog:course:" + owner;
     const local = {
+        theme: readTheme(),
         route_points: readRecentPoints(routeKey), search_terms: readTerms(termKey),
         recent_places: readKeys(recentKey, 8),
         course_keys: remote ? readKeys(courseKey, 2000) : [],
     };
-    let base: Lists = remote ? { route_points: null, search_terms: null, course_keys: null, recent_places: null } : local;
+    let base: Lists = remote ? { theme: null, route_points: null, search_terms: null, course_keys: null, recent_places: null } : local;
     let revision: string | undefined;
     const changes: Change[] = [];
     let notify: ((state: Snapshot) => void) | undefined;
@@ -141,6 +155,7 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
                     const row = await remote.read();
                     revision = row?.revision;
                     base = {
+                        theme: row?.theme ?? null,
                         recent_places: row?.recent_places == null ? null : cleanKeys(row.recent_places, 8),
                         course_keys: row?.course_keys == null ? null : cleanKeys(row.course_keys, 2000),
                         route_points: Array.isArray(row?.route_points) ? row.route_points.filter(isPoint).slice(0, 6) : null,
@@ -151,6 +166,10 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
                 let importNeeded = false;
                 const importRecent = migrate && base.recent_places === null && local.recent_places.length > 0;
                 if (migrate) {
+                    if (base.theme === null && local.theme) {
+                        base.theme = local.theme;
+                        importNeeded = true;
+                    }
                     if (importRecent) {
                         base.recent_places = local.recent_places;
                         importNeeded = true;
@@ -215,7 +234,10 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
             void sync();
         } else {
             base = changeHistory(base, change);
-            if (change.type === "rememberPoint" || change.type === "removePoint") {
+            if (change.type === "setTheme") {
+                try { localStorage.setItem("triplog-theme", change.theme); }
+                catch { /* 저장소를 차단해도 현재 화면에는 적용해요. */ }
+            } else if (change.type === "rememberPoint" || change.type === "removePoint") {
                 saveRecentPoints(routeKey, base.route_points ?? []);
             } else if (change.type === "viewPlace" || change.type === "clearPlaces") {
                 saveKeys(recentKey, base.recent_places ?? []);

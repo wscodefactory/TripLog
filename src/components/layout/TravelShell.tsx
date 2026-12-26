@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useSearchHistory } from "../../features/history/useSearchHistory";
+import { HistoryNotice } from "../../features/history/SearchHistoryProvider";
 import InstallApp from "./InstallApp";
 import { Icon, Logo } from "../ui/Icons";
 import { catalogLink } from "../../features/explore/catalog";
@@ -36,14 +38,10 @@ export default function TravelShell({
     loggedIn: boolean;
     isAdmin: boolean;
 }) {
-    const [dark, setDark] = useState(() => {
-        try { return localStorage.getItem("triplog-theme") === "dark"; }
-        catch { return false; }
-    });
+    const { theme, dispatch, status } = useSearchHistory();
+    const dark = theme === "dark";
     useEffect(() => {
         document.documentElement.dataset.theme = dark ? "dark" : "light";
-        try {localStorage.setItem("triplog-theme", dark ? "dark" : "light");}
-        catch { /* The current tab can still change theme. */ }
     }, [dark]);
     const { preference, setLanguage, t } = useLanguage();
     const [menu, setMenu] = useState(false);
@@ -105,7 +103,9 @@ export default function TravelShell({
                     <small>{t("journeyHeading")}</small>
                     {personal.map(item)}
                     <InstallApp />
-                    <button className="theme-switch" aria-pressed={dark} onClick={() => setDark(current => !current)}>
+                    <HistoryNotice />
+                    <button className="theme-switch" aria-pressed={dark} disabled={status === "loading"}
+                        onClick={() => dispatch({type:"setTheme", theme:dark ? "light" : "dark"})}>
                         <span aria-hidden="true">{dark ? "☀" : "☾"}</span> {t("nightMode")}
                         <b aria-hidden="true">{dark ? "ON" : "OFF"}</b>
                     </button>

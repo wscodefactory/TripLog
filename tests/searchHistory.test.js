@@ -6,7 +6,7 @@ import { changeHistory, createSearchHistory } from "../src/features/history/sear
 const hall = { name: "서울시청", latitude: 37.5665, longitude: 126.978 };
 const term = value => ({ type: "rememberTerm", term: value });
 const point = value => ({ type: "rememberPoint", point: value });
-const empty = { route_points: null, search_terms: null, course_keys: null, recent_places: null };
+const empty = { theme: null, route_points: null, search_terms: null, course_keys: null, recent_places: null };
 
 function storage() {
     const values = new Map();
@@ -237,4 +237,24 @@ test("다른 기기에서 전체 삭제하면 코스와 검색은 유지하고 �
     await settle();
     assert.deepEqual(c.current().recent_places,[]);
     assert.deepEqual((await remote.read()).recent_places,[]);
+});
+
+test("기존 다크 모드는 최초에만 가져오고 계정에서 선택한 테마는 비회원 설정을 바꾸지 않아요", async t => {
+    const {device, remote} = setup(t);
+    localStorage.setItem("triplog-theme","dark");
+    const a = device();
+    await settle();
+    assert.equal((await remote.read()).theme, "dark");
+    const b = device();
+    await settle();
+    b.dispatch({type:"setTheme",theme:"light"});
+    a.dispatch(add(palace));
+    await settle();
+    assert.equal(a.current().theme,"light");
+    assert.equal(b.current().theme,"light");
+    assert.deepEqual(b.current().course_keys,[palace]);
+    assert.equal(device("guest").current().theme,"dark");
+    const c = device();
+    await settle();
+    assert.equal(c.current().theme,"light");
 });

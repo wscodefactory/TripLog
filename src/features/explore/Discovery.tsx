@@ -15,6 +15,7 @@ import { distanceMeters } from "./distance";
 import { useLocations } from "./useLocations";
 import Folders from "./Folders";
 import RecentPlaces from "./RecentPlaces";
+import { getBusinessStatus } from "../restaurants/hours/getBusinessStatus";
 import SavedCourse from "./SavedCourse";
 import PlaceDetail from "./PlaceDetail";
 
@@ -107,11 +108,21 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
         return () => window.clearTimeout(timeout);
     }, [feedback]);
 
+    const open = (isCatalog || isSavedPage) && kind !== "attractions" && params.get("open") === "1";
+    const [, updateTime] = useState(0);
+    useEffect(() => {
+        if (!open) return;
+        const refresh = () => updateTime(n => n + 1);
+        const timer = window.setInterval(refresh, 15000);
+        document.addEventListener("visibilitychange", refresh);
+        return () => {clearInterval(timer);document.removeEventListener("visibilitychange",refresh);};
+    }, [open]);
+    const now = new Date();
     const rated = (isCatalog || isSavedPage) && params.get("rating") === "4";
     const photos = (isCatalog || isSavedPage) && params.get("photos") === "1";
-    const options = { saved: isSavedPage, sort: sort === defaultSort ? "" : sort, rated, photos };
+    const options = { open, saved: isSavedPage, sort: sort === defaultSort ? "" : sort, rated, photos };
     const resetLink = catalogLink(kind, "", "", "", { saved: isSavedPage });
-    const hasFilters = Boolean(region || subcategory || query || options.sort || rated || photos);
+    const hasFilters = Boolean(region || subcategory || query || options.sort || rated || open || photos);
     const applied = [
         { label: query, href: catalogLink(kind, "", region, subcategory, options) },
         { label: region && filterOptionLabel(region, language), href: catalogLink(kind, query, "", subcategory, options) },
@@ -201,6 +212,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
     const distance = (p: Place) => near ? distanceMeters(near, p) : Infinity;
     const candidates = matches.map(locations.locate).filter(place =>
         (!isSavedPage || !folder || folders.get(placeKey(place)) === folder) &&
+        (!open || (place.kind === "restaurants" && getBusinessStatus(place.business_hours ?? null, now) === "open")) &&
         (!near || distance(place) <= radius) &&
         (!rated || (place.average_rating ?? 0) >= 4) && (!photos || !!coverPhoto(place))
     );
@@ -500,6 +512,9 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
                                     : t("searchingPlaces")}
                             </span>
                             <div className="quick-filters" role="group" aria-label={t("quickFilters")}>
+                                {kind !== "attractions" && <button type="button" aria-pressed={open}
+                                    onClick={() => window.location.assign(catalogLink(kind, query, region, subcategory,
+                                        {...options, open:!open}))}><Icon name="clock" size={16} />{t("openNow")}</button>}
                                 {(["rated", "photos"] as const).map(key => (
                                     <button key={key} type="button" aria-pressed={options[key]}
                                         onClick={() => window.location.assign(catalogLink(kind, query, region, subcategory,

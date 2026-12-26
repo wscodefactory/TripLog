@@ -11,6 +11,7 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        openNow: "영업 중인 맛집",
         recentViews: "최근 본 장소 · 이 브라우저",
         nightMode: "다크 모드",
         tripCosts: "여행 경비",
@@ -205,6 +206,7 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        openNow: "Open restaurants",
         recentViews: "Recently viewed in this browser",
         nightMode: "Dark mode",
         tripCosts: "Expenses",
@@ -399,6 +401,7 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        openNow: "営業中の飲食店",
         recentViews: "このブラウザで最近見たスポット",
         nightMode: "ダークモード",
         tripCosts: "旅行費用",

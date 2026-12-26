@@ -98,7 +98,7 @@ export function useCollection(kind: Kind, search = "", enabled = true) {
 //     if (region) params.set("region", region);
 //     return "#places" + (params.size ? "?" + params.toString() : "");
 // }
-export type ListOptions = { sort?: string; saved?: boolean; page?: number; rated?: boolean; photos?: boolean };
+export type ListOptions = { sort?: string; saved?: boolean; page?: number; rated?: boolean; open?: boolean; photos?: boolean };
 
 export function catalogLink(kind = "", query = "", region = "", category = "", options: ListOptions = {}) {
     const params = new URLSearchParams();
@@ -108,6 +108,7 @@ export function catalogLink(kind = "", query = "", region = "", category = "", o
     if (region) params.set("region", region);
     if (category) params.set("category", category);
 
+    if (options.open && kind !== "attractions") params.set("open", "1");
     if (options.rated) params.set("rating", "4");
     if (options.photos) params.set("photos", "1");
     if (options.sort) params.set("sort", options.sort);

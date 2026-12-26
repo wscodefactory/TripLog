@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { coverPhoto } from "../../utils/place/placePhoto";
+import { getBusinessStatus } from "../restaurants/hours/getBusinessStatus";
 import { useLanguage } from "../../i18n/useLanguage";
 import { filterOptionLabel } from "../../i18n/filterOptionLabels";
 import { Icon } from "../../components/ui/Icons";
@@ -38,6 +39,7 @@ export function SearchBar({
     const words = normalized.split(/\s+/);
     const showRecent = open && !text.trim() && !options?.saved && recent.length > 0;
     const suggestions = open && text.trim() ? places.filter(place =>
+        (!options?.open || getBusinessStatus(place.business_hours ?? null) === "open") &&
         (!options?.rated || (place.average_rating ?? 0) >= 4) && (!options?.photos || !!coverPhoto(place)) &&
         (!type || place.kind === type) && (!region || place.region === region) &&
         (!category || type !== kind || place.category === category) &&

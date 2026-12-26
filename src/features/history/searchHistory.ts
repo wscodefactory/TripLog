@@ -1,9 +1,15 @@
 import type { RoutePoint } from "../routes/RoutePointSearch";
 import { addRecentPoint, isPoint, pointKey, readRecentPoints, saveRecentPoints } from "../routes/recentRoutePoints.ts";
 
-export type Lists = { route_points: RoutePoint[] | null; search_terms: string[] | null };
+export type Lists = {
+    route_points: RoutePoint[] | null;
+    search_terms: string[] | null;
+    course_keys: string[] | null;
+};
 export type HistoryRow = Lists & { revision: string };
 export type Change =
+    | { type: "addStop" | "removeStop"; key: string }
+    | { type: "moveStop"; key: string; target: string; after: boolean }
     | { type: "rememberPoint"; point: RoutePoint }
     | { type: "removePoint"; key?: string }
     | { type: "rememberTerm"; term: string }
@@ -15,6 +21,26 @@ export type HistoryRemote = {
     write: (lists: Lists, previous: string | undefined) => Promise<string | null>;
     watch: (refresh: () => void) => () => void;
 };
+
+const placeKeyPattern = /^(attractions|restaurants)\/[1-9]\d{0,18}$/;
+
+function cleanKeys(value: unknown, max: number): string[] {
+    if (!Array.isArray(value)) return [];
+    return [...new Set(value.filter(key => typeof key === "string" && placeKeyPattern.test(key)))].slice(0, max);
+}
+
+function readKeys(key: string, max: number) {
+    try {
+        return cleanKeys(JSON.parse(localStorage.getItem(key) ?? "[]"), max);
+    } catch { return []; }
+}
+
+function saveKeys(key: string, keys: string[]) {
+    try {
+        if (keys.length) localStorage.setItem(key, JSON.stringify(keys));
+        else localStorage.removeItem(key);
+    } catch { /* 저장소가 차단되어도 계정 동기화는 계속해요. */ }
+}
 
 function cleanTerms(value: unknown): string[] {
     if (!Array.isArray(value)) return [];
@@ -41,7 +67,20 @@ function saveTerms(key: string, items: string[]) {
 export function changeHistory(lists: Lists, change: Change): Lists {
     const points = lists.route_points ?? [];
     const terms = lists.search_terms ?? [];
+    const course = lists.course_keys ?? [];
     switch (change.type) {
+        case "addStop":
+            if (!placeKeyPattern.test(change.key) || course.includes(change.key) || course.length >= 2000) return lists;
+            return { ...lists, course_keys: [...course, change.key] };
+        case "removeStop":
+            return { ...lists, course_keys: course.filter(key => key !== change.key) };
+        case "moveStop": {
+            // 다른 기기에서 삭제한 지점은 되살리지 않고, 인덱스 대신 대상 장소를 기준으로 옮겨요.
+            if (change.key === change.target || !course.includes(change.key) || !course.includes(change.target)) return lists;
+            const next = course.filter(key => key !== change.key);
+            next.splice(next.indexOf(change.target) + Number(change.after), 0, change.key);
+            return { ...lists, course_keys: next };
+        }
         case "rememberPoint":
             if (!isPoint(change.point)) return lists;
             return { ...lists, route_points: addRecentPoint(points, change.point) };
@@ -61,8 +100,12 @@ export function changeHistory(lists: Lists, change: Change): Lists {
 export function createSearchHistory(owner: string, remote: HistoryRemote | null) {
     const routeKey = "triplog-route-history:" + owner;
     const termKey = "triplog.queries." + owner;
-    const local = { route_points: readRecentPoints(routeKey), search_terms: readTerms(termKey) };
-    let base: Lists = remote ? { route_points: null, search_terms: null } : local;
+    const courseKey = "triplog:course:" + owner;
+    const local = {
+        route_points: readRecentPoints(routeKey), search_terms: readTerms(termKey),
+        course_keys: remote ? readKeys(courseKey, 2000) : [],
+    };
+    let base: Lists = remote ? { route_points: null, search_terms: null, course_keys: null } : local;
     let revision: string | undefined;
     const changes: Change[] = [];
     let notify: ((state: Snapshot) => void) | undefined;
@@ -86,6 +129,7 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
                     const row = await remote.read();
                     revision = row?.revision;
                     base = {
+                        course_keys: row?.course_keys == null ? null : cleanKeys(row.course_keys, 2000),
                         route_points: Array.isArray(row?.route_points) ? row.route_points.filter(isPoint).slice(0, 6) : null,
                         search_terms: row?.search_terms == null ? null : cleanTerms(row.search_terms),
                     };
@@ -93,6 +137,10 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
                 // 클라우드에 한 번이라도 저장·삭제한 목록은 이전 기기의 값으로 덮어쓰지 않아요.
                 let importNeeded = false;
                 if (migrate) {
+                    if (base.course_keys === null && local.course_keys.length) {
+                        base.course_keys = local.course_keys;
+                        importNeeded = true;
+                    }
                     if (base.route_points === null && local.route_points.length) {
                         base.route_points = local.route_points.reduceRight(addRecentPoint, [] as RoutePoint[]);
                         importNeeded = true;
@@ -119,6 +167,8 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
                     conflicts = 0;
                 }
                 if (migrate) {
+                    if (local.course_keys.length && base.course_keys?.every((key, i) => key === local.course_keys[i])
+                        && base.course_keys.length === local.course_keys.length) saveKeys(courseKey, []);
                     if (local.route_points.length) saveRecentPoints(routeKey, []);
                     if (local.search_terms.length) saveTerms(termKey, []);
                     migrate = false;

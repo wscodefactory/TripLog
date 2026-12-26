@@ -6,7 +6,7 @@ import { changeHistory, createSearchHistory } from "../src/features/history/sear
 const hall = { name: "서울시청", latitude: 37.5665, longitude: 126.978 };
 const term = value => ({ type: "rememberTerm", term: value });
 const point = value => ({ type: "rememberPoint", point: value });
-const empty = { route_points: null, search_terms: null };
+const empty = { route_points: null, search_terms: null, course_keys: null };
 
 function storage() {
     const values = new Map();
@@ -102,7 +102,7 @@ test("두 기기가 동시에 처음 저장해도 최신 목록에 각 동작을
     b.dispatch({ type: "removeTerm", term: "서울" });
     a.dispatch({ type: "removePoint" });
     await settle();
-    assert.deepEqual(a.current(), { status: "ready", route_points: [], search_terms: ["제주"] });
+    assert.deepEqual(a.current(), { ...empty, status: "ready", route_points: [], search_terms: ["제주"] });
     assert.deepEqual(a.current(), b.current());
 });
 
@@ -124,7 +124,7 @@ test("저장 실패 후 다시 시도하면 다른 기기의 변경도 유지해
     let result;
     const stop = a.start(next => { result = next; });
     await settle();
-    assert.deepEqual(result, { status: "ready", search_terms: ["남산"], route_points: [hall] });
+    assert.deepEqual(result, { ...empty, status: "ready", search_terms: ["남산"], route_points: [hall] });
     stop();
 });
 
@@ -135,4 +135,60 @@ test("계정이 바뀌면 이전 조회 응답이 도착해도 저장하지 않�
     a.stop();
     await settle();
     assert.equal(await remote.read(), null);
+});
+
+const palace = "attractions/1";
+const cafe = "restaurants/198";
+const park = "attractions/27";
+const add = key => ({type:"addStop", key});
+const remove = key => ({type:"removeStop", key});
+const move = (key, target, after) => ({type:"moveStop", key, target, after});
+
+test("기존 계정의 코스만 가져오고, 저장이 확인되어야 기기 원본을 정리해요", async t => {
+    const {remote,device} = setup(t);
+    localStorage.setItem("triplog:course:one", JSON.stringify([palace, cafe, palace, "invalid", 12]));
+    localStorage.setItem("triplog:course:two", JSON.stringify([park]));
+    const write = remote.write;
+    remote.write = async () => {throw Error("offline");};
+    const a = device();
+    await settle();
+    assert.equal(a.current().status, "error");
+    assert.ok(localStorage.getItem("triplog:course:one"));
+    remote.write = write;
+    a.refresh();
+    await settle();
+    assert.deepEqual((await remote.read()).course_keys, [palace, cafe]);
+    assert.equal(localStorage.getItem("triplog:course:one"), null);
+    assert.equal(localStorage.getItem("triplog:course:two"), JSON.stringify([park]));
+});
+
+test("동시에 추가한 코스, 순서 변경과 검색어가 양쪽에 반영되고 삭제한 장소는 부활하지 않아요", async t => {
+    const {device} = setup(t);
+    const a = device(), b = device();
+    await settle();
+    a.dispatch(add(palace));
+    b.dispatch(add(cafe));
+    await settle();
+    assert.deepEqual(b.current().course_keys,[palace,cafe]);
+    b.dispatch(move(cafe,palace,false));
+    a.dispatch(add(park));
+    a.dispatch(term("동시 검색"));
+    await settle();
+    assert.deepEqual(a.current().course_keys,[cafe,palace,park]);
+    assert.deepEqual(b.current(), a.current());
+    a.dispatch(remove(cafe));
+    b.dispatch(move(cafe,park,true));
+    await settle();
+    assert.deepEqual(b.current().course_keys,[palace,park]);
+    assert.deepEqual(b.current().search_terms,["동시 검색"]);
+    assert.deepEqual(a.current(),b.current());
+});
+
+test("계정에서 모두 삭제한 코스를 오래된 기기 값으로 덮어쓰지 않아요", async t => {
+    const {device,remote} = setup(t,{...empty,course_keys:[],revision:"old"});
+    localStorage.setItem("triplog:course:one", JSON.stringify([cafe]));
+    const a = device();
+    await settle();
+    assert.deepEqual(a.current().course_keys,[]);
+    assert.equal((await remote.read()).revision,"old");
 });

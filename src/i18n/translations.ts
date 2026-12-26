@@ -11,6 +11,7 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        nearFood: "주변 맛집 · 직선거리순",
         travelStats: "여행 통계",
         monthCount: "월별 여행 기록 수",
         regionVisits: "지역별 방문 장소 수",
@@ -184,6 +185,7 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        nearFood: "Nearby restaurants · direct distance",
         travelStats: "Travel stats",
         monthCount: "Entries by month",
         regionVisits: "Stops by region",
@@ -357,6 +359,7 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        nearFood: "近くのグルメ・直線距離順",
         travelStats: "旅行統計",
         monthCount: "月別の記録数",
         regionVisits: "地域別の訪問先数",

@@ -5,9 +5,17 @@ import { accountHistory } from "./accountHistory";
 import { HistoryContext, useSearchHistory } from "./useSearchHistory";
 
 export function SearchHistoryProvider({ userId, children }: { userId: string | null; children: ReactNode }) {
-    const [store] = useState(() => createSearchHistory(userId ?? "guest", userId ? accountHistory(userId) : null));
-    const [snapshot, setSnapshot] = useState(store.initial);
-    useEffect(() => store.start(setSnapshot), [store]);
+    // 계정이 바뀔 때 로그인 콜백과 내비게이션은 유지하고 이전 계정의 상태만 분리해요.
+    function initialize() {
+        const store = createSearchHistory(userId ?? "guest", userId ? accountHistory(userId) : null);
+        return { userId, store, snapshot: store.initial };
+    }
+    const [state, setState] = useState(initialize);
+    if (state.userId !== userId) setState(initialize());
+    const { store, snapshot } = state;
+    useEffect(() => store.start(next => {
+        setState(current => current.store === store ? { ...current, snapshot: next } : current);
+    }), [store]);
     return <HistoryContext.Provider value={{ ...snapshot, dispatch: store.dispatch, refresh: store.refresh }}>
         {children}
     </HistoryContext.Provider>;

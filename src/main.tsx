@@ -17,8 +17,6 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <LanguageProvider>
-      {recovery ? <ResetPassword /> : <App />}
-    </LanguageProvider>
+    {recovery ? <LanguageProvider><ResetPassword /></LanguageProvider> : <App />}
   </StrictMode>,
 )

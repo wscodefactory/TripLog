@@ -1,3 +1,4 @@
+import { readPreference, type LanguagePreference } from "../../i18n/languagePreference.ts";
 import type { RoutePoint } from "../routes/RoutePointSearch";
 import { addRecentPoint, isPoint, pointKey, readRecentPoints, saveRecentPoints } from "../routes/recentRoutePoints.ts";
 
@@ -10,7 +11,15 @@ function readTheme(): Theme | null {
     } catch { return null; }
 }
 
+function readLanguage(): LanguagePreference | null {
+    try {
+        const value = readPreference(localStorage);
+        return value !== "auto" || localStorage.getItem("triplog.languagePreference") === "auto" ? value : null;
+    } catch { return null; }
+}
+
 export type Lists = {
+    language_preference: LanguagePreference | null;
     theme: Theme | null;
     route_points: RoutePoint[] | null;
     search_terms: string[] | null;
@@ -19,6 +28,7 @@ export type Lists = {
 };
 export type HistoryRow = Lists & { revision: string };
 export type Change =
+    | { type: "setLanguage"; preference: LanguagePreference }
     | { type: "setTheme"; theme: Theme }
     | { type: "addStop" | "removeStop"; key: string }
     | { type: "viewPlace"; key: string }
@@ -83,6 +93,8 @@ export function changeHistory(lists: Lists, change: Change): Lists {
     const terms = lists.search_terms ?? [];
     const course = lists.course_keys ?? [];
     switch (change.type) {
+        case "setLanguage":
+            return { ...lists, language_preference: change.preference };
         case "setTheme":
             return { ...lists, theme: change.theme };
         case "viewPlace": {
@@ -127,11 +139,12 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
     const courseKey = "triplog:course:" + owner;
     const local = {
         theme: readTheme(),
+        language_preference: readLanguage(),
         route_points: readRecentPoints(routeKey), search_terms: readTerms(termKey),
         recent_places: readKeys(recentKey, 8),
         course_keys: remote ? readKeys(courseKey, 2000) : [],
     };
-    let base: Lists = remote ? { theme: null, route_points: null, search_terms: null, course_keys: null, recent_places: null } : local;
+    let base: Lists = remote ? { language_preference: null, theme: null, route_points: null, search_terms: null, course_keys: null, recent_places: null } : local;
     let revision: string | undefined;
     const changes: Change[] = [];
     let notify: ((state: Snapshot) => void) | undefined;
@@ -156,6 +169,7 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
                     revision = row?.revision;
                     base = {
                         theme: row?.theme ?? null,
+                        language_preference: row?.language_preference ?? null,
                         recent_places: row?.recent_places == null ? null : cleanKeys(row.recent_places, 8),
                         course_keys: row?.course_keys == null ? null : cleanKeys(row.course_keys, 2000),
                         route_points: Array.isArray(row?.route_points) ? row.route_points.filter(isPoint).slice(0, 6) : null,
@@ -166,6 +180,10 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
                 let importNeeded = false;
                 const importRecent = migrate && base.recent_places === null && local.recent_places.length > 0;
                 if (migrate) {
+                    if (base.language_preference === null && local.language_preference) {
+                        base.language_preference = local.language_preference;
+                        importNeeded = true;
+                    }
                     if (base.theme === null && local.theme) {
                         base.theme = local.theme;
                         importNeeded = true;
@@ -234,7 +252,10 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null)
             void sync();
         } else {
             base = changeHistory(base, change);
-            if (change.type === "setTheme") {
+            if (change.type === "setLanguage") {
+                try { localStorage.setItem("triplog.languagePreference", change.preference); }
+                catch { /* 기기 저장소가 제한되어도 화면 언어는 변경해요. */ }
+            } else if (change.type === "setTheme") {
                 try { localStorage.setItem("triplog-theme", change.theme); }
                 catch { /* 저장소를 차단해도 현재 화면에는 적용해요. */ }
             } else if (change.type === "rememberPoint" || change.type === "removePoint") {

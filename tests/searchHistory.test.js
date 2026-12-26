@@ -6,7 +6,7 @@ import { changeHistory, createSearchHistory } from "../src/features/history/sear
 const hall = { name: "서울시청", latitude: 37.5665, longitude: 126.978 };
 const term = value => ({ type: "rememberTerm", term: value });
 const point = value => ({ type: "rememberPoint", point: value });
-const empty = { theme: null, route_points: null, search_terms: null, course_keys: null, recent_places: null };
+const empty = { language_preference: null, theme: null, route_points: null, search_terms: null, course_keys: null, recent_places: null };
 
 function storage() {
     const values = new Map();
@@ -257,4 +257,25 @@ test("기존 다크 모드는 최초에만 가져오고 계정에서 선택한 �
     const c = device();
     await settle();
     assert.equal(c.current().theme,"light");
+});
+
+test("계정 언어는 수동 선택과 자동 모드를 동기화하고 기기별 언어를 따를 수 있어요", async t => {
+    const {device,remote} = setup(t);
+    localStorage.setItem("triplog.languagePreference","ja");
+    const a = device();
+    await settle();
+    assert.equal(a.current().language_preference,"ja");
+    const b = device();
+    await settle();
+    a.dispatch({type:"setLanguage",preference:"auto"});
+    b.dispatch({type:"setTheme",theme:"dark"});
+    await settle();
+    assert.equal(b.current().language_preference,"auto");
+    assert.equal(a.current().theme,"dark");
+    assert.equal((await remote.read()).language_preference,"auto");
+    assert.equal(device("guest").current().language_preference,"ja");
+    const {deviceLanguage} = await import("../src/i18n/languagePreference.ts");
+    assert.equal(deviceLanguage(["ko-KR"]),"ko");
+    assert.equal(deviceLanguage(["ja-JP"]),"ja");
+    assert.equal(deviceLanguage(["fr-FR"]),"en");
 });

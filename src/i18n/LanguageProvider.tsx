@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { HistoryContext } from "../features/history/useSearchHistory";
+import { useContext, useEffect, useState, type ReactNode } from "react";
 import { translations } from "./translations";
 import { LanguageContext } from "./useLanguage";
 import { deviceLanguage, readPreference, type LanguagePreference } from "./languagePreference";
@@ -16,7 +17,9 @@ function initialPreference(): LanguagePreference {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [preference, setPreference] = useState(initialPreference);
+  const history = useContext(HistoryContext);
+  const [fallback] = useState(initialPreference);
+  const preference = history ? history.language_preference ?? "auto" : fallback;
   const [device, setDevice] = useState(currentDeviceLanguage);
   const language = preference === "auto" ? device : preference;
 
@@ -34,12 +37,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   function setLanguage(value: LanguagePreference) {
     if (value === "auto") setDevice(currentDeviceLanguage());
-    setPreference(value);
-    try {
-      localStorage.setItem("triplog.languagePreference", value);
-    } catch {
-      // 저장이 제한된 브라우저에서도 현재 화면의 언어는 바뀌어요.
-    }
+    history?.dispatch({type: "setLanguage", preference: value});
   }
 
   useEffect(() => {

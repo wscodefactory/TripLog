@@ -156,6 +156,7 @@ export default function TravelShell({
                             <Icon name="globe" size={15} />
                             <select
                                 aria-label={t("language")}
+                                disabled={status === "loading"}
                                 value={preference}
                                 onChange={event => {
                                     const value = event.target.value;

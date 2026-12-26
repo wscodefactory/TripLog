@@ -1,3 +1,4 @@
+import { LanguageProvider } from "./i18n/LanguageProvider";
 import { useLanguage } from "./i18n/useLanguage";
 import { Activity, lazy, Suspense, useCallback, useEffect, useState } from "react";
 import {
@@ -27,6 +28,15 @@ const googleLoginDestinations = {
 } as const;
 
 export default function App() {
+    const session = useAdminSession();
+    return <SearchHistoryProvider userId={session.userId}>
+        <LanguageProvider>
+            <AppContent session={session} />
+        </LanguageProvider>
+    </SearchHistoryProvider>;
+}
+
+function AppContent({ session }: { session: ReturnType<typeof useAdminSession> }) {
     const { t } = useLanguage();
     const [hash, setHash] = useState(window.location.hash);
     const [returningFromGoogle, setReturningFromGoogle] = useState(hasGoogleLoginCallback);
@@ -34,7 +44,7 @@ export default function App() {
     const [leg, setLeg] = useState<{ start: RoutePoint; id: number } | null>(null);
     const [destination, setDestination] = useState<RoutePoint | null>(null);
     const [revision, setRevision] = useState(0);
-    const { token, isAdmin, userId, sessionReady, requiresNickname } = useAdminSession();
+    const { token, isAdmin, userId, sessionReady, requiresNickname } = session;
 
     const [pendingWalk, setPendingWalk] = useState<{
         ownerId: string | null;
@@ -226,8 +236,7 @@ export default function App() {
     }
 
     return (
-        <SearchHistoryProvider key={userId ?? "guest"} userId={userId}>
-            <TravelShell active={active} loggedIn={Boolean(token)} isAdmin={isAdmin}>
+        <TravelShell key={userId ?? "guest"} active={active} loggedIn={Boolean(token)} isAdmin={isAdmin}>
             <WalkingJournalContext.Provider value={openWalkingJournal}>
                 <RouteDestinationContext.Provider value={chooseDestination}>
                     <Suspense fallback={<p role="status">{t("pageLoading")}</p>}>
@@ -274,7 +283,6 @@ export default function App() {
                     </Suspense>
                 </RouteDestinationContext.Provider>
             </WalkingJournalContext.Provider>
-            </TravelShell>
-        </SearchHistoryProvider>
+        </TravelShell>
     );
 }

@@ -12,6 +12,7 @@ import { matchesPlaceSearch } from "../../utils/place/matchesPlaceSearch";
 import { usePlaceFavorites } from "../../components/place/usePlaceFavorites";
 import PlaceFavoriteButton from "../../components/place/PlaceFavoriteButton";
 import { distanceMeters } from "./distance";
+import { useLocations } from "./useLocations";
 import SavedCourse from "./SavedCourse";
 import PlaceDetail from "./PlaceDetail";
 
@@ -188,8 +189,9 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
                   (page !== "detail" || placeKey(place) === detailKey),
           );
 
+    const locations = useLocations(matches, !!near, near);
     const distance = (p: Place) => near ? distanceMeters(near, p) : Infinity;
-    const candidates = matches.filter(place =>
+    const candidates = matches.map(locations.locate).filter(place =>
         (!near || distance(place) <= radius) &&
         (!rated || (place.average_rating ?? 0) >= 4) && (!photos || !!coverPhoto(place))
     );
@@ -236,7 +238,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
     const totalPages = Math.ceil(total / pageSize);
     const pageNumber = currentPage(total);
     const filtered = isHomePage ? visible.map(display)
-        : sortTranslatedNames ? pageItems(ordered) : pageItems(ordered).map(display);
+        : sortTranslatedNames && !near ? pageItems(ordered) : pageItems(ordered).map(display);
     const [countPrefix, countSuffix] = t(total === 1 ? "placeCountOne" : "placeCount").split("{count}");
     const pageLink = (page: number) => catalogLink(kind, query, region, subcategory, { ...options, page });
     const ready = groups.every(group => group.status === "ready");
@@ -411,7 +413,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
                 </>
             )}
             {isSavedPage && !kind && userId && ready && favoritesLoaded && places.length > 0 &&
-                <SavedCourse key={userId} userId={userId} places={places.map(display)} />}
+                <SavedCourse key={userId} userId={userId} places={places} />}
             <section className="catalog">
                 {isHomePage ? (
                     <div className="section-title">
@@ -453,6 +455,8 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
                             onClick={() => setRadius(m)}>{m < 1000 ? "500 m" : m / 1000 + " km"}</button>)}
                         <small>{t("straightDistance")} · ±{Math.round(near.accuracy)} m</small>
                     </>}
+                    {near && locations.busy && <small role="status">{t("searchingPlaces")}</small>}
+                    {near && locations.failed && <small role="status">{t("partialLocations")}</small>}
                     {locationError && <small role="alert">{t("nearError")}</small>}
                 </div>}
                 <div className={isHomePage ? "filters" : "filters catalog-filters"}>
@@ -572,7 +576,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
                         {pageNumber < totalPages && <a href={pageLink(pageNumber + 1)} aria-label={t("nextPlaces")}><Icon name="arrow" size={16} /></a>}
                     </nav>
                 )}
-                {ready && !filtered.length && (!isSavedPage || favoritesLoaded) && (
+                {ready && !locations.busy && !filtered.length && (!isSavedPage || favoritesLoaded) && (
                     <div className="empty">
                         <Icon name="compass" size={28} />
                         <p>{t(isSavedPage && !saved.size ? "savedPlacesEmpty" : "noPlacesFound")}</p>

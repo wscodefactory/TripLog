@@ -11,6 +11,7 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        partialLocations: "위치가 확인된 장소만 표시해요.",
         nearby: "내 주변 탐색",
         endNearby: "내 주변 해제",
         straightDistance: "직선거리순 · 위치 오차",
@@ -179,6 +180,7 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        partialLocations: "Only places with verified locations are shown.",
         nearby: "Near me",
         endNearby: "Clear nearby",
         straightDistance: "Straight-line distance · accuracy",
@@ -347,6 +349,7 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        partialLocations: "位置を確認できたスポットのみ表示します。",
         nearby: "現在地周辺",
         endNearby: "周辺検索を解除",
         straightDistance: "直線距離順・位置精度",

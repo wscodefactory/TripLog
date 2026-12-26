@@ -9,6 +9,8 @@ import { formatWalkingDistance } from "../routes/walking/walkingNavigation";
 import type { WalkTrackPoint } from "../routes/walking/WalkingJournalContext";
 import JournalPhotos from "./JournalPhotos";
 import ShareCard from "./ShareCard";
+import Costs from "./Costs";
+import {sum} from "./sum";
 import Stats from "./Stats";
 import JournalCalendar from "./JournalCalendar";
 import JournalLandscape from "./JournalLandscape";
@@ -20,6 +22,7 @@ type Entry = {
     date: string;
     note: string;
     walk_points?: VisitStop[];
+    costs?: number[];
     photos?: string[];
     gps_track?: WalkTrackPoint[];
 };
@@ -70,6 +73,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
     const [entries, setEntries] = useState<Entry[] | null>(null);
     const [editor, setEditor] = useState<Entry | "new" | null>(null);
     const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [costs, setCosts] = useState<number[]>([0,0,0,0]);
     const [photoBusy, setPhotoBusy] = useState(false);
     const [photos, setPhotos] = useState<string[]>();
     const [changedStops, setChangedStops] = useState<VisitStop[] | null>(null);
@@ -98,6 +102,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
 
     function openEditor(entry: Entry | "new", dateOverride?: string) {
         setSelectedId(null);
+        setCosts(entry === "new" ? [0,0,0,0] : entry.costs ?? [0,0,0,0]);
         setPhotos(undefined);
         setChangedStops(null);
         setError("");
@@ -147,7 +152,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (saving || photoBusy) return;
+        if (saving || photoBusy || !event.currentTarget.reportValidity()) return;
 
         const form = new FormData(event.currentTarget);
         const title = String(form.get("title") ?? "").trim();
@@ -169,6 +174,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
             title,
             date,
             note,
+            costs,
             ...(photos ? {photos} : {}),
             ...(changedStops === null ? {} : { walk_points: changedStops }),
             ...(trackToSave?.length ? { gps_track: trackToSave } : {}),
@@ -292,6 +298,8 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
                 </dl>
             )}
             {!writing && !loadError && !!entries?.length && <Stats entries={entries} />}
+            {entries && !writing && !loadError && entries.some(e => sum(e.costs)) &&
+                <p className="trip-tool">{t("allCosts")} · <strong>₩{entries.reduce((total,e) => total + sum(e.costs),0).toLocaleString(language)}</strong></p>}
             {writing && (
                 <form className="panel journal-form journal-editor" noValidate onSubmit={handleSubmit}>
                     <h2><Icon name="edit" /> {t(editingEntry ? "edit" : "journalNew")}</h2>
@@ -313,6 +321,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
                         {t("journalNote")}
                         <textarea required name="note" rows={4} defaultValue={editingEntry?.note} />
                     </label>
+                    <Costs values={costs} onChange={setCosts} />
                     <JournalPhotos id={token ? editingEntry?.id : undefined} initial={editingEntry?.photos}
                         onBusy={setPhotoBusy} onChange={setPhotos} disabled={saving || photoBusy} />
                     <JournalRouteEditor
@@ -418,6 +427,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
                                     </button>
                                 </h2>
                                 <p>{entry.note}</p>
+                                {entry.costs && !!sum(entry.costs) && <Costs values={entry.costs} />}
                                 <div
                                     id={`route-${entry.id}`}
                                     hidden={selectedId !== entry.id}

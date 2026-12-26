@@ -5,7 +5,7 @@ export async function findMyJournalEntries(userId, token) {
 
     const { data, error } = await client
         .from("journal_entries")
-        .select("id, title, date:travel_date, note, walk_points, gps_track")
+        .select("id, title, date:travel_date, note, costs, walk_points, gps_track")
         .eq("user_id", userId)
         .order("travel_date", { ascending: false })
         .order("created_at", { ascending: false })
@@ -18,13 +18,13 @@ export async function findMyJournalEntries(userId, token) {
     return data;
 }
 
-export async function insertJournalEntry({ title, date, note, photos, walk_points = [], gps_track = [] }, token) {
+export async function insertJournalEntry({ title, date, note, costs, photos, walk_points = [], gps_track = [] }, token) {
     const client = getUserClient(token);
 
     const { data, error } = await client
         .from("journal_entries")
-        .insert({ title, travel_date: date, note, photos, walk_points, gps_track })
-        .select("id, title, date:travel_date, note, walk_points, gps_track")
+        .insert({ title, travel_date: date, note, costs, photos, walk_points, gps_track })
+        .select("id, title, date:travel_date, note, costs, walk_points, gps_track")
         .single();
 
     if (error) {
@@ -34,14 +34,14 @@ export async function insertJournalEntry({ title, date, note, photos, walk_point
     return data;
 }
 
-export async function updateMyJournalEntry(entryId, userId, { title, date, note, photos, walk_points, gps_track }, token) {
+export async function updateMyJournalEntry(entryId, userId, { title, date, note, costs, photos, walk_points, gps_track }, token) {
     const client = getUserClient(token);
     const { data, error } = await client
         .from("journal_entries")
-        .update({ title, travel_date: date, note, photos, walk_points, gps_track })
+        .update({ title, travel_date: date, note, costs, photos, walk_points, gps_track })
         .eq("id", entryId)
         .eq("user_id", userId)
-        .select("id, title, date:travel_date, note, walk_points, gps_track")
+        .select("id, title, date:travel_date, note, costs, walk_points, gps_track")
         .maybeSingle();
 
     if (error) throw error;

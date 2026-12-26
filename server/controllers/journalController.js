@@ -95,7 +95,7 @@ export async function saveJournalEntry(req, res) {
         return res.status(400).json({ message: "여행 기록 ID를 확인해 주세요." });
     }
 
-    const { title, date, note, walk_points, gps_track, photos } = req.body ?? {};
+    const { title, date, note, walk_points, gps_track, photos, costs } = req.body ?? {};
 
     if (typeof title !== "string" || !title.trim() || [...title.trim()].length > 100) {
         return res.status(400).json({ message: "제목을 1~100자로 입력해주세요." });
@@ -113,6 +113,10 @@ export async function saveJournalEntry(req, res) {
         return res.status(400).json({ message: "방문 장소의 좌표, 이름과 메모를 확인해 주세요." });
     }
 
+    if (costs !== undefined && (!Array.isArray(costs) || costs.length !== 4 ||
+        !costs.every(v => Number.isInteger(v) && v >= 0 && v <= 999999999))) {
+        return res.status(400).json({message:"경비는 항목별로 0~999,999,999원까지 입력해 주세요."});
+    }
     if (photos !== undefined && (!Array.isArray(photos) || photos.length > 3 ||
         !photos.every(p => typeof p === "string" && p.length <= 320000 && /^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/.test(p)))) {
         return res.status(400).json({ message: "사진 형식이나 크기를 확인해 주세요." });
@@ -128,6 +132,7 @@ export async function saveJournalEntry(req, res) {
         }
 
         const changes = { title: title.trim(), date, note: note.trim() };
+        if (costs !== undefined) changes.costs = costs;
         if (photos !== undefined) changes.photos = photos;
         if (walk_points !== undefined) {
             changes.walk_points = walk_points.map(({ lat, lng, name, address, customName, memo }) => ({

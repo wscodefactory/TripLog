@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import InstallApp from "./InstallApp";
 import { Icon, Logo } from "../ui/Icons";
 import { catalogLink } from "../../features/explore/catalog";
 import { useLanguage } from "../../i18n/useLanguage";
@@ -103,6 +104,7 @@ export default function TravelShell({
                     <hr />
                     <small>{t("journeyHeading")}</small>
                     {personal.map(item)}
+                    <InstallApp />
                     <button className="theme-switch" aria-pressed={dark} onClick={() => setDark(current => !current)}>
                         <span aria-hidden="true">{dark ? "☀" : "☾"}</span> {t("nightMode")}
                         <b aria-hidden="true">{dark ? "ON" : "OFF"}</b>

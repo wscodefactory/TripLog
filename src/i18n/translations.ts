@@ -11,6 +11,8 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        installApp: "홈 화면에 추가",
+        installHint: "브라우저 메뉴에서 앱 설치를 선택하세요. iPhone에서는 Safari의 공유 메뉴에서 ‘홈 화면에 추가’를 선택하세요.",
         forgotPassword: "비밀번호 찾기",
         sendReset: "재설정 메일 받기",
         checkRecovery: "가입된 이메일이면 재설정 링크가 도착해요. 스팸함도 확인해 주세요.",
@@ -219,6 +221,8 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        installApp: "Add to Home Screen",
+        installHint: "Choose Install app in the browser menu. On iPhone, use Safari’s Share menu and Add to Home Screen.",
         forgotPassword: "Forgot password?",
         sendReset: "Send reset email",
         checkRecovery: "If registered, check your inbox and spam folder for the link.",
@@ -427,6 +431,8 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        installApp: "ホーム画面に追加",
+        installHint: "ブラウザのメニューからインストールしてください。iPhoneではSafariの共有メニューで「ホーム画面に追加」を選択します。",
         forgotPassword: "パスワードを忘れた場合",
         sendReset: "再設定メールを送る",
         checkRecovery: "登録済みの場合は再設定メールが届きます。迷惑メールもご確認ください。",

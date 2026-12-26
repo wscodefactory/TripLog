@@ -7,6 +7,7 @@ import JournalRouteMap, { type VisitStop } from "./JournalRouteMap";
 import { trackDistance } from "../routes/walking/walkingGps";
 import { formatWalkingDistance } from "../routes/walking/walkingNavigation";
 import type { WalkTrackPoint } from "../routes/walking/WalkingJournalContext";
+import JournalPhotos from "./JournalPhotos";
 import Stats from "./Stats";
 import JournalCalendar from "./JournalCalendar";
 import JournalLandscape from "./JournalLandscape";
@@ -18,6 +19,7 @@ type Entry = {
     date: string;
     note: string;
     walk_points?: VisitStop[];
+    photos?: string[];
     gps_track?: WalkTrackPoint[];
 };
 
@@ -67,6 +69,8 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
     const [entries, setEntries] = useState<Entry[] | null>(null);
     const [editor, setEditor] = useState<Entry | "new" | null>(null);
     const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [photoBusy, setPhotoBusy] = useState(false);
+    const [photos, setPhotos] = useState<string[]>();
     const [changedStops, setChangedStops] = useState<VisitStop[] | null>(null);
     const writing = editor !== null;
     const editingEntry = editor === "new" ? null : editor;
@@ -93,6 +97,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
 
     function openEditor(entry: Entry | "new", dateOverride?: string) {
         setSelectedId(null);
+        setPhotos(undefined);
         setChangedStops(null);
         setError("");
         if (entry === "new") {
@@ -141,7 +146,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (saving) return;
+        if (saving || photoBusy) return;
 
         const form = new FormData(event.currentTarget);
         const title = String(form.get("title") ?? "").trim();
@@ -163,6 +168,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
             title,
             date,
             note,
+            ...(photos ? {photos} : {}),
             ...(changedStops === null ? {} : { walk_points: changedStops }),
             ...(trackToSave?.length ? { gps_track: trackToSave } : {}),
         };
@@ -306,18 +312,20 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
                         {t("journalNote")}
                         <textarea required name="note" rows={4} defaultValue={editingEntry?.note} />
                     </label>
+                    <JournalPhotos id={token ? editingEntry?.id : undefined} initial={editingEntry?.photos}
+                        onBusy={setPhotoBusy} onChange={setPhotos} disabled={saving || photoBusy} />
                     <JournalRouteEditor
                         initialStops={editingEntry?.walk_points ?? []}
                         onChange={setChangedStops}
-                        disabled={saving}
+                        disabled={saving || photoBusy}
                     />
                     <div>
-                        <button type="submit" className="primary" disabled={saving}>
+                        <button type="submit" className="primary" disabled={saving || photoBusy}>
                             {t(saving ? "saving" : editingEntry ? "journalSaveChanges" : "journalSave")}
                         </button>{" "}
                         <button
                             type="button"
-                            disabled={saving}
+                            disabled={saving || photoBusy}
                             onClick={() => {
                                 setEditor(null);
                                 setError("");
@@ -417,6 +425,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved }: JournalP
                                     {selectedId === entry.id && (
                                         // <SavedJournalRoute stops={entry.walk_points ?? []} />
                                         <>
+                                            <JournalPhotos id={token ? entry.id : undefined} initial={entry.photos} />
                                             {entry.gps_track && entry.gps_track.length > 0 && (
                                                 <section className="journal-saved-route">
                                                     <h3>{walkLabel(entry.gps_track)}</h3>

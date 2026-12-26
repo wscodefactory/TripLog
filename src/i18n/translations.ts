@@ -11,6 +11,8 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        journalPhotos: "여행 사진 · 최대 3장 (JPG, PNG, WebP · 장당 12MB)",
+        photoFailure: "사진을 처리하지 못했어요. 형식과 용량을 확인해 주세요.",
         placeWeather: "이곳의 날씨",
         rainChance: "시간별 강수 확률",
         weatherError: "날씨를 불러오지 못했어요. 닫았다가 다시 열어 주세요.",
@@ -188,6 +190,8 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        journalPhotos: "Up to 3 photos (JPG, PNG, WebP · 12 MB each)",
+        photoFailure: "Check the photo format and size.",
         placeWeather: "Local weather",
         rainChance: "Hourly precipitation probability",
         weatherError: "Weather unavailable. Close and reopen to retry.",
@@ -365,6 +369,8 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        journalPhotos: "旅行写真は3枚まで（JPG、PNG、WebP・各12MB）",
+        photoFailure: "写真の形式とサイズをご確認ください。",
         placeWeather: "現地の天気",
         rainChance: "時間別降水確率",
         weatherError: "天気を取得できません。閉じて再度開いてください。",

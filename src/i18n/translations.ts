@@ -11,6 +11,12 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        timetable: "예상 일정표",
+        scheduleHint: "이동 시간은 직선거리 기준 도보 시속 4.5km로 예상해요. 직접 입력하거나 비워 두면 예상값을 사용해요.",
+        planStart: "첫 장소 도착",
+        travelMins: "이동(분)",
+        stayMins: "체류(분)",
+        applySchedule: "일정 계산 및 저장",
         basePlan: "기본 코스",
         newPlan: "새 코스",
         planEdit: "이름·날짜 수정",
@@ -241,6 +247,12 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        timetable: "Estimated schedule",
+        scheduleHint: "Walking estimates use straight-line distance at 4.5 km/h. Enter your own minutes or leave blank for an estimate.",
+        planStart: "First arrival",
+        travelMins: "Travel (min)",
+        stayMins: "Stay (min)",
+        applySchedule: "Calculate & save",
         basePlan: "Original itinerary",
         newPlan: "New trip",
         planEdit: "Edit name & date",
@@ -471,6 +483,12 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        timetable: "予定表",
+        scheduleHint: "直線距離を時速4.5kmで歩く目安です。空欄の場合は推定値を使います。",
+        planStart: "最初の到着",
+        travelMins: "移動(分)",
+        stayMins: "滞在(分)",
+        applySchedule: "計算して保存",
         basePlan: "基本コース",
         newPlan: "新規コース",
         planEdit: "名前・日付の編集",

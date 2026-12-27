@@ -1,6 +1,7 @@
-export type Plan = { id: string; name: string; date: string; keys: string[] };
+export type Plan = { id: string; name: string; date: string; keys: string[]; start?: string; stay?: Record<string, number>; travel?: Record<string, number> };
 export type PlanAction =
     | { type: "create"; plan: Plan }
+    | { type: "schedule"; start: string; stay: Record<string, number>; travel: Record<string, number> }
     | { type: "delete" }
     | { type: "rename"; name: string; date: string }
     | { type: "addStop" | "removeStop"; key: string }
@@ -26,6 +27,7 @@ export function updatePlans(plans: Plan[], id: string, action: PlanAction): Plan
         if (id !== p.id) return p;
         const keys = p.keys;
         switch (action.type) {
+            case "schedule": return { ...p, start: action.start, stay: action.stay, travel: action.travel };
             case "rename": return action.name.trim() ? { ...p, name: action.name.trim(), date: action.date } : p;
             case "addStop":
                 return validKey.test(action.key) && !keys.includes(action.key) && keys.length < 2000

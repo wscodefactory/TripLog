@@ -1,7 +1,17 @@
+import { clock, schedule } from "../src/features/explore/schedule.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { plansFor, updatePlans } from "../src/features/history/itineraries.ts";
 import { changeHistory } from "../src/features/history/searchHistory.ts";
+
+test("일정에 체류, 구간 이동시간과 날짜 변경을 반영해요", () => {
+    const a = {key:"a",latitude:37,longitude:127};
+    const b = {...a,key:"b",latitude:37.01};
+    const rows = schedule({start:"23:45",stay:{a:20},travel:{"a>b":10}},[a,b]);
+    assert.equal(clock(rows[1].arrival),"+1d 00:15");
+    assert.equal(clock(rows[1].end),"+1d 01:15");
+    assert.equal(schedule({},[b,a])[1].travel,15);
+});
 
 test("기본 코스를 유지하고 별도 여행을 편집한 뒤 삭제해요", () => {
     const first = {course_keys:["attractions/1"], itineraries:null};

@@ -11,6 +11,9 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        budgetLabel: "여행 예산(원)",
+        overBudget: "초과 금액",
+        remainingBudget: "남은 예산",
         shareTrip: "코스 공유",
         shareTripHint: "링크를 가진 누구나 현재 이름, 날짜, 장소 순서를 볼 수 있어요. 이후 변경은 반영되지 않아요.",
         copyTripLink: "링크 복사",
@@ -265,6 +268,9 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        budgetLabel: "Budget (KRW)",
+        overBudget: "Over budget",
+        remainingBudget: "Remaining",
         shareTrip: "Share trip",
         shareTripHint: "Anyone with the link sees this name, date and stop order. Future edits stay private.",
         copyTripLink: "Copy link",
@@ -519,6 +525,9 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        budgetLabel: "予算(ウォン)",
+        overBudget: "超過額",
+        remainingBudget: "残り予算",
         shareTrip: "コース共有",
         shareTripHint: "リンクを知る人は現在の名前・日付・訪問順を確認できます。後の変更は反映されません。",
         copyTripLink: "リンクをコピー",

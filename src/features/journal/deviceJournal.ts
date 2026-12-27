@@ -7,6 +7,7 @@ export type Entry = {
     date: string;
     note: string;
     walk_points?: VisitStop[];
+    budget?: number | null;
     costs?: number[];
     photos?: string[];
     gps_track?: WalkTrackPoint[];
@@ -34,6 +35,6 @@ export function remainingEntries(local: Entry[], imported: (string | null | unde
 }
 
 export function importPayload(entry: Entry) {
-    const {id, title, date, note, costs, photos, walk_points, gps_track} = entry;
-    return {guest_source_id: id, title, date, note, costs, photos, walk_points, gps_track};
+    const {id, title, date, note, budget, costs, photos, walk_points, gps_track} = entry;
+    return {guest_source_id: id, title, date, note, budget, costs, photos, walk_points, gps_track};
 }

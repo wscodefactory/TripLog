@@ -95,7 +95,7 @@ export async function saveJournalEntry(req, res) {
         return res.status(400).json({ message: "여행 기록 ID를 확인해 주세요." });
     }
 
-    const { title, date, note, walk_points, gps_track, photos, costs, guest_source_id } = req.body ?? {};
+    const { title, date, note, walk_points, gps_track, photos, budget, costs, guest_source_id } = req.body ?? {};
     if (guest_source_id !== undefined && (entryId !== undefined || typeof guest_source_id !== "string" ||
         !guest_source_id.trim() || guest_source_id.length > 128)) {
         return res.status(400).json({ message: "가져올 여행 기록 ID를 확인해 주세요." });
@@ -117,6 +117,9 @@ export async function saveJournalEntry(req, res) {
         return res.status(400).json({ message: "방문 장소의 좌표, 이름과 메모를 확인해 주세요." });
     }
 
+    if (budget != null && (!Number.isSafeInteger(budget) || budget < 0 || budget > 9999999999)) {
+        return res.status(400).json({message:"예산은 0~9,999,999,999원까지 입력해 주세요."});
+    }
     if (costs !== undefined && (!Array.isArray(costs) || costs.length !== 4 ||
         !costs.every(v => Number.isInteger(v) && v >= 0 && v <= 999999999))) {
         return res.status(400).json({message:"경비는 항목별로 0~999,999,999원까지 입력해 주세요."});
@@ -136,6 +139,7 @@ export async function saveJournalEntry(req, res) {
         }
 
         const changes = { title: title.trim(), date, note: note.trim() };
+        if (budget !== undefined) changes.budget = budget;
         if (costs !== undefined) changes.costs = costs;
         if (photos !== undefined) changes.photos = photos;
         if (walk_points !== undefined) {

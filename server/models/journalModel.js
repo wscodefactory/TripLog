@@ -1,6 +1,6 @@
 import { getUserClient } from "../config/dbConnect.js";
 
-const journalColumns = "id, title, date:travel_date, note, costs, walk_points, gps_track, guest_source_id";
+const journalColumns = "id, title, date:travel_date, note, budget, costs, walk_points, gps_track, guest_source_id";
 
 export async function findMyJournalEntries(userId, token) {
     const client = getUserClient(token);
@@ -20,12 +20,12 @@ export async function findMyJournalEntries(userId, token) {
     return data;
 }
 
-export async function insertJournalEntry({ title, date, note, costs, photos, walk_points = [], gps_track = [], guest_source_id }, token) {
+export async function insertJournalEntry({ title, date, note, budget, costs, photos, walk_points = [], gps_track = [], guest_source_id }, token) {
     const client = getUserClient(token);
 
     const { data, error } = await client
         .from("journal_entries")
-        .insert({ title, travel_date: date, note, costs, photos, walk_points, gps_track, guest_source_id })
+        .insert({ title, travel_date: date, note, budget, costs, photos, walk_points, gps_track, guest_source_id })
         .select(journalColumns)
         .single();
 
@@ -43,11 +43,11 @@ export async function insertJournalEntry({ title, date, note, costs, photos, wal
     return data;
 }
 
-export async function updateMyJournalEntry(entryId, userId, { title, date, note, costs, photos, walk_points, gps_track }, token) {
+export async function updateMyJournalEntry(entryId, userId, { title, date, note, budget, costs, photos, walk_points, gps_track }, token) {
     const client = getUserClient(token);
     const { data, error } = await client
         .from("journal_entries")
-        .update({ title, travel_date: date, note, costs, photos, walk_points, gps_track })
+        .update({ title, travel_date: date, note, budget, costs, photos, walk_points, gps_track })
         .eq("id", entryId)
         .eq("user_id", userId)
         .select(journalColumns)

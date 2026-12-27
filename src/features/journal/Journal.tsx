@@ -59,6 +59,7 @@ export default function Journal({ owner, token, incomingTrack, onTrackSaved, sho
     const [entries, setEntries] = useState<Entry[] | null>(null);
     const [editor, setEditor] = useState<Entry | "new" | null>(null);
     const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [budget,setBudget] = useState<number | null>(null);
     const [costs, setCosts] = useState<number[]>([0,0,0,0]);
     const [photoBusy, setPhotoBusy] = useState(false);
     const [photos, setPhotos] = useState<string[]>();
@@ -96,6 +97,7 @@ export default function Journal({ owner, token, incomingTrack, onTrackSaved, sho
         setDraftId(draft?.id ?? crypto.randomUUID());
         setRestored(draft?.body ?? null);
         setSelectedId(null);
+        setBudget(draft ? draft.body.budget ?? null : entry === "new" ? null : entry.budget ?? null);
         setCosts(entry === "new" ? [0,0,0,0] : entry.costs ?? [0,0,0,0]);
         setPhotos(undefined);
         setChangedStops(null);
@@ -158,9 +160,9 @@ export default function Journal({ owner, token, incomingTrack, onTrackSaved, sho
         const data = new FormData(formRef.current);
         saveDraft({id:draftId,changed_at:new Date().toISOString(),body:{
             id:editingEntry?.id ?? "new", title:String(data.get("title")), date:String(data.get("date")), note:String(data.get("note")),
-            costs, photos, walk_points:changedStops ?? editingEntry?.walk_points, gps_track:editingEntry ? undefined : track,
+            budget, costs, photos, walk_points:changedStops ?? editingEntry?.walk_points, gps_track:editingEntry ? undefined : track,
         }});
-    }, [writing,version,draftId,costs,photos,changedStops,editingEntry,track,saveDraft]);
+    }, [writing,version,draftId,budget,costs,photos,changedStops,editingEntry,track,saveDraft]);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -186,7 +188,7 @@ export default function Journal({ owner, token, incomingTrack, onTrackSaved, sho
             title,
             date,
             note,
-            costs,
+            budget, costs,
             ...(photos ? {photos} : {}),
             ...(changedStops === null ? {} : { walk_points: changedStops }),
             ...(trackToSave?.length ? { gps_track: trackToSave } : {}),
@@ -355,7 +357,7 @@ export default function Journal({ owner, token, incomingTrack, onTrackSaved, sho
                         {t("journalNote")}
                         <textarea required name="note" rows={4} defaultValue={restored?.note ?? editingEntry?.note} />
                     </label>
-                    <Costs values={costs} onChange={setCosts} />
+                    <Costs values={costs} onChange={setCosts} budget={budget} setBudget={setBudget} />
                     <JournalPhotos id={token && !restored?.photos ? editingEntry?.id : undefined} initial={restored?.photos ?? editingEntry?.photos}
                         onBusy={setPhotoBusy} onChange={next=>{setPhotos(next); touch(n=>n+1);}} disabled={saving || photoBusy} />
                     <JournalRouteEditor
@@ -462,7 +464,7 @@ export default function Journal({ owner, token, incomingTrack, onTrackSaved, sho
                                     </button>
                                 </h2>
                                 <p>{entry.note}</p>
-                                {entry.costs && !!sum(entry.costs) && <Costs values={entry.costs} />}
+                                {(entry.budget!=null || !!sum(entry.costs)) && <Costs values={entry.costs ?? [0,0,0,0]} budget={entry.budget} />}
                                 <div
                                     id={`route-${entry.id}`}
                                     hidden={selectedId !== entry.id}

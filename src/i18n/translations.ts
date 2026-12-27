@@ -11,6 +11,11 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        draftSaved: "임시저장 완료",
+        draftFailed: "임시저장 상태를 확인하지 못했어요. 기록을 직접 저장해 주세요.",
+        draftLabel: "임시저장",
+        resumeDraft: "이어서 작성",
+        discardDraft: "임시저장한 내용을 삭제할까요?",
         timetable: "예상 일정표",
         scheduleHint: "이동 시간은 직선거리 기준 도보 시속 4.5km로 예상해요. 직접 입력하거나 비워 두면 예상값을 사용해요.",
         planStart: "첫 장소 도착",
@@ -247,6 +252,11 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        draftSaved: "Draft saved",
+        draftFailed: "Draft sync failed. Save your entry manually.",
+        draftLabel: "Draft",
+        resumeDraft: "Resume draft",
+        discardDraft: "Discard this draft?",
         timetable: "Estimated schedule",
         scheduleHint: "Walking estimates use straight-line distance at 4.5 km/h. Enter your own minutes or leave blank for an estimate.",
         planStart: "First arrival",
@@ -483,6 +493,11 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        draftSaved: "下書き保存済み",
+        draftFailed: "下書きを同期できません。記録を保存してください。",
+        draftLabel: "下書き",
+        resumeDraft: "続きを書く",
+        discardDraft: "下書きを削除しますか？",
         timetable: "予定表",
         scheduleHint: "直線距離を時速4.5kmで歩く目安です。空欄の場合は推定値を使います。",
         planStart: "最初の到着",

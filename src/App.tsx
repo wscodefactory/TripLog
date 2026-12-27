@@ -185,6 +185,7 @@ function AppContent({ session }: { session: ReturnType<typeof useAdminSession> }
             case "journal":
                 return sessionReady ? (
                     <Journal
+                        owner={userId}
                         showImport={params.get("import") === "1"}
                         key={userId ?? "device"}
                         token={token}

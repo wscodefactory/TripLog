@@ -1,4 +1,6 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useDrafts } from "./useDrafts";
+import type { Draft } from "./draft";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "../../components/ui/Icons";
 import { useLanguage } from "../../i18n/useLanguage";
 import { journalTranslations } from "../../i18n/journalTranslations";
@@ -42,6 +44,7 @@ function formatJournalDate(value: string, language: string) {
 }
 
 type JournalProps = {
+    owner: string | null;
     showImport?: boolean;
     token: string;
     incomingTrack?: WalkTrackPoint[];
@@ -49,7 +52,7 @@ type JournalProps = {
 };
 
 // export default function Journal({ token }: { token: string }) {
-export default function Journal({ token, incomingTrack, onTrackSaved, showImport }: JournalProps) {
+export default function Journal({ owner, token, incomingTrack, onTrackSaved, showImport }: JournalProps) {
     const { language, t } = useLanguage();
     const walkLabel = (points: WalkTrackPoint[]) =>
         t("trackedWalk", { distance: formatWalkingDistance(trackDistance(points)) });
@@ -60,6 +63,11 @@ export default function Journal({ token, incomingTrack, onTrackSaved, showImport
     const [photoBusy, setPhotoBusy] = useState(false);
     const [photos, setPhotos] = useState<string[]>();
     const [changedStops, setChangedStops] = useState<VisitStop[] | null>(null);
+    const drafts = useDrafts(owner);
+    const [draftId,setDraftId] = useState("");
+    const [restored,setRestored] = useState<Entry | null>(null);
+    const formRef = useRef<HTMLFormElement>(null);
+    const [version,touch] = useState(0);
     const writing = editor !== null;
     const editingEntry = editor === "new" ? null : editor;
     const [saving, setSaving] = useState(false);
@@ -83,7 +91,10 @@ export default function Journal({ token, incomingTrack, onTrackSaved, showImport
         return words.every(word => text.includes(word));
     }).sort((a, b) => (oldestFirst ? 1 : -1) * a.date.localeCompare(b.date));
 
-    function openEditor(entry: Entry | "new", dateOverride?: string) {
+    function openEditor(entry: Entry | "new", dateOverride?: string, draft?: Draft) {
+        touch(0);
+        setDraftId(draft?.id ?? crypto.randomUUID());
+        setRestored(draft?.body ?? null);
         setSelectedId(null);
         setCosts(entry === "new" ? [0,0,0,0] : entry.costs ?? [0,0,0,0]);
         setPhotos(undefined);
@@ -92,6 +103,11 @@ export default function Journal({ token, incomingTrack, onTrackSaved, showImport
         if (entry === "new") {
             const date = new Date(incomingTrack?.[0]?.timestamp ?? Date.now());
             setNewDate(dateOverride ?? date.toLocaleDateString("sv-SE"));
+        }
+        if (draft) {
+            setCosts(draft.body.costs ?? [0,0,0,0]);
+            setPhotos(draft.body.photos);
+            setChangedStops(draft.body.walk_points ?? null);
         }
         setEditor(entry);
         window.scrollTo(0, 0);
@@ -133,6 +149,19 @@ export default function Journal({ token, incomingTrack, onTrackSaved, showImport
         return () => controller.abort();
     }, [token, revision]);
 
+    const track = restored ? restored.gps_track : incomingTrack;
+    const {save:saveDraft} = drafts;
+    const lastVersion = useRef("");
+    useEffect(() => {
+        if (!writing || !version || !formRef.current || lastVersion.current === draftId + version) return;
+        lastVersion.current = draftId + version;
+        const data = new FormData(formRef.current);
+        saveDraft({id:draftId,changed_at:new Date().toISOString(),body:{
+            id:editingEntry?.id ?? "new", title:String(data.get("title")), date:String(data.get("date")), note:String(data.get("note")),
+            costs, photos, walk_points:changedStops ?? editingEntry?.walk_points, gps_track:editingEntry ? undefined : track,
+        }});
+    }, [writing,version,draftId,costs,photos,changedStops,editingEntry,track,saveDraft]);
+
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (saving || photoBusy || !event.currentTarget.reportValidity()) return;
@@ -151,7 +180,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved, showImport
         setSaving(true);
         setError("");
 
-        const trackToSave = editor === "new" ? incomingTrack : undefined;
+        const trackToSave = editor === "new" ? track : undefined;
 
         const changes = {
             title,
@@ -199,6 +228,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved, showImport
             }
 
             setEditor(null);
+            void drafts.discard(draftId);
             setQuery("");
             setSelectedDate("");
             setRevision(value => value + 1);
@@ -295,12 +325,21 @@ export default function Journal({ token, incomingTrack, onTrackSaved, showImport
             {!writing && !loadError && !!entries?.length && <Stats entries={entries} />}
             {entries && !writing && !loadError && entries.some(e => sum(e.costs)) &&
                 <p className="trip-tool">{t("allCosts")} · <strong>₩{entries.reduce((total,e) => total + sum(e.costs),0).toLocaleString(language)}</strong></p>}
+            {drafts.status && <p role="status">{t(drafts.status)}</p>}
+            {!writing && entries && drafts.items.map(row => {
+                const target = entries.find(e=>e.id===row.body.id);
+                return <div className="trip-row trip-tool" key={row.id}>
+                    <strong>{t("draftLabel")} · {row.body.title || row.body.date}</strong>
+                    <button onClick={()=>openEditor(target ?? "new",row.body.date,row)}>{t("resumeDraft")}</button>
+                    <button onClick={()=>{ if (confirm(t("discardDraft"))) void drafts.discard(row.id); }}>{t("delete")}</button>
+                </div>;
+            })}
             {writing && (
-                <form className="panel journal-form journal-editor" noValidate onSubmit={handleSubmit}>
+                <form ref={formRef} onInput={()=>touch(n=>n+1)} className="panel journal-form journal-editor" noValidate onSubmit={handleSubmit}>
                     <h2><Icon name="edit" /> {t(editingEntry ? "edit" : "journalNew")}</h2>
                     <label>
                         {t("journalDate")}
-                        <input required name="date" type="date" defaultValue={editingEntry?.date ?? newDate} />
+                        <input required name="date" type="date" defaultValue={restored?.date ?? editingEntry?.date ?? newDate} />
                     </label>
                     <label>
                         {t("journalEntryTitle")}
@@ -308,20 +347,20 @@ export default function Journal({ token, incomingTrack, onTrackSaved, showImport
                             required
                             name="title"
                             maxLength={100}
-                            defaultValue={editingEntry?.title}
+                            defaultValue={restored?.title ?? editingEntry?.title}
                             placeholder={t("journalTitleHint")}
                         />
                     </label>
                     <label>
                         {t("journalNote")}
-                        <textarea required name="note" rows={4} defaultValue={editingEntry?.note} />
+                        <textarea required name="note" rows={4} defaultValue={restored?.note ?? editingEntry?.note} />
                     </label>
                     <Costs values={costs} onChange={setCosts} />
-                    <JournalPhotos id={token ? editingEntry?.id : undefined} initial={editingEntry?.photos}
-                        onBusy={setPhotoBusy} onChange={setPhotos} disabled={saving || photoBusy} />
+                    <JournalPhotos id={token && !restored?.photos ? editingEntry?.id : undefined} initial={restored?.photos ?? editingEntry?.photos}
+                        onBusy={setPhotoBusy} onChange={next=>{setPhotos(next); touch(n=>n+1);}} disabled={saving || photoBusy} />
                     <JournalRouteEditor
-                        initialStops={editingEntry?.walk_points ?? []}
-                        onChange={setChangedStops}
+                        initialStops={restored?.walk_points ?? editingEntry?.walk_points ?? []}
+                        onChange={next=>{setChangedStops(next); touch(n=>n+1);}}
                         disabled={saving || photoBusy}
                     />
                     <div>
@@ -332,6 +371,7 @@ export default function Journal({ token, incomingTrack, onTrackSaved, showImport
                             type="button"
                             disabled={saving || photoBusy}
                             onClick={() => {
+                                drafts.flush();
                                 setEditor(null);
                                 setError("");
                             }}

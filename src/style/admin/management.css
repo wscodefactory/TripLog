@@ -1,3 +1,10 @@
+.admin-tools textarea { width: 100%; resize: vertical; box-sizing: border-box; }
+.admin-tools .admin-scroll { max-height: 52vh; overflow: auto; }
+.admin-tools article { padding: 12px 0; border-top: 1px solid var(--line); }
+.admin-tools small { color: var(--muted); }
+.admin-tools button:disabled { opacity: .5; }
+.admin-tools p { line-height: 1.65; }
+.admin-tools [role="alert"] { color: var(--error, #bc354b); }
 .place-management {
   container-type: inline-size;
   --border: var(--line);

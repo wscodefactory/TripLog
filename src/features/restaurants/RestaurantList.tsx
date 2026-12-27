@@ -145,7 +145,7 @@ export default function RestaurantList() {
                             <option value="">새 맛집 등록</option>
                             {restaurants.map((restaurant) => (
                                 <option key={restaurant.id} value={restaurant.id}>
-                                    {restaurant.name}
+                                    #{restaurant.id} · {restaurant.name}
                                 </option>
                             ))}
                         </select>

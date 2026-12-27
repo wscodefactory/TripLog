@@ -84,7 +84,7 @@ export default function AttractionRegistration({ attractions, onSaved, onDeleted
                     <option value="">새 관광지 등록</option>
                     {attractions.map((attraction) => (
                         <option key={attraction.id} value={String(attraction.id)}>
-                            {attraction.name}
+                            #{attraction.id} · {attraction.name}
                         </option>
                     ))}
                 </select>

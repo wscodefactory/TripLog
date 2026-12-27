@@ -3,6 +3,7 @@ import "../../style/admin/management.css";
 import { useLanguage } from "../../i18n/useLanguage";
 import { HistoryNotice } from "../history/SearchHistoryProvider";
 import { useSearchHistory } from "../history/useSearchHistory";
+import Batch from "./BulkEditor";
 import Reports from "./Reports";
 import AttractionPage from "../attractions/AttractionPage";
 import RestaurantList from "../restaurants/RestaurantList";
@@ -23,6 +24,7 @@ export default function Management() {
                 <h1>장소 관리</h1>
             </div>
             <Reports />
+            <Batch />
             <div className="place-management">
                 <HistoryNotice />
                 <PlaceCategorySelector

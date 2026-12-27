@@ -3,6 +3,7 @@ import "../../style/admin/management.css";
 import { useLanguage } from "../../i18n/useLanguage";
 import { HistoryNotice } from "../history/SearchHistoryProvider";
 import { useSearchHistory } from "../history/useSearchHistory";
+import Popularity from "./Popularity";
 import ActivityLog from "./ActivityLog";
 import Batch from "./BulkEditor";
 import Reports from "./Reports";
@@ -24,6 +25,7 @@ export default function Management() {
                 <small className="kicker">TRIPLOG ADMIN</small>
                 <h1>장소 관리</h1>
             </div>
+            <Popularity />
             <Reports />
             <Batch />
             <ActivityLog />

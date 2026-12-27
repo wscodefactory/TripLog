@@ -1,8 +1,19 @@
+import {requireAdmin} from "../server/controllers/adminController.js";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {header,previewBatch} from "../src/features/admin/batch.ts";
 const catalog={attractions:[],restaurants:[{id:3,name:"기존",address:"서울",phone:"02",description:"소개",food_category:"한식",image_url:"photo"}]};
 const preview=rows=>previewBatch(header+"\n"+rows,catalog);
+
+test("관리자 통계는 검증된 관리자만 조회하고 응답을 캐시하지 않아요",async()=>{
+    for(const [token,id,expected] of [[null,null,401],["t",null,401],["t","other",403],["t","admin",200]]){
+        const gate=requireAdmin({getUser:async()=>({data:{user:id ? {id}:null}})},"admin");
+        let status=0;
+        const res={set:(k,v)=>assert.match(v,/no-store/),status(code){status=code;return this;},json(){}};
+        await gate({get:()=>token && "Bearer "+token},res,()=>{status=200;});
+        assert.equal(status,expected);
+    }
+});
 
 test("일괄 등록의 따옴표, 줄바꿈과 기존 값 보존",()=>{
     const [a,b]=preview('관광지,,공원,공원·정원,"서울, 중구",서울,,"봄\n꽃"\r\n맛집,3,수정,,,,,');

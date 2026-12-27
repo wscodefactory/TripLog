@@ -1,3 +1,6 @@
+.admin-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 16px; }
+.admin-stats meter { min-width: 0; flex: 1; accent-color: var(--accent); }
+.admin-stats article .trip-row { margin-bottom: 0; }
 .admin-tools textarea { width: 100%; resize: vertical; box-sizing: border-box; }
 .admin-tools .admin-scroll { max-height: 52vh; overflow: auto; }
 .admin-tools article { padding: 12px 0; border-top: 1px solid var(--line); }

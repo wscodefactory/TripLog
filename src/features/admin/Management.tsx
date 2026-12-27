@@ -3,6 +3,7 @@ import "../../style/admin/management.css";
 import { useLanguage } from "../../i18n/useLanguage";
 import { HistoryNotice } from "../history/SearchHistoryProvider";
 import { useSearchHistory } from "../history/useSearchHistory";
+import ActivityLog from "./ActivityLog";
 import Batch from "./BulkEditor";
 import Reports from "./Reports";
 import AttractionPage from "../attractions/AttractionPage";
@@ -25,6 +26,7 @@ export default function Management() {
             </div>
             <Reports />
             <Batch />
+            <ActivityLog />
             <div className="place-management">
                 <HistoryNotice />
                 <PlaceCategorySelector

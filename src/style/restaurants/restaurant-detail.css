@@ -10,7 +10,7 @@
   border: 1px solid var(--line);
 }
 .place-photo.restaurants .type-badge {
-  color: var(--aqua);
+  color: var(--plum);
 }
 .detail-breadcrumb {
   display: flex;
@@ -87,8 +87,8 @@
 }
 .food-tag {
   display: inline-block;
-  background: var(--aqua-tint);
-  color: var(--aqua);
+  background: var(--plum-tint);
+  color: var(--plum);
   padding: 4px 9px;
   border-radius: 7px;
   font-size: 12px;
@@ -179,7 +179,7 @@
   background: linear-gradient(115deg, var(--surface) 55%, var(--canvas));
   border: 1px solid var(--line);
   border-radius: 15px;
-  box-shadow: 0 2px 5px #16255605;
+  box-shadow: 0 2px 5px #302e3a05;
   overflow-wrap: anywhere;
   word-break: keep-all;
 }

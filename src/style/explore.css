@@ -42,7 +42,7 @@
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 18px;
-    box-shadow: 0 4px 14px #2937b509;
+    box-shadow: 0 4px 14px #57497609;
 }
 .quick-filters, .quick-filters button, .applied-filters, .applied-filters a {
     display: flex;
@@ -61,7 +61,7 @@
 .quick-filters button[aria-pressed=true] {
     color: white;
     border-color: transparent;
-    background: var(--action-gradient);
+    background: var(--action);
 }
 .applied-filters {
     flex-basis: 100%;

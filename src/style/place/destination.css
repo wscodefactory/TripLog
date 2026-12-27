@@ -29,8 +29,8 @@
 }
 .destination-hero .place-photo-gallery::after {
   content: "";
-  background: linear-gradient(100deg, #201d8ceb, #1855be99 39%, #00bfdb0a 85%),
-              linear-gradient(0deg, #091d52b8, transparent 70%);
+  background: linear-gradient(100deg, #342c4ad9, #51456b85 39%, #685a8b05 85%),
+              linear-gradient(0deg, #201a30c2, transparent 70%);
   pointer-events: none;
 }
 .destination-hero .place-photo-gallery button,
@@ -65,7 +65,7 @@
   overflow-wrap: anywhere;
 }
 .destination-hero .detail-rating-link {
-  background: #122c735e;
+  background: #4034515e;
   border: 1px solid #ffffff61;
   border-radius: 24px;
   padding: 7px 13px;
@@ -95,7 +95,7 @@
   min-width: 42px;
   border-radius: 22px;
   border: 0;
-  box-shadow: 0 3px 10px #16255624;
+  box-shadow: 0 3px 10px #302e3a24;
 }
 .destination-hero .gallery-expand {
   position: absolute;
@@ -106,7 +106,7 @@
   padding: 10px 15px;
   border: 1px solid #ffffff69;
   border-radius: 22px;
-  background: #122c73b8;
+  background: #403451b8;
   font-size: 13px;
 }
 .destination-hero .gallery-playback {
@@ -135,7 +135,7 @@ body:has(.photo-viewer[open]) {
   border: 0;
 }
 .photo-viewer::backdrop {
-  background: #081432ef;
+  background: #211c2eef;
 }
 .photo-viewer img {
   width: 100%;
@@ -164,7 +164,7 @@ body:has(.photo-viewer[open]) {
   background: var(--surface);
   border-radius: 20px;
   border: 1px solid var(--line);
-  box-shadow: 0 6px 20px #16255606;
+  box-shadow: 0 6px 20px #302e3a06;
 }
 .attraction-detail[data-standalone="true"] .detail-tabs {
   margin: 10px;
@@ -191,8 +191,8 @@ body:has(.photo-viewer[open]) {
 }
 .attraction-detail[data-standalone="true"] .detail-tabs button[aria-pressed="true"] {
   color: white;
-  background: var(--action-gradient);
-  box-shadow: 0 4px 10px #2937b527;
+  background: var(--action);
+  box-shadow: 0 4px 10px #57497627;
 }
 .attraction-detail[data-standalone="true"] .detail-tab-content {
   border-top: 1px solid var(--line);
@@ -241,7 +241,7 @@ body:has(.photo-viewer[open]) {
   border-radius: 14px;
   min-height: 128px;
   color: white;
-  background: var(--deep);
+  background: var(--action);
 }
 .related-places img, .related-places a::after {
   position: absolute;
@@ -254,7 +254,7 @@ body:has(.photo-viewer[open]) {
 .related-places a::after {
   content: "";
   z-index: -1;
-  background: linear-gradient(transparent 14%, #0d2055e6);
+  background: linear-gradient(transparent 14%, #211b33e6);
 }
 @media (prefers-reduced-motion: no-preference) {
   .destination-hero .review-cover {
@@ -281,6 +281,9 @@ body:has(.photo-viewer[open]) {
     padding: 98px 18px 21px;
     border-radius: 18px;
     margin-bottom: 14px;
+  }
+  .destination-hero .place-photo-gallery::after {
+    background: linear-gradient(to top, #1d182ceb, #1d182c99 48%, transparent 88%);
   }
   .destination-hero .detail-title {
     max-width: 100%;

@@ -185,7 +185,7 @@
   display: grid;
   grid-template-columns: 32% 1fr;
   padding: 14px clamp(12px, 3cqi, 24px);
-  background: linear-gradient(115deg, var(--tint), var(--canvas) 65%, #f0fbff);
+  background: linear-gradient(115deg, var(--tint), var(--canvas) 65%, var(--plum-tint));
   border: 1px solid var(--line);
   border-radius: 16px;
 }
@@ -227,7 +227,7 @@
   color: var(--accent);
 }
 .review-distribution button[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 1px #99aceb;
+  box-shadow: inset 0 0 0 1px var(--hover-line);
 }
 .review-distribution svg,
 .review-results svg:first-child {
@@ -240,10 +240,10 @@
   border-radius: 8px;
 }
 .review-bar {
-  background: #dce3f5;
+  background: var(--line);
 }
 .review-bar span {
-  background: var(--nav-gradient);
+  background: var(--action);
   transform-origin: left;
 }
 .review-stars,
@@ -378,8 +378,8 @@
   border-radius: 50%;
 }
 .traveler-review:nth-child(even) .review-avatar {
-  background: var(--aqua-tint);
-  color: var(--aqua);
+  background: var(--plum-tint);
+  color: var(--plum);
 }
 .review-byline strong {
   font-size: 14px;
@@ -429,7 +429,7 @@
   color: var(--muted);
 }
 .review-empty svg {
-  color: #7894cf;
+  color: var(--accent);
 }
 .review-compose {
   width: 100%;

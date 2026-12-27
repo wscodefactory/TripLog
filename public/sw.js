@@ -12,7 +12,7 @@ self.addEventListener("fetch", event => {
         })[language] ?? ["Check your connection and try again.", "Retry"];
         return new Response(`<!doctype html><meta charset="utf-8">
             <meta name="viewport" content="width=device-width,initial-scale=1">
-            <title>TripLog</title><style>body{font:16px system-ui;text-align:center;padding:25vh 24px;background:#f6f8ff;color:#162556}a{color:#3952d8}</style>
+            <title>TripLog</title><style>body{font:16px system-ui;text-align:center;padding:25vh 24px;background:#f7f6f9;color:#302e3a}a{color:#685a8b}</style>
             <h1>TripLog</h1><p>${message}</p><a href="/">${retry}</a>`, {
             headers: {"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"},
         });

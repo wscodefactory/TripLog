@@ -17,7 +17,7 @@
   white-space: nowrap;
 }
 .hero-pages {
-  background: #2937b5a6;
+  background: #463b62ba;
   border-radius: 24px;
   padding: 0 5px;
 }
@@ -65,7 +65,7 @@
 .panel,
 .empty,
 .auth-layout {
-  box-shadow: 0 4px 14px #2937b509;
+  box-shadow: 0 4px 14px #57497609;
 }
 .place-copy {
   padding: 17px;
@@ -88,10 +88,10 @@
 }
 .type-badge {
   font-size: 11px;
-  box-shadow: 0 2px 6px #16255612;
+  box-shadow: 0 2px 6px #302e3a12;
 }
 .card-save .heart-button {
-  box-shadow: 0 2px 8px #1625561a;
+  box-shadow: 0 2px 8px #302e3a1a;
   border: none;
 }
 .heart-button[aria-pressed="true"] {
@@ -132,7 +132,7 @@
 }
 .page-links a[aria-current] {
   color: white;
-  background: var(--action-gradient);
+  background: var(--action);
   border-color: transparent;
 }
 .chips button,
@@ -169,9 +169,9 @@
   max-width: min(90vw, 520px);
   padding: 14px 20px;
   color: white;
-  background: var(--ink);
+  background: #302e3a;
   border-radius: 16px;
-  box-shadow: 0 6px 24px #16255638;
+  box-shadow: 0 6px 24px #302e3a38;
 }
 .save-feedback span {
   overflow-wrap: anywhere;
@@ -230,7 +230,7 @@
   padding: 3px 8px;
 }
 .journal-entry:has([aria-expanded="true"]) {
-  box-shadow: 0 8px 24px #1625560e;
+  box-shadow: 0 8px 24px #302e3a0e;
 }
 .journal-card-select {
   display: flex;
@@ -303,7 +303,7 @@
 }
 .route-swap:not(:disabled) {
   color: white;
-  background: var(--action-gradient);
+  background: var(--action);
 }
 .translator-form, .translation-result {
   max-width: 920px;
@@ -321,7 +321,7 @@
   min-height: 44px;
 }
 .translation-result {
-  border-color: #b5c6f5;
+  border-color: var(--hover-line);
 }
 .translation-result p {
   font-size: 18px;
@@ -345,7 +345,7 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: var(--action-gradient);
+  background: var(--action);
   font-size: 17px;
   font-weight: 700;
   color: white;
@@ -373,7 +373,7 @@
   .place-card:hover,
   .feature-grid a:hover {
     transform: translateY(-3px);
-    box-shadow: 0 10px 24px #2937b515;
+    box-shadow: 0 10px 24px #57497615;
   }
   .place-card:hover img {
     transform: scale(1.055);
@@ -386,7 +386,7 @@
     background-color: var(--tint);
   }
   .primary:not(:disabled):hover {
-    box-shadow: 0 4px 14px #3952d834;
+    box-shadow: 0 4px 14px #685a8b34;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -456,7 +456,7 @@
     border-top: 1px solid var(--line);
     padding: 6px 3px calc(6px + env(safe-area-inset-bottom));
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    box-shadow: 0 -4px 18px #16255609;
+    box-shadow: 0 -4px 18px #302e3a09;
   }
   .mobile-tabs a {
     display: flex;
@@ -472,7 +472,7 @@
   }
   .mobile-tabs a[aria-current] {
     color: white;
-    background: var(--nav-gradient);
+    background: var(--action);
     font-weight: 700;
   }
   .directions-page .mobile-tabs {
@@ -487,6 +487,9 @@
   }
 }
 @media (max-width: 600px) {
+  .hero-controls {
+    margin-top: 54px;
+  }
   #content {
     padding-inline: 15px;
   }

@@ -19,7 +19,7 @@
   font-size: clamp(30px, 3.1vw, 48px);
 }
 .journal-heading p {
-  color: #eef8ff;
+  color: var(--highlight);
   line-height: 1.7;
 }
 .journal-heading .primary, .journal-heading .primary:hover {
@@ -29,7 +29,7 @@
   border: 0;
   width: fit-content;
   padding: 12px 18px;
-  box-shadow: 0 4px 18px #16255640;
+  box-shadow: 0 4px 18px #302e3a40;
 }
 .journal-landscape {
   position: absolute;
@@ -46,7 +46,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   border: 1px solid var(--line);
-  box-shadow: 0 12px 24px -10px #2937b522;
+  box-shadow: 0 12px 24px -10px #57497622;
   background: var(--surface);
   border-radius: 18px;
   padding: 20px 0;
@@ -73,12 +73,12 @@
   background: var(--tint);
 }
 .journal-stats div:nth-child(2) svg {
-  color: var(--aqua);
-  background: var(--aqua-tint);
+  color: var(--plum);
+  background: var(--plum-tint);
 }
 .journal-stats div:nth-child(3) svg {
-  color: #1466af;
-  background: #dfeeff;
+  color: var(--slate);
+  background: var(--slate-tint);
 }
 .journal-stats dd {
   margin: 0;
@@ -105,7 +105,7 @@
   grid-area: 1 / 2;
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: 0 6px 18px #16255606;
+  box-shadow: 0 6px 18px #302e3a06;
   padding: 20px;
   border-radius: 20px;
 }
@@ -165,7 +165,7 @@
   bottom: 2px;
 }
 .month-days button[aria-pressed="true"] {
-  background: var(--action-gradient);
+  background: var(--action);
   color: white;
 }
 .journal-calendar footer {
@@ -193,7 +193,7 @@
   box-sizing: content-box;
   border-radius: 26px;
   background: var(--surface);
-  box-shadow: 0 8px 24px #2937b513;
+  box-shadow: 0 8px 24px #57497613;
   transform: rotate(-8deg);
   margin-bottom: 6px;
 }
@@ -236,7 +236,7 @@
 .guest-options label + label { border-top: 1px solid var(--line); }
 .guest-options small { color: var(--muted); }
 .guest-options input[type=checkbox] { width: 18px; height: 18px; flex-shrink: 0; }
-.guest-import .guest-copy:enabled { background: var(--action-gradient); color: white; }
+.guest-import .guest-copy:enabled { background: var(--action); color: white; }
 .guest-import .trip-row { justify-content: space-between; margin-bottom: 0; }
 .journal-feed .journal-entry {
   border-radius: 18px;
@@ -280,7 +280,7 @@
     position: absolute;
     z-index: -1;
     inset: 0;
-    background: linear-gradient(95deg, #28239dd6, #154ec87d 51%, transparent 84%);
+    background: linear-gradient(95deg, #423653d6, #5948757d 51%, transparent 84%);
   }
 }
 @media (max-width: 1080px) {
@@ -291,7 +291,7 @@
     opacity: .8;
   }
   .journal-heading {
-    text-shadow: 0 1px 4px #13228680;
+    text-shadow: 0 1px 4px #28203f80;
   }
 }
 @media (min-width: 1060px) {
@@ -367,7 +367,7 @@
     opacity: 1;
   }
   .journal-heading::before {
-    background: linear-gradient(95deg, #28239dee, #1848bda1 55%, transparent);
+    background: linear-gradient(95deg, #423653ee, #594875a1 55%, transparent);
   }
   .journal-stats {
     margin: -36px 9px 18px;

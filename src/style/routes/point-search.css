@@ -3,8 +3,8 @@
   z-index: 3;
   color: var(--deep);
   background: var(--surface);
-  border: 1px solid #d9e3fb;
-  box-shadow: 0 5px 22px #10295c26;
+  border: 1px solid var(--line);
+  box-shadow: 0 5px 22px #302e3a26;
 }
 .route-map-panel .map-pick-hint {
   top: 14px;
@@ -163,8 +163,8 @@
   font-weight: 750;
 }
 .match-badge[data-kind="address"] {
-  background: #d9f5fa;
-  color: #005d74;
+  background: var(--plum-tint);
+  color: var(--plum);
 }
 .route-recent {
   margin-top: 5px;
@@ -204,12 +204,12 @@ body:has(.point-picker[open]) { overflow: hidden; }
   margin: auto;
   color: var(--ink);
   background: var(--surface);
-  box-shadow: 0 20px 80px #051a5445;
+  box-shadow: 0 20px 80px #241e3845;
 }
-.point-picker::backdrop { background: #0b194575; backdrop-filter: blur(4px); }
+.point-picker::backdrop { background: #241e3875; backdrop-filter: blur(4px); }
 .point-picker header {
   padding: 12px 20px;
-  background: linear-gradient(110deg, var(--tint), var(--aqua-tint));
+  background: linear-gradient(110deg, var(--tint), var(--plum-tint));
 }
 .point-picker header h2 { margin: 0; color: var(--deep); font-size: 18px; }
 .point-picker header button { width: 36px; }
@@ -227,7 +227,7 @@ body:has(.point-picker[open]) { overflow: hidden; }
   white-space: nowrap;
   padding: 10px 14px;
   border: 1px solid var(--line);
-  box-shadow: 0 3px 14px #12234f26;
+  box-shadow: 0 3px 14px #302e3a26;
   background: var(--surface);
   color: var(--accent);
   border-radius: 30px;

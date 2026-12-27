@@ -5,22 +5,26 @@
 .theme-switch b { margin-inline-start:auto; font-size: 11px; }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --surface: #192339;
-  --ink: #ecf2ff;
-  --muted: #b7c5dd;
-  --deep: #bbc7ff;
-  --accent: #99baff;
-  --aqua: #82deed;
-  --canvas: #0c1425;
-  --line: #354561;
-  --tint: #23304c;
-  --aqua-tint: #133746;
-  --soft-gradient: linear-gradient(135deg, #23304c, #133746);
+  --surface: #25232e;
+  --ink: #f3f0fa;
+  --muted: #c6bfd5;
+  --deep: #ded2f5;
+  --accent: #cbb9ee;
+  --plum: #e1bddb;
+  --canvas: #191720;
+  --line: #474253;
+  --hover-line: #9386af;
+  --slate: #c6c9ee;
+  --slate-tint: #333449;
+  --action: #736294;
+  --action-hover: #68578a;
+  --tint: #383247;
+  --plum-tint: #413141;
+  --soft-gradient: linear-gradient(130deg, var(--tint), var(--plum-tint));
 }
 :root[data-theme="dark"] .google-login-button { background: white; }
+:root[data-theme="dark"] ::placeholder { color: var(--muted); opacity: 1; }
 :root[data-theme="dark"] .arrival-status:not([data-status="open"]) { color: #ffc196; }
-:root[data-theme="dark"] .trip-row button[aria-pressed=true],
-:root[data-theme="dark"] .trip-row button:hover:enabled { background: #385abe; }
 .trip-tool {
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -42,7 +46,7 @@
   font: inherit; max-width: 100%; color: inherit; background: var(--surface);
 }
 .trip-row button:disabled { opacity: .45; }
-.trip-row button:hover:enabled, .trip-row button[aria-pressed=true] { background: var(--deep); color: white; }
+.trip-row button:hover:enabled, .trip-row button[aria-pressed=true] { background: var(--action); color: white; }
 :root {
   font:
     14px/1.55 "DM Sans",
@@ -51,20 +55,23 @@
     system-ui,
     sans-serif;
   --surface: #fff;
-  --ink: #162556;
-  --muted: #546587;
-  --accent: #3952d8;
-  --deep: #2937b5;
-  --aqua: #006b92;
-  --highlight: #b5f9ff;
-  --canvas: #f6f8ff;
-  --tint: #ebeeff;
-  --aqua-tint: #e2f8ff;
-  --line: #dbe1f1;
-  --action-gradient: linear-gradient(110deg, #4236ca, #096dc7);
-  --nav-gradient: linear-gradient(108deg, #3d37c9, #1078c1);
-  --banner-gradient: linear-gradient(105deg, #2d249e, #2157d1 54%, #00bfdb);
-  --soft-gradient: linear-gradient(135deg, #e1e4ff, #dbf9ff);
+  --ink: #302e3a;
+  --muted: #655f74;
+  --accent: #685a8b;
+  --deep: #574976;
+  --plum: #785e7e;
+  --highlight: #f1eaff;
+  --canvas: #f7f6f9;
+  --tint: #ede9f5;
+  --plum-tint: #f4ebf2;
+  --line: #e3dfec;
+  --hover-line: #aa9dc5;
+  --slate: #5d6085;
+  --slate-tint: #edeef5;
+  --action: var(--accent);
+  --action-hover: #51436f;
+  --banner-gradient: linear-gradient(110deg, #51486b, #685a8b, #a39abd);
+  --soft-gradient: linear-gradient(130deg, var(--tint), #f2eef4);
   color: var(--ink);
   background: var(--canvas);
   accent-color: var(--accent);
@@ -117,7 +124,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #5974df;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 svg {
@@ -194,7 +201,7 @@ h3 {
   margin-right: 5px;
 }
 .logo-dot {
-  color: #10bbd8;
+  color: #a39abd;
 }
 .tagline {
   margin: 9px 0 34px 16px;
@@ -235,7 +242,7 @@ h3 {
 .sidebar nav a[aria-current],
 .sidebar-foot > a[aria-current],
 .top-actions .pill[aria-current] {
-  background: var(--nav-gradient);
+  background: var(--action);
   color: white;
   font-weight: 700;
 }
@@ -248,7 +255,7 @@ h3 {
   margin-left: auto;
   width: 5px;
   height: 5px;
-  background: #90f7ff;
+  background: #e3d9ff;
   border-radius: 50%;
 }
 .sidebar hr {
@@ -344,7 +351,7 @@ h3 {
 }
 .primary {
   border-radius: 12px;
-  background: var(--action-gradient);
+  background: var(--action);
   border-color: transparent;
   color: white;
   padding: 12px 20px;
@@ -353,12 +360,12 @@ h3 {
 .pill:hover,
 .shortcuts a:hover,
 .place-card:hover {
-  border-color: #99aceb;
+  border-color: var(--hover-line);
 }
 .primary:not(:disabled):hover,
 .panel button[type="submit"]:not(:disabled):hover,
 .auth-content button[type="submit"]:not(:disabled):hover {
-  background: linear-gradient(110deg, #3129b5, #0755ac);
+  background: var(--action-hover);
 }
 .menu-toggle,
 .mobile-brand,
@@ -403,7 +410,7 @@ h3 {
   overflow: hidden;
   border-radius: 24px;
   color: white;
-  background: linear-gradient(122deg, #2d249e 0%, #2157d1 24%, #00bfdb 56%);
+  background: linear-gradient(112deg, #51486b, #685a8b 39%, #a39abd 68%);
 }
 .hero-photo,
 .hero-photo::after,
@@ -425,7 +432,7 @@ h3 {
 }
 .hero-photo::after {
   content: "";
-  background: linear-gradient(90deg, #2257ca 21%, #0c7adc88 45%, #07d2ff13 76%);
+  background: linear-gradient(90deg, #534872 21%, #56487388 45%, #685a8b0a 76%);
   mask-image: linear-gradient(90deg, transparent 18%, black 65%);
 }
 .hero-copy {
@@ -451,7 +458,7 @@ h3 {
 }
 .hero h1,
 .hero p {
-  text-shadow: 0 1px 8px #13228672;
+  text-shadow: 0 1px 8px #28203f55;
 }
 .hero p {
   font-size: clamp(14px, 1.12vw, 18px);
@@ -463,13 +470,13 @@ h3 {
   min-width: 0;
   padding: 8px 14px;
   border-radius: 24px;
-  background: #2937b564;
+  background: #463b6255;
   border: 1px solid #ffffff75;
   font-size: 13px;
   font-weight: 600;
 }
 .hero-link:hover {
-  background: #2937b5cc;
+  background: #463b62cc;
 }
 .type-badge {
   position: absolute;
@@ -506,16 +513,16 @@ h3 {
   margin: 14px 0 26px;
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: 0 6px 22px #1625560a;
+  box-shadow: 0 6px 22px #302e3a0a;
   border-radius: 18px;
 }
 .hero + .travel-search {
   margin: -42px 4% 30px;
-  box-shadow: 0 14px 32px -10px #2937b530;
+  box-shadow: 0 14px 32px -10px #57497630;
 }
 .travel-search:focus-within {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px #3952d81c, 0 12px 28px #16255614;
+  box-shadow: 0 0 0 3px #685a8b1c, 0 12px 28px #302e3a14;
 }
 .travel-search input:focus {
   outline: none;
@@ -531,7 +538,7 @@ h3 {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 18px 32px #16255626;
+  box-shadow: 0 18px 32px #302e3a26;
 }
 .suggestions li {
   display: flex;
@@ -629,12 +636,12 @@ h3 {
   color: var(--accent);
 }
 .shortcuts a:nth-child(2) i {
-  background: var(--aqua-tint);
-  color: var(--aqua);
+  background: var(--plum-tint);
+  color: var(--plum);
 }
 .shortcuts a:nth-child(3) i {
-  background: #dfeeff;
-  color: #1466af;
+  background: var(--slate-tint);
+  color: var(--slate);
 }
 .shortcuts strong,
 .shortcuts small {
@@ -698,7 +705,7 @@ h3 {
   border-radius: 20px;
 }
 .chips button[aria-pressed="true"] {
-  background: var(--action-gradient);
+  background: var(--action);
   color: white;
   border-color: transparent;
 }
@@ -736,13 +743,13 @@ h3 {
   display: grid;
   place-items: center;
   background: var(--tint);
-  color: #7894cf;
+  color: var(--accent);
   aspect-ratio: 1.52;
   overflow: hidden;
 }
 .place-photo.restaurants {
-  background: var(--aqua-tint);
-  color: #4e93b1;
+  background: var(--plum-tint);
+  color: var(--plum);
 }
 .place-photo img {
   width: 100%;
@@ -822,7 +829,7 @@ h3 {
   border-radius: 16px;
 }
 .feature-grid a + a {
-  background: var(--aqua-tint);
+  background: var(--plum-tint);
   color: var(--ink);
 }
 .feature-grid a > svg {
@@ -904,10 +911,10 @@ footer .logo-symbol {
   max-width: 100%;
 }
 .panel button:not(:disabled):hover {
-  border-color: #99aceb;
+  border-color: var(--hover-line);
 }
 .panel button[type="submit"] {
-  background: var(--action-gradient);
+  background: var(--action);
   color: white;
   border-color: transparent;
 }
@@ -975,7 +982,7 @@ footer .logo-symbol {
   min-width: 28px;
   height: 28px;
   padding: 0 5px;
-  background: var(--action-gradient);
+  background: var(--action);
   color: white;
   border: 2px solid white;
   border-radius: 50%;
@@ -1156,7 +1163,7 @@ footer .logo-symbol {
   padding: 12px;
 }
 .auth-content button[type="submit"] {
-  background: var(--action-gradient);
+  background: var(--action);
   color: white;
   width: 100%;
   margin: 8px 0;
@@ -1389,7 +1396,7 @@ footer .logo-symbol {
 }
 .route-mode-options label:has(:checked) {
   color: white;
-  background: var(--action-gradient);
+  background: var(--action);
   font-weight: 750;
 }
 .route-mode-options label:has(:focus-visible) {
@@ -1418,7 +1425,7 @@ footer .logo-symbol {
   background: var(--tint);
 }
 .route-criteria button.is-current {
-  background: var(--action-gradient);
+  background: var(--action);
   color: white;
 }
 .route-choice-list {
@@ -1552,7 +1559,7 @@ footer .logo-symbol {
     display: block;
     position: fixed;
     inset: 0;
-    background: #1625564d;
+    background: #302e3a4d;
     border: 0;
     border-radius: 0;
     z-index: 4;
@@ -1640,16 +1647,20 @@ footer .logo-symbol {
     border-radius: 18px;
   }
   .hero-copy {
-    padding: 26px 20px 80px;
+    padding: 26px min(5%, 20px) 80px;
   }
   .hero-photo img {
     width: 100%;
     object-position: 58% center;
-    mask-image: linear-gradient(114deg, transparent, #0006 40%, black 96%);
+    mask-image: none;
   }
   .hero-photo::after {
-    background: linear-gradient(125deg, #2e26a8f5, #185cd18a 58%, #05badd1c);
+    /* 문구 뒤에만 음영을 두고 사진과 재생 버튼 주변은 투명하게 둬요. */
+    background: linear-gradient(to bottom, #201a3299, #201a328f 40%, #201a323d 54%, transparent 65%);
     mask-image: none;
+  }
+  .hero :is(.kicker, h1, p) {
+    text-shadow: 0 1px 4px #171022ab;
   }
   .hero h1 {
     font-size: clamp(25px, 7.6vw, 34px);
@@ -1659,6 +1670,7 @@ footer .logo-symbol {
     max-width: 85%;
   }
   .hero-link {
+    background: #332942bf;
     padding: 8px 10px;
     font-size: 12px;
   }

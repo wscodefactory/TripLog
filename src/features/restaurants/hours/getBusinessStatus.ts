@@ -58,7 +58,8 @@ export function getBusinessInfo(hours: BusinessHours | null, now = new Date()) {
 
     const previousDay = hoursOnDate(hours, new Date(date.getTime() - 86_400_000));
     const activeToday = activeStatus(day, current);
-    const activeYesterday = activeStatus(previousDay, current + 1440);
+    // A full-date closure also overrides the previous evening's overnight service.
+    const activeYesterday = day?.temporary ? null : activeStatus(previousDay, current + 1440);
     const overnightUntil = !activeToday && activeYesterday && previousDay && !previousDay.closed
         ? previousDay.close : null;
 
@@ -71,7 +72,8 @@ export function getBusinessInfo(hours: BusinessHours | null, now = new Date()) {
         return current < minutes(day.open) ? "beforeOpen" : "closed";
     }
 
-    return { today, day, status: status(), overnightUntil } as const;
+    const dateKey = parts.year + "-" + parts.month + "-" + parts.day;
+    return { today, dateKey, day, status: status(), overnightUntil } as const;
 }
 
 export function getBusinessStatus(hours: BusinessHours | null, now = new Date()) {

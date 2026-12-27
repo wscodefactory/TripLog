@@ -207,6 +207,14 @@ export default function RestaurantHoursFields({ hours, disabled }: Props) {
                 />
             ))}
             <ClosureRuleFields rules={hours?.closures} />
+            <label className="full-field">
+                임시휴무일 (선택, 쉼표로 구분)
+                <input
+                    name="hours_closed_dates"
+                    placeholder="YYYY-MM-DD, YYYY-MM-DD"
+                    defaultValue={hours?.closed_dates?.join(", ")}
+                />
+            </label>
         </fieldset>
     );
 }

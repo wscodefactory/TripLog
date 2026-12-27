@@ -31,7 +31,10 @@ export type ClosureRule = {
     | { type: "market"; open_days: number[] }
 );
 
-export type BusinessHours = Partial<Record<Weekday, DayHours>> & { closures?: ClosureRule[] };
+export type BusinessHours = Partial<Record<Weekday, DayHours>> & {
+    closures?: ClosureRule[];
+    closed_dates?: string[];
+};
 
 export function is24HourDay(day?: DayHours) {
     return day?.closed === false && day.open === "00:00" && day.close === "24:00";

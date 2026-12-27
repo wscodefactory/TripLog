@@ -16,6 +16,10 @@ function validList(values, valid) {
         && new Set(values).size === values.length;
 }
 
+export function validDateList(dates) {
+    return validList(dates, validDate);
+}
+
 export function validateClosureRules(rules) {
     if (!Array.isArray(rules) || !rules.length) return "정기휴무 규칙을 입력해 주세요.";
     for (const rule of rules) {
@@ -24,7 +28,7 @@ export function validateClosureRules(rules) {
         }
         const allowed = ["type", "weekday", "except_dates", ...fields[rule.type]];
         if (Object.keys(rule).some(key => !allowed.includes(key))) return "휴무 규칙 항목을 확인해 주세요.";
-        if (rule.except_dates !== undefined && !validList(rule.except_dates, validDate)) {
+        if (rule.except_dates !== undefined && !validDateList(rule.except_dates)) {
             return "휴무 제외일은 중복 없이 YYYY-MM-DD 형식으로 입력해 주세요.";
         }
         if (rule.type === "monthly") {

@@ -14,6 +14,15 @@ type RestaurantFormProps = {
 function readFormHours(formData: FormData, previous: BusinessHours | null) {
     const hours: BusinessHours = { ...previous };
     let changed = false;
+    const closedDates = formData.get("hours_closed_dates");
+    if (typeof closedDates === "string") {
+        const dates = closedDates.split(",").map(value => value.trim()).filter(Boolean).sort();
+        if (JSON.stringify(dates) !== JSON.stringify(previous?.closed_dates ?? [])) {
+            if (dates.length) hours.closed_dates = dates;
+            else delete hours.closed_dates;
+            changed = true;
+        }
+    }
     const closures = formData.get("hours_closures");
     if (typeof closures === "string") {
         const rules = (JSON.parse(closures) as ClosureRule[]).map((rule, index) =>

@@ -52,7 +52,10 @@ function isClosure(rule: ClosureRule, date: Date): boolean | undefined {
     }
 }
 
-export function hoursOnDate(hours: BusinessHours | null, date: Date): DayHours | undefined {
+type ResolvedHours = DayHours & { temporary?: true };
+
+export function hoursOnDate(hours: BusinessHours | null, date: Date): ResolvedHours | undefined {
+    if (hours?.closed_dates?.includes(iso(date))) return { closed: true, temporary: true };
     const base = hours?.[week[date.getUTCDay()]];
     let uncertain = false;
     for (const rule of hours?.closures ?? []) {

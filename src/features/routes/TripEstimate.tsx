@@ -40,7 +40,7 @@ export default function TripEstimate({ end, mode, seconds, meters, inProgress, c
         </strong>
         <span>{t(inProgress ? "arrivalLive" : "arrivalNow", { time: dayChange ? "+" + dayChange + "d " + time : time })}</span>
         {info && <span className="arrival-status" data-status={info.status}>
-            {t("arrivalBusiness")} · {t(`business_${info.status}`)}
+            {t("arrivalBusiness")} · {info.day?.temporary ? t("businessTemporaryClosure") : t(`business_${info.status}`)}
             {info.day && !info.day.closed && !info.overnightUntil && info.day.last_order &&
                 (info.status === "open" || info.status === "orderClosed") &&
                 ` · ${t("businessLastOrder")} ${info.day.last_order}`}

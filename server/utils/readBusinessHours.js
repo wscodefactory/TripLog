@@ -1,4 +1,4 @@
-import { validateClosureRules } from "./validateClosureRules.js";
+import { validateClosureRules, validDateList } from "./validateClosureRules.js";
 
 const weekdays = new Set(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
 
@@ -106,6 +106,12 @@ export function readBusinessHours(body) {
     }
 
     for (const day of days) {
+        if (day === "closed_dates") {
+            if (!validDateList(hours.closed_dates)) {
+                return { error: "임시휴무일은 중복 없이 YYYY-MM-DD 형식으로 입력해 주세요." };
+            }
+            continue;
+        }
         if (day === "closures") {
             const error = validateClosureRules(hours.closures);
             if (error) return { error };

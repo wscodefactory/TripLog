@@ -1,6 +1,7 @@
 import { shareHash, readShared } from "../src/features/explore/sharePlan.ts";
 import { lengthMeters, shorterRoute } from "../src/features/explore/optimize.ts";
 import { tripEntry } from "../src/features/explore/tripJournal.ts";
+import { offlinePage } from "../src/features/explore/offline.ts";
 import { clock, schedule } from "../src/features/explore/schedule.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -48,6 +49,14 @@ test("기록 초안은 방문 순서와 좌표를 보존하고 미방문 장소�
     assert.equal(entry.walk_points[0].lng,129);
     assert.equal(tripEntry(plan,pts.slice(1),"",""),null);
     assert.equal(tripEntry({},pts,"",""),null);
+});
+
+test("오프라인 파일에는 외부 리소스나 실행되는 사용자 HTML이 없어요",()=>{
+    const file=offlinePage("ko","여행 <script>","2027-01-01","저장본",[{name:"<img src=x>",time:"09:00",notes:["A & B"]}]);
+    assert.doesNotMatch(file,/<(script|img)|https?:/);
+    assert.match(file,/09:00/);
+    assert.match(file,/A &amp; B/);
+    assert.match(file,/default-src 'none'/);
 });
 
 test("일정에 체류, 구간 이동시간과 날짜 변경을 반영해요", () => {

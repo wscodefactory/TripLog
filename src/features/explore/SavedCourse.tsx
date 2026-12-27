@@ -1,3 +1,4 @@
+import { OfflineTrip } from "./OfflineTrip";
 import { CreateTripEntry } from "./CreateTripEntry";
 import { RouteSuggestion } from "./RouteSuggestion";
 import { ShareTrip } from "./SharedTrip";
@@ -108,6 +109,7 @@ export default function SavedCourse({ owner, places, catalog }: { owner: string;
         {!locations.busy && done.size>0 && <CreateTripEntry owner={owner} plan={plan} points={points}/>}
         {!locations.busy && points.length===keys.length && points.length>=3 &&
             <RouteSuggestion key={JSON.stringify([plan.id,keys,plan.visited,language])} points={points} plan={plan} change={change}/>}
+        {!locations.busy && keys.length>0 && <OfflineTrip plan={plan} points={points} places={candidates}/>}
         {!!keys.length && <ShareTrip plan={plan} />}
         {!locations.busy && points.length === keys.length && <Timetable plan={plan} points={points} change={change} />}
         {points.length > 0 && <JournalRouteMap key={order.join(",")} stops={points.map(p => ({lat: p.latitude, lng: p.longitude, name: p.name}))} />}

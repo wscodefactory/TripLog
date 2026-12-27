@@ -11,6 +11,9 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        offlineAsOf: "{date} 저장본 · 예상 일정과 기본 영업시간이에요. 임시 휴무 등은 방문 전 확인해 주세요.",
+        downloadTrip: "오프라인 일정 저장",
+        offlineHint: "다운로드한 HTML 파일을 열면 인터넷 없이 볼 수 있어요. 일정 변경 후 다시 저장해 주세요.",
         toJournal: "방문한 장소로 여행 기록 작성",
         suggestOrder: "방문 순서 추천",
         orderHint: "첫 장소와 방문한 구간을 유지해요. 직선거리 기준이며 실제 도로와 소요 시간은 다를 수 있어요.",
@@ -274,6 +277,9 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        offlineAsOf: "Saved {date} · Estimated times and regular hours. Check for special closures.",
+        downloadTrip: "Download offline itinerary",
+        offlineHint: "Open the downloaded HTML offline. Download again after changes.",
         toJournal: "Write a journal from visited stops",
         suggestOrder: "Suggest a shorter route",
         orderHint: "Keeps your first stop and visited stretch. Uses straight-line distances, not road travel times.",
@@ -537,6 +543,9 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        offlineAsOf: "{date} 保存 · 予定と通常の営業時間です。臨時休業などはご確認ください。",
+        downloadTrip: "オフライン日程を保存",
+        offlineHint: "保存したHTMLはオフラインで開けます。変更後は再保存してください。",
         toJournal: "訪問済みの場所から記録を作成",
         suggestOrder: "訪問順の提案",
         orderHint: "出発地と訪問済みの区間は固定します。直線距離のため実際の移動とは異なります。",

@@ -67,7 +67,7 @@ export default function Journal({ owner, initialDraft, token, incomingTrack, onT
     const [changedStops, setChangedStops] = useState<VisitStop[] | null>(null);
     const drafts = useDrafts(owner, rows => {
         const draft = rows.find(d=>d.id===initialDraft && d.body.id==="new");
-        if (draft && !writing) openEditor("new",draft.body.date,draft);
+        if (draft && editor === null) openEditor("new",draft.body.date,draft);
     });
     const [draftId,setDraftId] = useState("");
     const [restored,setRestored] = useState<Entry | null>(null);

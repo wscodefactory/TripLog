@@ -1,3 +1,4 @@
+import { plansFor, updatePlans, type Plan, type PlanAction } from "./itineraries.ts";
 import type { PlaceCategory } from "../../components/place/PlaceCategorySelector";
 import { readPreference, type LanguagePreference } from "../../i18n/languagePreference.ts";
 import type { RoutePoint } from "../routes/RoutePointSearch";
@@ -29,6 +30,7 @@ function readLanguage(): LanguagePreference | null {
 }
 
 export type Lists = {
+    itineraries: Plan[] | null;
     admin_place_category: PlaceCategory | null;
     language_preference: LanguagePreference | null;
     theme: Theme | null;
@@ -39,6 +41,7 @@ export type Lists = {
 };
 export type HistoryRow = Lists & { revision: string };
 export type Change =
+    | { type: "plan"; id: string; action: PlanAction }
     | { type: "setAdminCategory"; category: PlaceCategory }
     | { type: "setLanguage"; preference: LanguagePreference }
     | { type: "setTheme"; theme: Theme }
@@ -105,6 +108,11 @@ export function changeHistory(lists: Lists, change: Change): Lists {
     const terms = lists.search_terms ?? [];
     const course = lists.course_keys ?? [];
     switch (change.type) {
+        case "plan": {
+            const items = updatePlans(plansFor(lists.itineraries, lists.course_keys), change.id, change.action);
+            // 기본 코스는 이전 버전에서도 읽을 수 있도록 기존 열에 유지해요.
+            return { ...lists, course_keys: items[0].keys, itineraries: [{ ...items[0], keys: [] }, ...items.slice(1)] };
+        }
         case "setAdminCategory":
             return { ...lists, admin_place_category: change.category };
         case "setLanguage":
@@ -152,6 +160,7 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null,
     const recentKey = "triplog:recent:" + owner;
     const courseKey = "triplog:course:" + owner;
     const local = {
+        itineraries: null,
         admin_place_category: remote && isAdmin ? readLegacyCategory() : null,
         theme: readTheme(),
         language_preference: readLanguage(),
@@ -159,7 +168,7 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null,
         recent_places: readKeys(recentKey, 8),
         course_keys: remote ? readKeys(courseKey, 2000) : [],
     };
-    let base: Lists = remote ? { admin_place_category: null, language_preference: null, theme: null, route_points: null, search_terms: null, course_keys: null, recent_places: null } : local;
+    let base: Lists = remote ? { itineraries: null, admin_place_category: null, language_preference: null, theme: null, route_points: null, search_terms: null, course_keys: null, recent_places: null } : local;
     let revision: string | undefined;
     const changes: Change[] = [];
     let notify: ((state: Snapshot) => void) | undefined;
@@ -183,6 +192,7 @@ export function createSearchHistory(owner: string, remote: HistoryRemote | null,
                     const row = await remote.read();
                     revision = row?.revision;
                     base = {
+                        itineraries: row?.itineraries ?? null,
                         admin_place_category: row?.admin_place_category ?? null,
                         theme: row?.theme ?? null,
                         language_preference: row?.language_preference ?? null,

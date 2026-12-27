@@ -6,7 +6,7 @@ import { changeHistory, createSearchHistory } from "../src/features/history/sear
 const hall = { name: "서울시청", latitude: 37.5665, longitude: 126.978 };
 const term = value => ({ type: "rememberTerm", term: value });
 const point = value => ({ type: "rememberPoint", point: value });
-const empty = { admin_place_category: null, language_preference: null, theme: null, route_points: null, search_terms: null, course_keys: null, recent_places: null };
+const empty = { itineraries: null, admin_place_category: null, language_preference: null, theme: null, route_points: null, search_terms: null, course_keys: null, recent_places: null };
 
 function storage() {
     const values = new Map();

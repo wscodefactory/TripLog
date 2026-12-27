@@ -17,7 +17,6 @@ import Folders from "./Folders";
 import { GuestImportNotice } from "../journal/GuestImport";
 import RecentPlaces from "./RecentPlaces";
 import { getBusinessStatus } from "../restaurants/hours/getBusinessStatus";
-import { useSearchHistory } from "../history/useSearchHistory";
 import { HistoryNotice } from "../history/SearchHistoryProvider";
 import SavedCourse from "./SavedCourse";
 import PlaceDetail from "./PlaceDetail";
@@ -77,7 +76,6 @@ function homePreview(places: CatalogPlace[]) {
 export default function Discovery({ userId, page, params, detailKey, token }: DiscoveryProps) {
     const { language, t } = useLanguage();
     const isHomePage = page === "home";
-    const { course_keys } = useSearchHistory();
     const isSavedPage = page === "saved";
     const isCatalog = page === "places";
     const catalogTab = catalogTabs.find(tab => tab.kind === params.get("kind")) ?? catalogTabs[0];
@@ -452,7 +450,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
                             rows.map(r => r.restaurant_id === place.id ? {...r,folder:value} : r));
                     }} />}
             {isSavedPage && <HistoryNotice />}
-            {isSavedPage && !kind && userId && ready && favoritesLoaded && (places.length > 0 || !!course_keys?.length) &&
+            {isSavedPage && !kind && userId && ready && favoritesLoaded &&
                 <SavedCourse key={userId} places={places} catalog={groups.flatMap(group => group.places)} />}
             <section className="catalog">
                 {isHomePage ? (

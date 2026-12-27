@@ -11,6 +11,9 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        visitedStops: "방문 완료",
+        nextDirections: "다음 목적지 길찾기",
+        tripComplete: "모두 방문했어요!",
         draftSaved: "임시저장 완료",
         draftFailed: "임시저장 상태를 확인하지 못했어요. 기록을 직접 저장해 주세요.",
         draftLabel: "임시저장",
@@ -252,6 +255,9 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        visitedStops: "Visited",
+        nextDirections: "Directions to next stop",
+        tripComplete: "All stops visited!",
         draftSaved: "Draft saved",
         draftFailed: "Draft sync failed. Save your entry manually.",
         draftLabel: "Draft",
@@ -493,6 +499,9 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        visitedStops: "訪問済み",
+        nextDirections: "次の目的地へ",
+        tripComplete: "全スポット訪問済み！",
         draftSaved: "下書き保存済み",
         draftFailed: "下書きを同期できません。記録を保存してください。",
         draftLabel: "下書き",

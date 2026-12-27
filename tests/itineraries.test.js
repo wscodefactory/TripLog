@@ -4,6 +4,16 @@ import assert from "node:assert/strict";
 import { plansFor, updatePlans } from "../src/features/history/itineraries.ts";
 import { changeHistory } from "../src/features/history/searchHistory.ts";
 
+test("방문 체크의 중복 및 삭제한 장소 재방문 처리를 검증해요",()=>{
+    const key="attractions/3";
+    const p=plansFor(null,[key]);
+    const visit={type:"visit",key,done:true};
+    const once=updatePlans(p,"main",visit);
+    assert.deepEqual(updatePlans(once,"main",visit)[0].visited,[key]);
+    assert.deepEqual(updatePlans(once,"main",{...visit,done:false})[0].visited,[]);
+    assert.deepEqual(updatePlans(once,"main",{type:"removeStop",key})[0].visited,[]);
+});
+
 test("일정에 체류, 구간 이동시간과 날짜 변경을 반영해요", () => {
     const a = {key:"a",latitude:37,longitude:127};
     const b = {...a,key:"b",latitude:37.01};

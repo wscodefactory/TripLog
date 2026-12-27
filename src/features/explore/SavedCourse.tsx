@@ -28,6 +28,9 @@ export default function SavedCourse({ places, catalog }: { places: Place[]; cata
         key: placeKey(p), name: catalogText(p, language).name, latitude: p.latitude, longitude: p.longitude, businessHours: p.business_hours,
     }]);
     const points = keys.flatMap(key => available.filter(p => p.key === key));
+    const done = new Set(plan.visited);
+    const nextStop = points.find(p => !done.has(p.key));
+    const previous = points.find(p => p.key === plan.visited?.at(-1));
     const order = points.map(p => p.key);
 
     function move(index: number, to: number) {
@@ -75,6 +78,14 @@ export default function SavedCourse({ places, catalog }: { places: Place[]; cata
             {available.filter(p => saved.has(p.key) && !keys.includes(p.key)).map(p =>
                 <option key={p.key} value={p.key}>{p.name}</option>)}
         </select>
+        {!locations.busy && keys.length > 0 && <div className="trip-row">
+            <strong>{t("visitedStops")} · {done.size}/{keys.length}</strong>
+            <progress value={done.size} max={keys.length} aria-label={t("visitedStops")} />
+            {nextStop && choose && <button onClick={()=>choose(nextStop, previous)}>
+                {t("nextDirections")} · {nextStop.name}
+            </button>}
+            {done.size === keys.length && <span>{t("tripComplete")}</span>}
+        </div>}
         {!locations.busy && keys.filter(key => !order.includes(key)).map(key => {
             const place = candidates.find(p => placeKey(p) === key);
             return <div className="trip-row" key={key}>
@@ -84,6 +95,8 @@ export default function SavedCourse({ places, catalog }: { places: Place[]; cata
         })}
         {!locations.busy && points.map((p, i) => <div className="trip-row" key={p.key}>
             <strong>{i + 1}. {p.name}</strong>
+            <label><input type="checkbox" checked={done.has(p.key)} aria-label={p.name+" "+t("visitedStops")}
+                onChange={e=>change({type:"visit",key:p.key,done:e.target.checked})}/> {t("visitedStops")}</label>
             <button disabled={!i} aria-label={t("journalMoveEarlier")} onClick={() => move(i, i - 1)}>↑</button>
             <button disabled={i === points.length - 1} aria-label={t("journalMoveLater")} onClick={() => move(i, i + 1)}>↓</button>
             <button aria-label={t("removeCondition", {value: p.name})} onClick={() => change({type:"removeStop", key:p.key})}>×</button>

@@ -267,7 +267,10 @@ export default function PlaceDetail({
                                     <>
                                         <h2>{t("locationTab")}</h2>
                                         <p>{place.address}</p>
-                                        <PlaceMap place={{ ...place, address: sourceAddress }} />
+                                        <PlaceMap
+                                            key={JSON.stringify([place.kind, place.id, sourceAddress, place.latitude, place.longitude])}
+                                            place={{ ...place, address: sourceAddress }}
+                                        />
                                     </>
                                 )}
                                 {tab === "reviews" && (

@@ -4,6 +4,7 @@ import {auth} from "../auth/useAdminSession";
 const targets:Record<string,string>={attractions:"관광지",restaurants:"맛집",restaurant_menus:"메뉴",place_reports:"오류 신고"};
 const verbs:Record<string,string>={INSERT:"등록",UPDATE:"수정",DELETE:"삭제",RESOLVE:"신고 처리",ARCHIVE:"휴지통 이동",RESTORE:"복구"};
 const fields:Record<string,string>={name:"이름",address:"주소",phone:"전화번호",description:"소개",category:"종류",
+    latitude:"위도",longitude:"경도",
     food_category:"음식 종류",region:"지역",opening_hours:"운영시간",closed_days:"휴무일",business_hours:"영업시간",
     image_url:"대표 사진",image_urls:"사진",price:"가격",resolved:"처리 여부",deleted_at:"삭제 일시",restaurant_id:"맛집 ID"};
 type EventRow={id:number;happened_at:string;actor:string|null;resource:string;item:string;label:string;

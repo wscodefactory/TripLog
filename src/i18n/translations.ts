@@ -11,6 +11,9 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        yourPicks: "취향 맞춤 추천",
+        picksHint: "즐겨찾기, 코스에서 방문한 곳, 최근 본 장소를 바탕으로 골랐어요.",
+        pickReason: "{tags}에 관심이 있다면",
         offlineAsOf: "{date} 저장본 · 예상 일정과 기본 영업시간이에요. 임시 휴무 등은 방문 전 확인해 주세요.",
         downloadTrip: "오프라인 일정 저장",
         offlineHint: "다운로드한 HTML 파일을 열면 인터넷 없이 볼 수 있어요. 일정 변경 후 다시 저장해 주세요.",
@@ -277,6 +280,9 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        yourPicks: "Picked for you",
+        picksHint: "Based on favorites, visited stops and recently viewed places.",
+        pickReason: "Matches your interest in {tags}",
         offlineAsOf: "Saved {date} · Estimated times and regular hours. Check for special closures.",
         downloadTrip: "Download offline itinerary",
         offlineHint: "Open the downloaded HTML offline. Download again after changes.",
@@ -543,6 +549,9 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        yourPicks: "あなたへのおすすめ",
+        picksHint: "お気に入り、訪問済みの場所、最近見た場所をもとに選びました。",
+        pickReason: "{tags} に興味がある方へ",
         offlineAsOf: "{date} 保存 · 予定と通常の営業時間です。臨時休業などはご確認ください。",
         downloadTrip: "オフライン日程を保存",
         offlineHint: "保存したHTMLはオフラインで開けます。変更後は再保存してください。",

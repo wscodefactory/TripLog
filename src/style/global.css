@@ -29,6 +29,11 @@
   background: var(--tint);
   overflow-wrap: anywhere;
 }
+.trip-picks h2 { font-size: 1.2rem; margin: 0; }
+.trip-picks p { font-size: .9rem; color: var(--muted); }
+.trip-picks .place-grid > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.trip-picks .place-grid > div > small { color: var(--deep); font-weight: 700; }
+.trip-picks .place-card { flex: 1; }
 .trip-tool summary { cursor: pointer; color: var(--deep); font-weight: 700; }
 .trip-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block: 10px; }
 .trip-row > strong { flex: 1 1 140px; }

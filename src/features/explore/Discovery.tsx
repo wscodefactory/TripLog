@@ -18,6 +18,7 @@ import { GuestImportNotice } from "../journal/GuestImport";
 import RecentPlaces from "./RecentPlaces";
 import { getBusinessStatus } from "../restaurants/hours/getBusinessStatus";
 import { HistoryNotice } from "../history/SearchHistoryProvider";
+import { Recommendations } from "./Recommendations";
 import { SharedTrip } from "./SharedTrip";
 import SavedCourse from "./SavedCourse";
 import PlaceDetail from "./PlaceDetail";
@@ -423,6 +424,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
                     {userId && <GuestImportNotice key={userId} userId={userId} />}
                     <HomeHero places={places} />
                     <RecentPlaces userId={userId} key={userId ?? "guest"} places={places.map(display)} />
+                    {userId && ready && favoritesLoaded && <Recommendations key={userId} places={places} saved={saved} favorite={favorite}/>}
                 </>
             ) : (
                 <>

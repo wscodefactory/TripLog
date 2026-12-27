@@ -14,7 +14,7 @@ type AttractionFavorite = {
     created_at: string;
 };
 
-export default function AttractionPage() {
+export default function AttractionPage({initialId}:{initialId?:number}) {
     const [attractions, setAttractions] = useState<Attraction[] | null>(null);
     const [error, setError] = useState("");
     const { token } = useAdminSession();
@@ -62,6 +62,7 @@ export default function AttractionPage() {
                     // onCreated={(savedAttraction) => {
                     //     setAttractions((current) => [...(current ?? []), savedAttraction]);
                     // }}
+                    initialId={initialId}
                     attractions={attractions}
                     onDeleted={(deletedId) => {
                         setAttractions((current) =>

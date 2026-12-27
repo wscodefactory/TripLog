@@ -33,9 +33,9 @@ type RestaurantFavorite = {
     created_at: string;
 };
 
-export default function RestaurantList() {
+export default function RestaurantList({initialId}:{initialId?:number}) {
     const [restaurants, setRestaurants] = useState<Restaurant[] | null>(null);
-    const [selectedId, setSelectedId] = useState<number | null>(null);
+    const [selectedId, setSelectedId] = useState<number | null>(initialId ?? null);
     const [expandedIds, setExpandedIds] = useState<number[]>([]);
     const [menuRevision, setMenuRevision] = useState(0);
     const [keyword, setKeyword] = useState("");

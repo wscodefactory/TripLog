@@ -1,3 +1,4 @@
+import {missingInfo} from "../src/features/admin/quality.ts";
 import {requireAdmin} from "../server/controllers/adminController.js";
 import {test} from "node:test";
 import assert from "node:assert/strict";
@@ -13,6 +14,15 @@ test("관리자 통계는 검증된 관리자만 조회하고 응답을 캐시�
         await gate({get:()=>token && "Bearer "+token},res,()=>{status=200;});
         assert.equal(status,expected);
     }
+});
+
+test("누락 점검은 추가 사진과 실제 영업일, 휴무 규칙만 등록된 경우를 구분해요",()=>{
+    const list=missingInfo({
+        attractions:[{id:1,image_url:"/favicon.svg",opening_hours:"09:00~16:00"},{id:2,image_urls:["a"],opening_hours:"상시"}],
+        restaurants:[{id:3,image_url:"a",business_hours:{closures:[],mon:{closed:true}}},
+            {id:4,business_hours:{tue:{closed:false,open:"00:00",close:"24:00"}}}],
+    });
+    assert.deepEqual(list.map(r=>[r.id,r.photo,r.hours]),[[1,true,false],[3,false,true],[4,true,false]]);
 });
 
 test("일괄 등록의 따옴표, 줄바꿈과 기존 값 보존",()=>{

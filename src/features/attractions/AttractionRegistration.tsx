@@ -16,6 +16,7 @@ import AttractionDeleteButton from "./AttractionDeleteButton";
 // );
 
 type Props = {
+    initialId?:number;
     attractions: Attraction[];
     // onCreated: (attraction: Attraction) => void;
     onSaved: (attraction: Attraction) => void;
@@ -23,14 +24,14 @@ type Props = {
 };
 
 // export default function AttractionRegistration({ onCreated }: Props) {
-export default function AttractionRegistration({ attractions, onSaved, onDeleted }: Props) {
+export default function AttractionRegistration({ initialId, attractions, onSaved, onDeleted }: Props) {
     // const [token, setToken] = useState("");
     // const [session, setSession] = useState<Session | null>(null);
     // const token = session?.access_token ?? "";
     // const isAdmin = session !== null && session.user.id === import.meta.env.VITE_ADMIN_USER_ID;
     const { token, isAdmin } = useAdminSession();
     // const [message, setMessage] = useState("");
-    const [selectedId, setSelectedId] = useState("");
+    const [selectedId, setSelectedId] = useState(String(initialId ?? ""));
 
     const selectedAttraction =
         attractions.find(attraction => String(attraction.id) === selectedId) ?? null;

@@ -1,3 +1,4 @@
+import { CreateTripEntry } from "./CreateTripEntry";
 import { RouteSuggestion } from "./RouteSuggestion";
 import { ShareTrip } from "./SharedTrip";
 import { Timetable } from "./Timetable";
@@ -11,7 +12,7 @@ import { catalogText } from "../../i18n/catalogText";
 import JournalRouteMap from "../journal/JournalRouteMap";
 import { placeKey, type Place } from "./catalog";
 
-export default function SavedCourse({ places, catalog }: { places: Place[]; catalog: Place[] }) {
+export default function SavedCourse({ owner, places, catalog }: { owner: string; places: Place[]; catalog: Place[] }) {
     const { t, language } = useLanguage();
     const [open, setOpen] = useState(false);
     const {course_keys, itineraries, dispatch, status} = useSearchHistory();
@@ -27,7 +28,7 @@ export default function SavedCourse({ places, catalog }: { places: Place[]; cata
     const locations = useLocations(candidates, open);
     const choose = useContext(RouteDestinationContext);
     const available = candidates.map(locations.locate).flatMap(p => p.latitude == null || p.longitude == null ? [] : [{
-        key: placeKey(p), name: catalogText(p, language).name, latitude: p.latitude, longitude: p.longitude, businessHours: p.business_hours,
+        key: placeKey(p), name: catalogText(p, language).name, address: p.address ?? undefined, latitude: p.latitude, longitude: p.longitude, businessHours: p.business_hours,
     }]);
     const points = keys.flatMap(key => available.filter(p => p.key === key));
     const done = new Set(plan.visited);
@@ -104,6 +105,7 @@ export default function SavedCourse({ places, catalog }: { places: Place[]; cata
             <button aria-label={t("removeCondition", {value: p.name})} onClick={() => change({type:"removeStop", key:p.key})}>×</button>
             {i > 0 && choose && <button onClick={() => choose(p, points[i - 1])}>{i} → {i + 1} · {t("directions")}</button>}
         </div>)}
+        {!locations.busy && done.size>0 && <CreateTripEntry owner={owner} plan={plan} points={points}/>}
         {!locations.busy && points.length===keys.length && points.length>=3 &&
             <RouteSuggestion key={JSON.stringify([plan.id,keys,plan.visited,language])} points={points} plan={plan} change={change}/>}
         {!!keys.length && <ShareTrip plan={plan} />}

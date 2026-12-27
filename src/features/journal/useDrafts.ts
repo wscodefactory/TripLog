@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { auth } from "../auth/useAdminSession";
 import { mergeDrafts, type Draft } from "./draft";
 
-export function useDrafts(owner: string | null) {
+export function useDrafts(owner: string | null, onLoad: (rows: Draft[]) => void) {
+    const loaded = useEffectEvent(onLoad);
     const prefix = "triplog.draft." + (owner ?? "guest") + ".";
     const [items, setItems] = useState<Draft[]>([]);
     const [status, setStatus] = useState<"saving" | "draftSaved" | "draftFailed" | null>(null);
@@ -25,7 +26,11 @@ export function useDrafts(owner: string | null) {
                 .order("changed_at",{ascending:false}).limit(20);
             if (!active) return;
             if (error) setStatus("draftFailed");
-            else setItems(prev => mergeDrafts(data as Draft[],prev));
+            else {
+                const rows = mergeDrafts(data as Draft[],local);
+                setItems(prev => mergeDrafts(rows,prev));
+                loaded(rows);
+            }
         }
         void load();
         return () => {active=false;};

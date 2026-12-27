@@ -45,6 +45,7 @@ function formatJournalDate(value: string, language: string) {
 
 type JournalProps = {
     owner: string | null;
+    initialDraft?: string | null;
     showImport?: boolean;
     token: string;
     incomingTrack?: WalkTrackPoint[];
@@ -52,7 +53,7 @@ type JournalProps = {
 };
 
 // export default function Journal({ token }: { token: string }) {
-export default function Journal({ owner, token, incomingTrack, onTrackSaved, showImport }: JournalProps) {
+export default function Journal({ owner, initialDraft, token, incomingTrack, onTrackSaved, showImport }: JournalProps) {
     const { language, t } = useLanguage();
     const walkLabel = (points: WalkTrackPoint[]) =>
         t("trackedWalk", { distance: formatWalkingDistance(trackDistance(points)) });
@@ -64,7 +65,10 @@ export default function Journal({ owner, token, incomingTrack, onTrackSaved, sho
     const [photoBusy, setPhotoBusy] = useState(false);
     const [photos, setPhotos] = useState<string[]>();
     const [changedStops, setChangedStops] = useState<VisitStop[] | null>(null);
-    const drafts = useDrafts(owner);
+    const drafts = useDrafts(owner, rows => {
+        const draft = rows.find(d=>d.id===initialDraft && d.body.id==="new");
+        if (draft && !writing) openEditor("new",draft.body.date,draft);
+    });
     const [draftId,setDraftId] = useState("");
     const [restored,setRestored] = useState<Entry | null>(null);
     const formRef = useRef<HTMLFormElement>(null);

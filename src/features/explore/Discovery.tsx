@@ -457,7 +457,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
             {shared}
             {isSavedPage && <HistoryNotice />}
             {isSavedPage && !kind && userId && ready && favoritesLoaded &&
-                <SavedCourse key={userId} places={places} catalog={groups.flatMap(group => group.places)} />}
+                <SavedCourse owner={userId} key={userId} places={places} catalog={groups.flatMap(group => group.places)} />}
             <section className="catalog">
                 {isHomePage ? (
                     <div className="section-title">

@@ -11,6 +11,7 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        toJournal: "방문한 장소로 여행 기록 작성",
         suggestOrder: "방문 순서 추천",
         orderHint: "첫 장소와 방문한 구간을 유지해요. 직선거리 기준이며 실제 도로와 소요 시간은 다를 수 있어요.",
         applyOrder: "추천 순서 적용",
@@ -273,6 +274,7 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        toJournal: "Write a journal from visited stops",
         suggestOrder: "Suggest a shorter route",
         orderHint: "Keeps your first stop and visited stretch. Uses straight-line distances, not road travel times.",
         applyOrder: "Apply order",
@@ -535,6 +537,7 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        toJournal: "訪問済みの場所から記録を作成",
         suggestOrder: "訪問順の提案",
         orderHint: "出発地と訪問済みの区間は固定します。直線距離のため実際の移動とは異なります。",
         applyOrder: "この順番を適用",

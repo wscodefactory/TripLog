@@ -1,5 +1,6 @@
 import { shareHash, readShared } from "../src/features/explore/sharePlan.ts";
 import { lengthMeters, shorterRoute } from "../src/features/explore/optimize.ts";
+import { tripEntry } from "../src/features/explore/tripJournal.ts";
 import { clock, schedule } from "../src/features/explore/schedule.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -36,6 +37,17 @@ test("추천 순서는 시작점과 방문한 구간을 유지하고 기존 거�
     assert.deepEqual(updatePlans(original,"main",change)[0].keys,change.keys);
     const modified=updatePlans(original,"main",{type:"removeStop",key:points[1].key});
     assert.deepEqual(updatePlans(modified,"main",change),modified);
+});
+
+test("기록 초안은 방문 순서와 좌표를 보존하고 미방문 장소를 제외해요",()=>{
+    const pts=["a","b","c"].map((key,i)=>({key,name:key,latitude:37,longitude:127+i}));
+    const plan={name:"제주",date:"2027-02-02",visited:["c","a"]};
+    const entry=tripEntry(plan,pts,"2027-02-04","기본");
+    assert.equal(entry.date,plan.date);
+    assert.equal(entry.note,"c → a");
+    assert.equal(entry.walk_points[0].lng,129);
+    assert.equal(tripEntry(plan,pts.slice(1),"",""),null);
+    assert.equal(tripEntry({},pts,"",""),null);
 });
 
 test("일정에 체류, 구간 이동시간과 날짜 변경을 반영해요", () => {

@@ -1084,8 +1084,22 @@ footer .logo-symbol {
   justify-content: space-between;
   color: white;
   background:
-    linear-gradient(165deg, #1559cc66, #152670d9),
-    url("/palace-detail.jpg") center/cover;
+    linear-gradient(to bottom, rgb(0 0 0 / 35%), transparent 22%),
+    url("/palace-detail.jpg") center / cover no-repeat #302d2a;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 60%);
+  isolation: isolate;
+}
+/* 문구 길이가 달라져도 사진 가운데는 원래 색이 보이도록 해요. */
+.auth-cover > div:last-child {
+  position: relative;
+}
+.auth-cover > div:last-child::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -96px -32px -32px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 48%) 96px, rgb(0 0 0 / 76%));
+  pointer-events: none;
 }
 .auth-cover .logo,
 .auth-cover .kicker {
@@ -1579,6 +1593,10 @@ footer .logo-symbol {
   .auth-cover {
     min-height: 150px;
     padding: 20px;
+  }
+  .auth-cover > div:last-child::before {
+    inset: -32px -20px -20px;
+    background: linear-gradient(transparent, rgb(0 0 0 / 44%) 40px, rgb(0 0 0 / 70%));
   }
   .auth-cover h2 {
     margin: 8px 0 0;

@@ -11,6 +11,11 @@ export type Language = "ko" | "en" | "ja";
 // 같은 항목에 대해 언어별로 어떤 문구를 보여줄지 정해요.
 export const translations = {
     ko: {
+        suggestOrder: "방문 순서 추천",
+        orderHint: "첫 장소와 방문한 구간을 유지해요. 직선거리 기준이며 실제 도로와 소요 시간은 다를 수 있어요.",
+        applyOrder: "추천 순서 적용",
+        shorterBy: "{distance} 단축",
+        keepOrder: "현재보다 짧은 순서를 찾지 못했어요.",
         budgetLabel: "여행 예산(원)",
         overBudget: "초과 금액",
         remainingBudget: "남은 예산",
@@ -268,6 +273,11 @@ export const translations = {
         placeCount: "총 {count}개의 장소",
     },
     en: {
+        suggestOrder: "Suggest a shorter route",
+        orderHint: "Keeps your first stop and visited stretch. Uses straight-line distances, not road travel times.",
+        applyOrder: "Apply order",
+        shorterBy: "Save {distance}",
+        keepOrder: "No shorter order found.",
         budgetLabel: "Budget (KRW)",
         overBudget: "Over budget",
         remainingBudget: "Remaining",
@@ -525,6 +535,11 @@ export const translations = {
         placeCount: "{count} places",
     },
     ja: {
+        suggestOrder: "訪問順の提案",
+        orderHint: "出発地と訪問済みの区間は固定します。直線距離のため実際の移動とは異なります。",
+        applyOrder: "この順番を適用",
+        shorterBy: "{distance} 短縮",
+        keepOrder: "より短い順路は見つかりませんでした。",
         budgetLabel: "予算(ウォン)",
         overBudget: "超過額",
         remainingBudget: "残り予算",

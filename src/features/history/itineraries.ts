@@ -3,6 +3,7 @@ export type PlanAction =
     | { type: "create"; plan: Plan }
     | { type: "schedule"; start: string; stay: Record<string, number>; travel: Record<string, number> }
     | { type: "visit"; key: string; done: boolean }
+    | { type: "order"; before: string[]; keys: string[] }
     | { type: "delete" }
     | { type: "rename"; name: string; date: string }
     | { type: "addStop" | "removeStop"; key: string }
@@ -30,6 +31,14 @@ export function updatePlans(plans: Plan[], id: string, action: PlanAction): Plan
         if (id !== p.id) return p;
         const keys = p.keys;
         switch (action.type) {
+            case "order": {
+                // 제안 이후 다른 기기에서 수정한 코스는 덮어쓰지 않아요.
+                const locked = Math.max(0,...(p.visited ?? []).map(k=>keys.indexOf(k)));
+                if (keys.length!==action.before.length || keys.length!==action.keys.length ||
+                    new Set(action.keys).size!==keys.length || keys.some((k,i)=>k!==action.before[i] ||
+                        !action.keys.includes(k) || (i<=locked && action.keys[i]!==k))) return p;
+                return { ...p, keys: action.keys };
+            }
             case "visit": {
                 if (!keys.includes(action.key)) return p;
                 const visited = new Set(p.visited ?? []);

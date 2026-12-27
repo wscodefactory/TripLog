@@ -1,3 +1,4 @@
+import { RouteSuggestion } from "./RouteSuggestion";
 import { ShareTrip } from "./SharedTrip";
 import { Timetable } from "./Timetable";
 import { plansFor, type PlanAction } from "../history/itineraries";
@@ -103,6 +104,8 @@ export default function SavedCourse({ places, catalog }: { places: Place[]; cata
             <button aria-label={t("removeCondition", {value: p.name})} onClick={() => change({type:"removeStop", key:p.key})}>×</button>
             {i > 0 && choose && <button onClick={() => choose(p, points[i - 1])}>{i} → {i + 1} · {t("directions")}</button>}
         </div>)}
+        {!locations.busy && points.length===keys.length && points.length>=3 &&
+            <RouteSuggestion key={JSON.stringify([plan.id,keys,plan.visited,language])} points={points} plan={plan} change={change}/>}
         {!!keys.length && <ShareTrip plan={plan} />}
         {!locations.busy && points.length === keys.length && <Timetable plan={plan} points={points} change={change} />}
         {points.length > 0 && <JournalRouteMap key={order.join(",")} stops={points.map(p => ({lat: p.latitude, lng: p.longitude, name: p.name}))} />}

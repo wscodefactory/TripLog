@@ -1,3 +1,4 @@
+import { shareHash, readShared } from "../src/features/explore/sharePlan.ts";
 import { clock, schedule } from "../src/features/explore/schedule.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,6 +13,15 @@ test("방문 체크의 중복 및 삭제한 장소 재방문 처리를 검증해
     assert.deepEqual(updatePlans(once,"main",visit)[0].visited,[key]);
     assert.deepEqual(updatePlans(once,"main",{...visit,done:false})[0].visited,[]);
     assert.deepEqual(updatePlans(once,"main",{type:"removeStop",key})[0].visited,[]);
+});
+
+test("공유에는 코스명 날짜 순서만 포함하고 비정상 링크는 거절해요",()=>{
+    const plan={name:"여행 & 도보",date:"2027-04-28",keys:["restaurants/2","attractions/1"]};
+    const hash=shareHash({...plan,id:"private",visited:plan.keys});
+    assert.equal(hash.includes("private"),false);
+    assert.deepEqual(readShared(new URLSearchParams(hash.split("?")[1])),plan);
+    for(const value of ["a0","a1.a1","constructor","a1&date=2027-02-30"])
+        assert.equal(readShared(new URLSearchParams("trip="+value)),null);
 });
 
 test("일정에 체류, 구간 이동시간과 날짜 변경을 반영해요", () => {

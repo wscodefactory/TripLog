@@ -18,6 +18,7 @@ import { GuestImportNotice } from "../journal/GuestImport";
 import RecentPlaces from "./RecentPlaces";
 import { getBusinessStatus } from "../restaurants/hours/getBusinessStatus";
 import { HistoryNotice } from "../history/SearchHistoryProvider";
+import { SharedTrip } from "./SharedTrip";
 import SavedCourse from "./SavedCourse";
 import PlaceDetail from "./PlaceDetail";
 
@@ -394,6 +395,9 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
             </>
         );
     }
+    const shared = isSavedPage && !kind && params.has("trip") && (ready ?
+        <SharedTrip key={params.toString() + userId} params={params} member={!!userId} catalog={groups.flatMap(g=>g.places)}/> :
+        <p role="status">{t("pageLoading")}</p>);
     if (isSavedPage && !token)
         return (
             <>
@@ -401,6 +405,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
                     <small className="kicker">{t("journeyHeading")}</small>
                     <h1>{t("savedPlaces")}</h1>
                 </div>
+                {shared}
                 <div className="empty">
                     <Icon name="heart" size={30} />
                     <h2>{t("savedSignInHeading")}</h2>
@@ -449,6 +454,7 @@ export default function Discovery({ userId, page, params, detailKey, token }: Di
                         else restaurantFavorites.updateFavorites(rows =>
                             rows.map(r => r.restaurant_id === place.id ? {...r,folder:value} : r));
                     }} />}
+            {shared}
             {isSavedPage && <HistoryNotice />}
             {isSavedPage && !kind && userId && ready && favoritesLoaded &&
                 <SavedCourse key={userId} places={places} catalog={groups.flatMap(group => group.places)} />}

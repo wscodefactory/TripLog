@@ -1,3 +1,4 @@
+import { ShareTrip } from "./SharedTrip";
 import { Timetable } from "./Timetable";
 import { plansFor, type PlanAction } from "../history/itineraries";
 import { useContext, useState } from "react";
@@ -102,6 +103,7 @@ export default function SavedCourse({ places, catalog }: { places: Place[]; cata
             <button aria-label={t("removeCondition", {value: p.name})} onClick={() => change({type:"removeStop", key:p.key})}>×</button>
             {i > 0 && choose && <button onClick={() => choose(p, points[i - 1])}>{i} → {i + 1} · {t("directions")}</button>}
         </div>)}
+        {!!keys.length && <ShareTrip plan={plan} />}
         {!locations.busy && points.length === keys.length && <Timetable plan={plan} points={points} change={change} />}
         {points.length > 0 && <JournalRouteMap key={order.join(",")} stops={points.map(p => ({lat: p.latitude, lng: p.longitude, name: p.name}))} />}
     </details>;

@@ -126,9 +126,11 @@ export async function getRestaurantMenu(req, res) {
     }
 
     try {
-        return res.json(
-            await catalogResponse(req.query, "menu", ids => findMenuByRestaurantId(id, ids)),
-        );
+        // 숫자만 표시할 수 있는 이전 버전에는 정가 메뉴만 내려줍니다.
+        return res.json(await catalogResponse(req.query, "menu", async ids => {
+            const rows = await findMenuByRestaurantId(id, ids);
+            return req.query.includeInquiry === "1" ? rows : rows.filter(row => row.price != null);
+        }));
     } catch (error) {
         console.error("맛집 메뉴 조회 실패: ", error.message);
         return res.status(500).json({ message: "맛집 메뉴를 불러오지 못했어요." });
@@ -267,7 +269,8 @@ export async function saveRestaurantMenu(req, res) {
             message: "메뉴 이름을 1~100자 사이로 입력해 주세요.",
         });
     }
-    if (!Number.isInteger(price) || price < 0 || price > 2147483647) {
+    if (req.body.priceOnRequest === true ? price !== null :
+        !Number.isInteger(price) || price < 0 || price > 2147483647) {
         return res.status(400).json({
             message: "가격을 다시 입력해주세요",
         });

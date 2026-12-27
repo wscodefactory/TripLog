@@ -28,7 +28,7 @@ export default function RestaurantMenuItem({
                 <h3>{menu.name}</h3>
                 {menu.description && <p>{menu.description}</p>}
                 <strong>
-                    {language === "ko"
+                    {menu.price === null ? t("menuInquiry") : language === "ko"
                         ? <>{menu.price.toLocaleString("ko")}<small>원</small></>
                         : menu.price.toLocaleString(language, {
                               style: "currency",

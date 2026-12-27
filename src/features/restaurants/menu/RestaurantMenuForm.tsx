@@ -23,6 +23,7 @@ export default function RestaurantMenuForm({
 }: RestaurantMenuFormProps) {
     const { language, t } = useLanguage();
     const [isSaving, setIsSaving] = useState(false);
+    const [priceOnRequest, setPriceOnRequest] = useState(initialMenu?.price === null);
     const [message, setMessage] = useState<
         string | { key: "menuAdded" | "menuUpdated"; name: string }
     >("");
@@ -42,8 +43,8 @@ export default function RestaurantMenuForm({
             return;
         }
 
-        const price = Number(priceText);
-        if (!priceText || !Number.isInteger(price) || price < 0 || price > 2147483647) {
+        const price = priceOnRequest ? null : Number(priceText);
+        if (price !== null && (!priceText || !Number.isInteger(price) || price < 0 || price > 2147483647)) {
             setMessage("가격을 다시 입력해주세요");
             return;
         }
@@ -85,7 +86,7 @@ export default function RestaurantMenuForm({
                     "Content-Type": "application/json",
                     Authorization: `Bearer ${token}`,
                 },
-                body: JSON.stringify({ name, price, description }),
+                body: JSON.stringify({ name, price, priceOnRequest, description }),
             });
 
             const result = await response.json();
@@ -98,6 +99,7 @@ export default function RestaurantMenuForm({
 
             if (!initialMenu) {
                 form.reset();
+                setPriceOnRequest(false);
             }
 
             setMessage({ key: initialMenu ? "menuUpdated" : "menuAdded", name: result.name });
@@ -139,8 +141,14 @@ export default function RestaurantMenuForm({
                         min="0"
                         max="2147483647"
                         step="1"
-                        required
+                        required={!priceOnRequest}
+                        disabled={priceOnRequest}
                     />
+                </label>
+                <label>
+                    <input type="checkbox" checked={priceOnRequest}
+                        onChange={event => setPriceOnRequest(event.target.checked)} />
+                    {t("menuInquiry")}
                 </label>
             </p>
             <p className="full-field">

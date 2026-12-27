@@ -43,7 +43,7 @@ export default function RestaurantMenu({
 
         async function loadMenus() {
             try {
-                const response = await fetch(`/api/restaurants/${restaurantId}/menu`, {
+                const response = await fetch(`/api/restaurants/${restaurantId}/menu?includeInquiry=1`, {
                     signal: controller.signal,
                 });
 
@@ -76,10 +76,13 @@ export default function RestaurantMenu({
     // const visibleMenus = sortByPrice ? [...menus].sort((a, b) => a.price - b.price) : menus;
     let visibleMenus = menus;
 
-    if (sortOrder === "priceAsc") {
-        visibleMenus = [...menus].sort((a, b) => a.price - b.price);
-    } else if (sortOrder === "priceDesc") {
-        visibleMenus = [...menus].sort((a, b) => b.price - a.price);
+    if (sortOrder !== "default") {
+        const direction = sortOrder === "priceAsc" ? 1 : -1;
+        visibleMenus = [...menus].sort((a, b) => {
+            if (a.price === null) return b.price === null ? 0 : 1;
+            if (b.price === null) return -1;
+            return direction * (a.price - b.price);
+        });
     }
 
     // if (menus.length === 0) {

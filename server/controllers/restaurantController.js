@@ -13,7 +13,6 @@ import {
 } from "../models/restaurantModel.js";
 import { readPlaceDetails } from "../utils/readPlaceDetails.js";
 import { readBusinessHours } from "../utils/readBusinessHours.js";
-import { finishPlaceDeletion } from "../services/deletePlacePhoto.js";
 import { catalogResponse, prepareCatalogSave } from "../models/catalogTranslations.js";
 import { supabase } from "../config/dbConnect.js";
 
@@ -398,7 +397,7 @@ export async function deleteRestaurant(req, res) {
             });
         }
 
-        return res.status(200).json(await finishPlaceDeletion(deletedRestaurant, token));
+        return res.status(200).json(deletedRestaurant);
     } catch (error) {
         if (error.code === "PGRST301" || error.code === "PGRST303") {
             return res.status(401).json({

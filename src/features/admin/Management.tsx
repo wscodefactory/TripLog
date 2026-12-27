@@ -3,6 +3,7 @@ import "../../style/admin/management.css";
 import { useLanguage } from "../../i18n/useLanguage";
 import { HistoryNotice } from "../history/SearchHistoryProvider";
 import { useSearchHistory } from "../history/useSearchHistory";
+import Trash from "./Trash";
 import QualityCheck from "./QualityCheck";
 import Popularity from "./Popularity";
 import ActivityLog from "./ActivityLog";
@@ -31,6 +32,7 @@ export default function Management() {
             <Reports />
             <Batch />
             <ActivityLog />
+            <Trash />
             <QualityCheck edit={(kind,id)=>{
                 if(editingCategory && !confirm("수정 화면을 전환할까요? 저장하지 않은 입력 내용은 사라져요."))return;
                 setEditingCategory(kind);

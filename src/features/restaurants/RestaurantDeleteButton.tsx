@@ -20,7 +20,7 @@ export default function RestaurantDeleteButton({
         if (isDeleting) return;
 
         const confirmed = window.confirm(
-            `‘${restaurant.name}’ 맛집 정보를 삭제할까요?\n등록된 메뉴도 함께 삭제돼요.`,
+            `‘${restaurant.name}’ 맛집을 휴지통으로 옮길까요?\n메뉴와 사진은 복구할 때까지 보관돼요.`,
         );
         if (!confirmed) return;
 
@@ -52,7 +52,7 @@ export default function RestaurantDeleteButton({
     return (
         <>
             <button type="button" onClick={handleDelete} disabled={isDeleting}>
-                {isDeleting ? "삭제 중…" : "맛집 삭제"}
+                {isDeleting ? "삭제 중…" : "휴지통으로 이동"}
             </button>
             {error && <p role="alert">{error}</p>}
         </>

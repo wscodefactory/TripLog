@@ -1,5 +1,3 @@
-import { getUserClient } from "../config/dbConnect.js";
-
 const bucketName = "place-photos";
 
 function getPhotoPath(imageUrl, bucket) {
@@ -49,26 +47,4 @@ export async function removeUnusedPlacePhoto(client, imageUrl) {
         console.error("장소 사진 정리 실패:", path, error.message);
         return `기존 사진 정리를 확인하지 못했어요. Supabase Storage의 ${bucketName}/${path} 파일을 확인해 주세요.`;
     }
-}
-
-// export async function finishPlaceDeletion(place, token) {
-//     const warning = await removeUnusedPlacePhoto(getUserClient(token), place.image_url);
-//     return warning ? { id: place.id, warning: `장소는 삭제했어요. ${warning}` } : { id: place.id };
-// }
-export async function finishPlaceDeletion(place, token) {
-    const client = getUserClient(token);
-
-    const photoUrls = new Set(place.image_urls ?? []);
-    if (place.image_url) photoUrls.add(place.image_url);
-
-    const warnings = [];
-    for (const url of photoUrls) {
-        const warning = await removeUnusedPlacePhoto(client, url);
-        if (warning) warnings.push(warning);
-    }
-
-    if (warnings.length > 0) {
-        return { id: place.id, warning: `장소는 삭제했어요. ${warnings.join(" ")}` };
-    }
-    return { id: place.id };
 }

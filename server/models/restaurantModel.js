@@ -1,5 +1,5 @@
 import { supabase, getUserClient } from "../config/dbConnect.js";
-import { updatePlace } from "./updatePlace.js";
+import { archivePlace, updatePlace } from "./updatePlace.js";
 import { searchCatalog, withShortRegion } from "./catalogRegions.js";
 
 // const restaurantColumns = "id, name, address, region, food_category, phone, description, image_url, latitude, longitude, created_at";
@@ -33,6 +33,7 @@ export async function findRestaurantTextById(id, token) {
     const { data, error } = await client
         .from("restaurants")
         .select("name, address, description, id, name_en, name_ja, address_en, address_ja")
+        .is("deleted_at",null)
         .eq("id", id)
         .maybeSingle();
 
@@ -92,12 +93,7 @@ export async function updateRestaurantById(id, restaurant, token, previousUrl, p
 export async function deleteRestaurantById(id, token) {
     const client = getUserClient(token);
 
-    const { data, error } = await client
-        .from("restaurants")
-        .delete()
-        .eq("id", id)
-        .select("id, image_url, image_urls")
-        .maybeSingle();
+    const { data, error } = await archivePlace(client,"restaurants",id);
 
     if (error) {
         throw error;

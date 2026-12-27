@@ -8,7 +8,6 @@ import {
     deleteAttractionById,
 } from "../models/attractionModel.js";
 import { readPlaceDetails } from "../utils/readPlaceDetails.js";
-import { finishPlaceDeletion } from "../services/deletePlacePhoto.js";
 import { catalogResponse, localizedAttraction, prepareCatalogSave } from "../models/catalogTranslations.js";
 import { supabase } from "../config/dbConnect.js";
 
@@ -273,7 +272,7 @@ export async function deleteAttraction(req, res) {
             });
         }
 
-        return res.status(200).json(await finishPlaceDeletion(data, token));
+        return res.status(200).json(data);
     } catch (error) {
         console.error("장소 삭제 실패: ", error.message);
         return res.status(500).json({ message: "관광지를 삭제하지 못했어요." });

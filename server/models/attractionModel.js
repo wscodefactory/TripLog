@@ -1,5 +1,5 @@
 import { supabase, getUserClient } from "../config/dbConnect.js";
-import { updatePlace } from "./updatePlace.js";
+import { archivePlace, updatePlace } from "./updatePlace.js";
 import { searchCatalog, withShortRegion } from "./catalogRegions.js";
 
 // const attractionColumns = "id, name, address, region, category, phone, description, image_url, latitude, longitude, created_at";
@@ -61,10 +61,5 @@ export async function updateAttractionById(id, attraction, token, previousUrl, p
 export async function deleteAttractionById(id, token) {
     const client = getUserClient(token);
 
-    return await client
-        .from("attractions")
-        .delete()
-        .eq("id", id)
-        .select("id, image_url, image_urls")
-        .maybeSingle();
+    return await archivePlace(client,"attractions",id);
 }

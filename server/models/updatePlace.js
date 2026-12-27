@@ -1,7 +1,12 @@
 import { removeUnusedPlacePhoto } from "../services/deletePlacePhoto.js";
 
+export function archivePlace(client,table,id) {
+    return client.from(table).update({deleted_at:new Date().toISOString()})
+        .eq("id",id).is("deleted_at",null).select("id").maybeSingle();
+}
+
 export async function updatePlace(client, table, columns, id, changes, previousUrl, previousUrls) {
-    let query = client.from(table).update(changes).eq("id", id);
+    let query = client.from(table).update(changes).eq("id", id).is("deleted_at",null);
 
     const changesPhoto = changes.image_url !== undefined;
 

@@ -18,7 +18,7 @@ export default function AttractionDeleteButton({
     async function handleDelete() {
         if (isDeleting) return;
 
-        const confirmed = window.confirm(`‘${attraction.name}’ 관광지 정보를 삭제할까요?`);
+        const confirmed = window.confirm(`‘${attraction.name}’ 관광지를 휴지통으로 옮길까요? 나중에 복구할 수 있어요.`);
         if (!confirmed) return;
 
         setIsDeleting(true);
@@ -50,7 +50,7 @@ export default function AttractionDeleteButton({
     return (
         <>
             <button type="button" onClick={handleDelete} disabled={isDeleting}>
-                {isDeleting ? "삭제 중…" : "선택 장소 삭제"}
+                {isDeleting ? "삭제 중…" : "휴지통으로 이동"}
             </button>
             {error && <p role="alert">{error}</p>}
         </>

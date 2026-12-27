@@ -1,3 +1,4 @@
+import {archivePlace} from "../server/models/updatePlace.js";
 import {missingInfo} from "../src/features/admin/quality.ts";
 import {requireAdmin} from "../server/controllers/adminController.js";
 import {test} from "node:test";
@@ -23,6 +24,19 @@ test("누락 점검은 추가 사진과 실제 영업일, 휴무 규칙만 등�
             {id:4,business_hours:{tue:{closed:false,open:"00:00",close:"24:00"}}}],
     });
     assert.deepEqual(list.map(r=>[r.id,r.photo,r.hours]),[[1,true,false],[3,false,true],[4,true,false]]);
+});
+
+test("삭제는 대상 ID의 활성 장소만 보관하고 사진 정리나 영구 삭제를 호출하지 않아요",async()=>{
+    for(const table of ["attractions","restaurants"]){
+        const events=[];
+        const client={from(name){events.push(name);return this;},update(fields){
+            assert.deepEqual(Object.keys(fields),["deleted_at"]);
+            assert.ok(Number.isFinite(Date.parse(fields.deleted_at)));return this;
+        },eq(k,v){events.push([k,v]);return this;},is(k,v){events.push([k,v]);return this;},
+        select(col){events.push(col);return this;},maybeSingle(){return {id:123};}};
+        assert.deepEqual(await archivePlace(client,table,123),{id:123});
+        assert.deepEqual(events,[table,["id",123],["deleted_at",null],"id"]);
+    }
 });
 
 test("일괄 등록의 따옴표, 줄바꿈과 기존 값 보존",()=>{

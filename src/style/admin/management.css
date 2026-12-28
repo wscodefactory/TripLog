@@ -14,7 +14,7 @@
   --accent-bg: var(--tint);
   --text-h: var(--ink);
   --text: var(--muted);
-  --bg: white;
+  --bg: var(--surface);
 }
 
 .management-switch {
@@ -55,9 +55,9 @@
   cursor: pointer;
 }
 .management-switch label:has(:checked) {
-  color: white;
+  color: var(--action-ink);
   background: var(--action);
-  box-shadow: 0 1px 4px #302e3a20;
+  box-shadow: 0 1px 4px #342c1d20;
 }
 .management-switch label:has(:focus-visible) {
   outline: 2px solid var(--accent);
@@ -302,7 +302,7 @@
   font-size: 13px;
 }
 .hours-copy-presets button[aria-pressed="true"] {
-  color: white;
+  color: var(--action-ink);
   background: var(--action);
   border-color: var(--line);
   font-weight: 650;
@@ -366,7 +366,7 @@
   border-radius: 12px;
 }
 .place-photo-dialog::backdrop {
-  background: #211c2ebd;
+  background: #211c14bd;
 }
 .place-photo-dialog header {
   display: flex;

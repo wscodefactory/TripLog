@@ -7,7 +7,7 @@
   position: relative;
   overflow: hidden;
   background: var(--banner-gradient);
-  color: white;
+  color: var(--banner-ink);
   display: flex;
   align-items: center;
   gap: clamp(16px, 2vw, 32px);
@@ -16,7 +16,7 @@
   flex: none;
 }
 .route-heading .kicker {
-  color: var(--highlight);
+  color: inherit;
   margin: 0 0 5px;
   font-size: 11px;
 }
@@ -24,13 +24,15 @@
   font-size: clamp(24px, 2vw, 32px);
 }
 .route-heading p {
-  color: var(--highlight);
+  color: inherit;
   margin: 0;
-  border-left: 1px solid #ffffff42;
+  border-left: 1px solid color-mix(in srgb, currentColor 26%, transparent);
   padding-left: 24px;
   max-width: 48%;
 }
 .route-heading > svg {
+  --highlight: var(--accent);
+  --deep: #714909;
   position: absolute;
   right: 0;
   height: 100%;
@@ -38,9 +40,12 @@
   z-index: -1;
   mask-image: linear-gradient(90deg, transparent, black 28%);
 }
+.route-flag circle {
+  fill: var(--deep);
+}
 .route-panel {
   border-radius: 20px;
-  box-shadow: 0 8px 24px #57497609;
+  box-shadow: 0 8px 24px #71490909;
 }
 .route-panel .route-inputs {
   padding: clamp(16px, 1.7vw, 28px);
@@ -152,7 +157,7 @@
   height: 38px;
   margin: -16px 0 0 auto;
   z-index: 1;
-  box-shadow: 0 3px 8px #57497613;
+  box-shadow: 0 3px 8px #71490913;
 }
 .route-endpoints .route-swap:disabled {
   opacity: 1;
@@ -316,14 +321,14 @@
   border: 2px solid white;
   border-radius: 50% 50% 3px 50%;
   transform: rotate(45deg);
-  box-shadow: 2px 2px 6px #29253755;
+  box-shadow: 2px 2px 6px #36291355;
 }
 .route-pin.destination::before { background: var(--route-destination); }
 .route-pin.below { padding: 8px 0 0; }
 .route-pin.below::before {
   inset: 8px 0 0;
   transform: rotate(225deg);
-  box-shadow: -2px -2px 6px #29253755;
+  box-shadow: -2px -2px 6px #36291355;
 }
 .leg-reset { padding: 5px 12px; color: var(--accent); font-weight: 700; }
 .route-map-figure figcaption {
@@ -399,7 +404,7 @@
 }
 .transit-timeline button[aria-pressed=true] {
   background: var(--action);
-  color: white;
+  color: var(--action-ink);
 }
 .drive-directions summary, .route-more {
   cursor: pointer;
@@ -445,7 +450,7 @@
   align-items: center;
   background: var(--surface);
   border-radius: 24px;
-  box-shadow: 0 3px 16px #302e3a24;
+  box-shadow: 0 3px 16px #342c1d24;
   font-weight: 650;
   font-size: 13px;
   color: var(--accent);

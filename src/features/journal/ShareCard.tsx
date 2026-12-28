@@ -9,11 +9,11 @@ function renderCard({title,date,note}: Story) {
     canvas.height = 1080;
     const ctx = canvas.getContext("2d")!;
     const sky = ctx.createLinearGradient(0,0,1080,1080);
-    sky.addColorStop(0,"#3b324e");
-    sky.addColorStop(1,"#685a8b");
+    sky.addColorStop(0,"#ffe695");
+    sky.addColorStop(1,"#ffce42");
     ctx.fillStyle = sky;
     ctx.fillRect(0,0,1080,1080);
-    ctx.fillStyle = "#f1eaff";
+    ctx.fillStyle = "#714909";
     ctx.font = "bold 44px sans-serif";
     ctx.fillText("TripLog",80,112);
     ctx.font = "34px sans-serif";
@@ -34,9 +34,9 @@ function renderCard({title,date,note}: Story) {
         if (line) rows.push(line);
         rows.forEach((row,i) => ctx.fillText(row,80,top + i*size*1.45,920));
     }
-    ctx.fillStyle = "white";
+    ctx.fillStyle = "#342c1d";
     lines(title,64,290,3);
-    ctx.fillStyle = "#ede9f5";
+    ctx.fillStyle = "#493313";
     lines(note,38,585,8);
     return canvas;
 }

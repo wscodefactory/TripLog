@@ -296,7 +296,7 @@ export function Logo({ light = false }: { light?: boolean }) {
   return (
     <span className={`logo ${light ? 'logo-light' : ''}`}>
       <span className="logo-symbol">
-        <img src="/triplog-mark.svg" width="28" height="30" alt="" />
+        <img src="/triplog-mark.svg?v=butter" width="28" height="30" alt="" />
       </span>
       TripLog<span className="logo-dot">.</span>
     </span>

@@ -4,7 +4,7 @@
   overflow: hidden;
   background: var(--banner-gradient);
   border-radius: 24px;
-  color: white;
+  color: var(--banner-ink);
   padding: clamp(30px, 3.2vw, 52px) 5% 70px;
   margin-bottom: 0;
 }
@@ -12,14 +12,14 @@
   max-width: 57%;
 }
 .journal-heading .kicker {
-  color: var(--highlight);
+  color: inherit;
   font-size: 12px;
 }
 .journal-heading h1 {
   font-size: clamp(30px, 3.1vw, 48px);
 }
 .journal-heading p {
-  color: var(--highlight);
+  color: inherit;
   line-height: 1.7;
 }
 .journal-heading .primary, .journal-heading .primary:hover {
@@ -29,7 +29,7 @@
   border: 0;
   width: fit-content;
   padding: 12px 18px;
-  box-shadow: 0 4px 18px #302e3a40;
+  box-shadow: 0 4px 18px #342c1d40;
 }
 .journal-landscape {
   position: absolute;
@@ -46,7 +46,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   border: 1px solid var(--line);
-  box-shadow: 0 12px 24px -10px #57497622;
+  box-shadow: 0 12px 24px -10px #71490922;
   background: var(--surface);
   border-radius: 18px;
   padding: 20px 0;
@@ -105,7 +105,7 @@
   grid-area: 1 / 2;
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: 0 6px 18px #302e3a06;
+  box-shadow: 0 6px 18px #342c1d06;
   padding: 20px;
   border-radius: 20px;
 }
@@ -166,7 +166,7 @@
 }
 .month-days button[aria-pressed="true"] {
   background: var(--action);
-  color: white;
+  color: var(--action-ink);
 }
 .journal-calendar footer {
   margin: 0;
@@ -193,7 +193,7 @@
   box-sizing: content-box;
   border-radius: 26px;
   background: var(--surface);
-  box-shadow: 0 8px 24px #57497613;
+  box-shadow: 0 8px 24px #71490913;
   transform: rotate(-8deg);
   margin-bottom: 6px;
 }
@@ -236,7 +236,7 @@
 .guest-options label + label { border-top: 1px solid var(--line); }
 .guest-options small { color: var(--muted); }
 .guest-options input[type=checkbox] { width: 18px; height: 18px; flex-shrink: 0; }
-.guest-import .guest-copy:enabled { background: var(--action); color: white; }
+.guest-import .guest-copy:enabled { background: var(--action); color: var(--action-ink); }
 .guest-import .trip-row { justify-content: space-between; margin-bottom: 0; }
 .journal-feed .journal-entry {
   border-radius: 18px;
@@ -280,7 +280,7 @@
     position: absolute;
     z-index: -1;
     inset: 0;
-    background: linear-gradient(95deg, #423653d6, #5948757d 51%, transparent 84%);
+    background: linear-gradient(95deg, var(--banner-start), color-mix(in srgb, var(--banner-start) 66%, transparent) 51%, transparent 84%);
   }
 }
 @media (max-width: 1080px) {
@@ -289,9 +289,6 @@
   }
   .journal-landscape {
     opacity: .8;
-  }
-  .journal-heading {
-    text-shadow: 0 1px 4px #28203f80;
   }
 }
 @media (min-width: 1060px) {
@@ -367,7 +364,7 @@
     opacity: 1;
   }
   .journal-heading::before {
-    background: linear-gradient(95deg, #423653ee, #594875a1 55%, transparent);
+    background: linear-gradient(95deg, var(--banner-start), color-mix(in srgb, var(--banner-start) 84%, transparent) 55%, transparent);
   }
   .journal-stats {
     margin: -36px 9px 18px;

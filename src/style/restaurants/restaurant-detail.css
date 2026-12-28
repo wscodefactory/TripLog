@@ -179,7 +179,7 @@
   background: linear-gradient(115deg, var(--surface) 55%, var(--canvas));
   border: 1px solid var(--line);
   border-radius: 15px;
-  box-shadow: 0 2px 5px #302e3a05;
+  box-shadow: 0 2px 5px #342c1d05;
   overflow-wrap: anywhere;
   word-break: keep-all;
 }

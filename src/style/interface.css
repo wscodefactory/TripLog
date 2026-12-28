@@ -17,7 +17,8 @@
   white-space: nowrap;
 }
 .hero-pages {
-  background: #463b62ba;
+  color: white;
+  background: #493313bf;
   border-radius: 24px;
   padding: 0 5px;
 }
@@ -65,7 +66,7 @@
 .panel,
 .empty,
 .auth-layout {
-  box-shadow: 0 4px 14px #57497609;
+  box-shadow: 0 4px 14px #71490909;
 }
 .place-copy {
   padding: 17px;
@@ -88,10 +89,10 @@
 }
 .type-badge {
   font-size: 11px;
-  box-shadow: 0 2px 6px #302e3a12;
+  box-shadow: 0 2px 6px #342c1d12;
 }
 .card-save .heart-button {
-  box-shadow: 0 2px 8px #302e3a1a;
+  box-shadow: 0 2px 8px #342c1d1a;
   border: none;
 }
 .heart-button[aria-pressed="true"] {
@@ -131,7 +132,7 @@
   justify-content: center;
 }
 .page-links a[aria-current] {
-  color: white;
+  color: var(--action-ink);
   background: var(--action);
   border-color: transparent;
 }
@@ -169,9 +170,9 @@
   max-width: min(90vw, 520px);
   padding: 14px 20px;
   color: white;
-  background: #302e3a;
+  background: #342c1d;
   border-radius: 16px;
-  box-shadow: 0 6px 24px #302e3a38;
+  box-shadow: 0 6px 24px #342c1d38;
 }
 .save-feedback span {
   overflow-wrap: anywhere;
@@ -230,7 +231,7 @@
   padding: 3px 8px;
 }
 .journal-entry:has([aria-expanded="true"]) {
-  box-shadow: 0 8px 24px #302e3a0e;
+  box-shadow: 0 8px 24px #342c1d0e;
 }
 .journal-card-select {
   display: flex;
@@ -302,7 +303,7 @@
   background: var(--canvas);
 }
 .route-swap:not(:disabled) {
-  color: white;
+  color: var(--action-ink);
   background: var(--action);
 }
 .translator-form, .translation-result {
@@ -348,7 +349,7 @@
   background: var(--action);
   font-size: 17px;
   font-weight: 700;
-  color: white;
+  color: var(--action-ink);
   margin-bottom: 16px;
 }
 .guide-section p {
@@ -373,7 +374,7 @@
   .place-card:hover,
   .feature-grid a:hover {
     transform: translateY(-3px);
-    box-shadow: 0 10px 24px #57497615;
+    box-shadow: 0 10px 24px #71490915;
   }
   .place-card:hover img {
     transform: scale(1.055);
@@ -386,7 +387,7 @@
     background-color: var(--tint);
   }
   .primary:not(:disabled):hover {
-    box-shadow: 0 4px 14px #685a8b34;
+    box-shadow: 0 4px 14px #89540a34;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -456,7 +457,7 @@
     border-top: 1px solid var(--line);
     padding: 6px 3px calc(6px + env(safe-area-inset-bottom));
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    box-shadow: 0 -4px 18px #302e3a09;
+    box-shadow: 0 -4px 18px #342c1d09;
   }
   .mobile-tabs a {
     display: flex;
@@ -471,7 +472,7 @@
     text-align: center;
   }
   .mobile-tabs a[aria-current] {
-    color: white;
+    color: var(--action-ink);
     background: var(--action);
     font-weight: 700;
   }

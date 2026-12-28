@@ -5,22 +5,25 @@
 .theme-switch b { margin-inline-start:auto; font-size: 11px; }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --surface: #25232e;
-  --ink: #f3f0fa;
-  --muted: #c6bfd5;
-  --deep: #ded2f5;
-  --accent: #cbb9ee;
-  --plum: #e1bddb;
-  --canvas: #191720;
-  --line: #474253;
-  --hover-line: #9386af;
-  --slate: #c6c9ee;
-  --slate-tint: #333449;
-  --action: #736294;
-  --action-hover: #68578a;
-  --tint: #383247;
-  --plum-tint: #413141;
-  --soft-gradient: linear-gradient(130deg, var(--tint), var(--plum-tint));
+  --surface: #2b261d;
+  --ink: #fff6e1;
+  --muted: #d2c5ac;
+  --deep: #ffe5a0;
+  --accent: #ffda73;
+  --plum: #ffbc8d;
+  --canvas: #191711;
+  --line: #4a4130;
+  --hover-line: #b08b3e;
+  --slate: #ecd39f;
+  --slate-tint: #403424;
+  --tint: #43371b;
+  --plum-tint: #462f20;
+  --banner-start: #392b13;
+  --banner-middle: #61441a;
+  --banner-end: #996323;
+  --banner-ink: #fff5d8;
+  --banner-veil: linear-gradient(90deg, #392b13 20%, #49331387 48%, transparent 72%);
+  --soft-gradient: linear-gradient(135deg, var(--tint), var(--plum-tint));
 }
 :root[data-theme="dark"] .google-login-button { background: white; }
 :root[data-theme="dark"] ::placeholder { color: var(--muted); opacity: 1; }
@@ -46,7 +49,7 @@
   font: inherit; max-width: 100%; color: inherit; background: var(--surface);
 }
 .trip-row button:disabled { opacity: .45; }
-.trip-row button:hover:enabled, .trip-row button[aria-pressed=true] { background: var(--action); color: white; }
+.trip-row button:hover:enabled, .trip-row button[aria-pressed=true] { background: var(--action); color: var(--action-ink); }
 :root {
   font:
     14px/1.55 "DM Sans",
@@ -55,23 +58,29 @@
     system-ui,
     sans-serif;
   --surface: #fff;
-  --ink: #302e3a;
-  --muted: #655f74;
-  --accent: #685a8b;
-  --deep: #574976;
-  --plum: #785e7e;
-  --highlight: #f1eaff;
-  --canvas: #f7f6f9;
-  --tint: #ede9f5;
-  --plum-tint: #f4ebf2;
-  --line: #e3dfec;
-  --hover-line: #aa9dc5;
-  --slate: #5d6085;
-  --slate-tint: #edeef5;
-  --action: var(--accent);
-  --action-hover: #51436f;
-  --banner-gradient: linear-gradient(110deg, #51486b, #685a8b, #a39abd);
-  --soft-gradient: linear-gradient(130deg, var(--tint), #f2eef4);
+  --ink: #342c1d;
+  --muted: #6e624c;
+  --accent: #89540a;
+  --deep: #714909;
+  --plum: #a54c1a;
+  --highlight: #ffe17c;
+  --canvas: #fffcf3;
+  --tint: #fff1be;
+  --plum-tint: #ffeddc;
+  --line: #eee5cf;
+  --hover-line: #ddaf3c;
+  --slate: #885b1e;
+  --slate-tint: #fff2da;
+  --action: #ffce42;
+  --action-ink: #3c2b0f;
+  --action-hover: #f6b826;
+  --banner-start: #ffe695;
+  --banner-middle: #ffd251;
+  --banner-end: #ffe49a;
+  --banner-ink: #432e0d;
+  --banner-gradient: linear-gradient(110deg, var(--banner-start), var(--banner-middle) 38%, var(--banner-end) 68%);
+  --banner-veil: linear-gradient(90deg, #ffdc65 20%, #ffe59273 48%, transparent 72%);
+  --soft-gradient: linear-gradient(135deg, #fff0b5, #fff7e1);
   color: var(--ink);
   background: var(--canvas);
   accent-color: var(--accent);
@@ -201,7 +210,7 @@ h3 {
   margin-right: 5px;
 }
 .logo-dot {
-  color: #a39abd;
+  color: #f6b707;
 }
 .tagline {
   margin: 9px 0 34px 16px;
@@ -243,7 +252,7 @@ h3 {
 .sidebar-foot > a[aria-current],
 .top-actions .pill[aria-current] {
   background: var(--action);
-  color: white;
+  color: var(--action-ink);
   font-weight: 700;
 }
 .sidebar nav a[aria-current] svg,
@@ -255,7 +264,7 @@ h3 {
   margin-left: auto;
   width: 5px;
   height: 5px;
-  background: #e3d9ff;
+  background: #985a05;
   border-radius: 50%;
 }
 .sidebar hr {
@@ -353,7 +362,7 @@ h3 {
   border-radius: 12px;
   background: var(--action);
   border-color: transparent;
-  color: white;
+  color: var(--action-ink);
   padding: 12px 20px;
   font-size: 14px;
 }
@@ -409,8 +418,8 @@ h3 {
   isolation: isolate;
   overflow: hidden;
   border-radius: 24px;
-  color: white;
-  background: linear-gradient(112deg, #51486b, #685a8b 39%, #a39abd 68%);
+  color: var(--banner-ink);
+  background: var(--banner-gradient);
 }
 .hero-photo,
 .hero-photo::after,
@@ -432,7 +441,7 @@ h3 {
 }
 .hero-photo::after {
   content: "";
-  background: linear-gradient(90deg, #534872 21%, #56487388 45%, #685a8b0a 76%);
+  background: var(--banner-veil);
   mask-image: linear-gradient(90deg, transparent 18%, black 65%);
 }
 .hero-copy {
@@ -442,7 +451,7 @@ h3 {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--highlight);
+  color: inherit;
   font-size: 12px;
 }
 .hero .kicker::before {
@@ -456,10 +465,6 @@ h3 {
   font-size: clamp(34px, 3.55vw, 60px);
   letter-spacing: -0.055em;
 }
-.hero h1,
-.hero p {
-  text-shadow: 0 1px 8px #28203f55;
-}
 .hero p {
   font-size: clamp(14px, 1.12vw, 18px);
 }
@@ -470,13 +475,16 @@ h3 {
   min-width: 0;
   padding: 8px 14px;
   border-radius: 24px;
-  background: #463b6255;
-  border: 1px solid #ffffff75;
+  background: #fff6d88c;
+  border: 1px solid #94660977;
   font-size: 13px;
   font-weight: 600;
 }
+:root[data-theme="dark"] .hero-link,
 .hero-link:hover {
-  background: #463b62cc;
+  background: #493313cc;
+  border-color: #ffffff75;
+  color: white;
 }
 .type-badge {
   position: absolute;
@@ -513,16 +521,16 @@ h3 {
   margin: 14px 0 26px;
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: 0 6px 22px #302e3a0a;
+  box-shadow: 0 6px 22px #342c1d0a;
   border-radius: 18px;
 }
 .hero + .travel-search {
   margin: -42px 4% 30px;
-  box-shadow: 0 14px 32px -10px #57497630;
+  box-shadow: 0 14px 32px -10px #71490930;
 }
 .travel-search:focus-within {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px #685a8b1c, 0 12px 28px #302e3a14;
+  box-shadow: 0 0 0 3px #89540a1c, 0 12px 28px #342c1d14;
 }
 .travel-search input:focus {
   outline: none;
@@ -538,7 +546,7 @@ h3 {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 18px 32px #302e3a26;
+  box-shadow: 0 18px 32px #342c1d26;
 }
 .suggestions li {
   display: flex;
@@ -706,7 +714,7 @@ h3 {
 }
 .chips button[aria-pressed="true"] {
   background: var(--action);
-  color: white;
+  color: var(--action-ink);
   border-color: transparent;
 }
 .category-tabs {
@@ -915,7 +923,7 @@ footer .logo-symbol {
 }
 .panel button[type="submit"] {
   background: var(--action);
-  color: white;
+  color: var(--action-ink);
   border-color: transparent;
 }
 .panel dl {
@@ -983,7 +991,7 @@ footer .logo-symbol {
   height: 28px;
   padding: 0 5px;
   background: var(--action);
-  color: white;
+  color: var(--action-ink);
   border: 2px solid white;
   border-radius: 50%;
   font-weight: 700;
@@ -1164,7 +1172,7 @@ footer .logo-symbol {
 }
 .auth-content button[type="submit"] {
   background: var(--action);
-  color: white;
+  color: var(--action-ink);
   width: 100%;
   margin: 8px 0;
   padding: 12px;
@@ -1395,7 +1403,7 @@ footer .logo-symbol {
   background: var(--tint);
 }
 .route-mode-options label:has(:checked) {
-  color: white;
+  color: var(--action-ink);
   background: var(--action);
   font-weight: 750;
 }
@@ -1426,7 +1434,7 @@ footer .logo-symbol {
 }
 .route-criteria button.is-current {
   background: var(--action);
-  color: white;
+  color: var(--action-ink);
 }
 .route-choice-list {
   display: grid;
@@ -1559,7 +1567,7 @@ footer .logo-symbol {
     display: block;
     position: fixed;
     inset: 0;
-    background: #302e3a4d;
+    background: #342c1d4d;
     border: 0;
     border-radius: 0;
     z-index: 4;
@@ -1644,6 +1652,7 @@ footer .logo-symbol {
     margin-bottom: 17px;
   }
   .hero {
+    color: white;
     border-radius: 18px;
   }
   .hero-copy {
@@ -1656,11 +1665,14 @@ footer .logo-symbol {
   }
   .hero-photo::after {
     /* 문구 뒤에만 음영을 두고 사진과 재생 버튼 주변은 투명하게 둬요. */
-    background: linear-gradient(to bottom, #201a3299, #201a328f 40%, #201a323d 54%, transparent 65%);
+    background: linear-gradient(to bottom, #271906a3, #27190692 40%, #2719063a 54%, transparent 65%);
     mask-image: none;
   }
+  .hero .kicker {
+    color: var(--highlight);
+  }
   .hero :is(.kicker, h1, p) {
-    text-shadow: 0 1px 4px #171022ab;
+    text-shadow: 0 1px 4px #241505ab;
   }
   .hero h1 {
     font-size: clamp(25px, 7.6vw, 34px);
@@ -1670,7 +1682,8 @@ footer .logo-symbol {
     max-width: 85%;
   }
   .hero-link {
-    background: #332942bf;
+    background: #493313bf;
+    border-color: #ffffff75;
     padding: 8px 10px;
     font-size: 12px;
   }
